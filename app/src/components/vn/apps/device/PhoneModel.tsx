@@ -5,63 +5,43 @@ import * as THREE from "three";
 import { useRoundedScreenGeometry } from "./RoundedScreen";
 
 /**
- * One device: the iPhone chassis in a given finish, its screen, and its
+ * One device: the phone chassis in a given finish, its screen, and its
  * Dynamic Island.
  *
- * ── Why each finish is a whole GLB with textures EMBEDDED ────────────────
- * An earlier revision split the assets: one shared geometry plus loose JPEG
- * maps per finish, rebound to the material at runtime (0.99MB total instead
- * of 3.6MB). It rendered subtly and then catastrophically wrong — camera
- * lenses sampling body colour instead of their dark texels. A controlled A/B
- * (harness lens-debug sheet) proved the corruption: the SAME texture bytes
- * render correctly embedded-in-GLB via GLTFLoader and incorrectly as loose
- * files via TextureLoader with hand-set flipY/colorSpace. Rather than keep
- * fighting the loose path's plumbing, each finish now ships as Meshy exported
- * it (size-optimised only: resized textures, simplified quantized mesh), and
- * GLTFLoader owns ALL texture semantics. Fidelity to the supplied models is
- * the contract; the 2.6MB saving was not worth breaking it.
+ * ── The model ─────────────────────────────────────────────────────────────
+ * Modelled by hand in Blender at real proportions (70.6 x 146.6 x 8.25mm,
+ * 1.90 units tall), with a pear where the original reference had its logo:
+ * phone-3d/blender/build_phone.py <out.blend> <out.glb> <finish>. All five
+ * finishes share one mesh (5,784 triangles); only the material colours
+ * differ, sampled off the approved reference pictures. No textures, so each
+ * file is ~38KB.
  *
- * Materials are deliberately untouched — no metalness overrides, no roughness
- * multipliers. The reference look (Meshy viewer) uses the maps as authored.
- * The ONE material property this component may set is envMapIntensity,
- * because it belongs to the scene's lighting design, not to the model.
+ * Materials are used as exported. The ONE material property this component
+ * may set is envMapIntensity, because it belongs to the scene's lighting
+ * design, not to the model.
  *
  * ── What this component adds that the raw model lacks ────────────────────
- *  1. A screen. These are back-view generations: the front face is flat noise
- *     with hallucinated camera lenses on it. Our rounded screen mesh sits just
- *     proud of that face and covers it completely.
- *  2. A Dynamic Island as real geometry at Apple's proportions, rather than
- *     the one Meshy painted into the texture in the wrong place.
+ *  1. A screen: a rounded mesh just proud of the front glass, showing the
+ *     app screenshot.
+ *  2. A Dynamic Island as real geometry at Apple's proportions.
  */
 
 /** The five finishes, one per concept. */
 export type Finish = "graphite" | "copper" | "silver" | "green" | "navy";
 
 /**
- * Draco's decoder, served from this origin.
- *
- * The five bodies carry identical geometry at 640KB each, and geometry is 87%
- * of every file. Draco compresses only that — textures stay embedded and
- * GLTFLoader keeps owning every texture semantic, which is the constraint the
- * comment above is about. Position quantization is set high (16 bits) when the
- * files are baked, so the silhouette survives a mesh that was already
- * quantized once by Meshy.
- *
- * drei defaults this path to a Google CDN. Self-hosting keeps the hero off a
- * third party and lets our own cache headers cover it. The decoder is ~250KB of
- * wasm, fetched once and then cached — against 2.27MB saved on the models.
- *
- * REVERSIBLE: drop this call and restore the uncompressed GLBs from git; the
- * loader reads plain glTF without any of this.
+ * Draco's decoder, served from this origin. The models' geometry is Draco
+ * compressed; drei defaults this path to a Google CDN, and self-hosting keeps
+ * the hero off a third party and lets our own cache headers cover it.
  */
 useGLTF.setDecoderPath("/draco/");
 
 const FINISH_GLB: Record<Finish, string> = {
-  graphite: "/lab-models/opt/graphite.glb",
-  copper: "/lab-models/opt/copper.glb",
-  silver: "/lab-models/opt/silver.glb",
-  green: "/lab-models/opt/green.glb",
-  navy: "/lab-models/opt/navy.glb",
+  graphite: "/models/phones/graphite.glb",
+  copper: "/models/phones/copper.glb",
+  silver: "/models/phones/silver.glb",
+  green: "/models/phones/green.glb",
+  navy: "/models/phones/navy.glb",
 };
 
 /** Apple's Dynamic Island, as fractions of the display it sits on:
@@ -78,15 +58,17 @@ export type PhoneFit = {
   lift: number;
 };
 
+/** Sized to the model's own front glass: the screen starts 3.2mm in from the
+ *  edge, which leaves the same ~1.2mm black border as the front reference. */
 export const DEFAULT_FIT: PhoneFit = {
-  screenW: 0.925,
-  screenH: 0.958,
+  screenW: 0.895,
+  screenH: 0.956,
   screenY: 0,
   lift: 0.0015,
 };
 
-/** Load and measure one finish's GLB. All five exports share a bounding box
- *  (verified by hash during optimisation), so fit numbers hold across them. */
+/** Load and measure one finish's GLB. All five share one mesh, so the fit
+ *  numbers hold across them. */
 function usePhoneAsset(finish: Finish) {
   const { scene } = useGLTF(FINISH_GLB[finish]);
   return useMemo(() => {
@@ -109,17 +91,16 @@ export function PhoneModel({
   screenTexture: string;
   finish?: Finish;
   fit?: PhoneFit;
-  /** The mesh measures ~22% thicker than a real body-plus-bump. */
+  /** Depth squash. The model is at real proportions, so 1 leaves it as built. */
   flattenZ?: number;
-  /** Scene-lighting property, the one thing we set on the model's materials.
-   *  1.25 matches the Meshy viewer's HDRI intensity. */
+  /** Scene-lighting property, the one thing we set on the model's materials. */
   envIntensity?: number;
 }) {
   const { scene, size, centre, frontZ } = usePhoneAsset(finish);
   const map = useLoader(THREE.TextureLoader, screenTexture);
 
-  // Each device instance clones the shared scene graph; geometry and textures
-  // stay shared on the GPU. Materials are cloned only to carry a per-context
+  // Each device instance clones the shared scene graph; geometry stays shared
+  // on the GPU. Materials are cloned only to carry a per-context
   // envMapIntensity without cross-talk between orbit and solo bench.
   const body = useMemo(() => {
     const root = scene.clone(true);
@@ -128,13 +109,10 @@ export function PhoneModel({
       if (!mesh.isMesh) return;
       const mat = (mesh.material as THREE.MeshStandardMaterial).clone();
       mat.envMapIntensity = envIntensity;
-      // The GLBs declare doubleSided, so three.js gives every body material
-      // THREE.DoubleSide. These are closed shells — no backface is ever
-      // visible — and shading both sides doubled the fragment work on the most
-      // expensive material in the scene for nothing.
+      // Blender exports doubleSided, so three.js would shade both faces of
+      // every triangle. The body is a closed shell — no backface is ever
+      // visible — so that work is wasted.
       mat.side = THREE.FrontSide;
-      // Grazing-angle sharpness for the atlas; spatially neutral.
-      if (mat.map) mat.map.anisotropy = 8;
       mesh.material = mat;
     });
     return root;

@@ -35,11 +35,6 @@ const BODY = { w: 71.5 * MM, h: 149.6 * MM };
 const MODEL_W = 0.9518;
 const NORMALISE = BODY.w / MODEL_W;
 
-/** Measured depth/width is 0.2025 against ~0.166 for a real body plus camera
- *  bump, so the mesh is about 22% too deep. Squashing Z is the cheapest fix and
- *  is invisible from every angle the orbit actually shows. */
-const FLATTEN_Z = 0.82;
-
 /** One chassis finish per concept, in APPLICATIONS order. All five share a
  *  single mesh and differ only by texture set, so adding a finish costs about
  *  90KB rather than a whole model. */
@@ -160,7 +155,6 @@ function Device({
         <PhoneModel
           screenTexture={textureUrl}
           finish={FINISHES[index % FINISHES.length]}
-          flattenZ={FLATTEN_Z}
           envIntensity={envIntensity}
         />
       </group>

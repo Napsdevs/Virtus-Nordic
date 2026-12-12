@@ -44,10 +44,10 @@ const MM = 0.1; // 1 scene unit = 10mm
 const BODY_W = 71.5 * MM;
 /** Device height in scene units, i.e. after the NORMALISE scale below. */
 const DEVICE_H = 149.6 * MM;
-/** Measured width of the supplied GLBs, normalised so scene units are real mm. */
+/** Scene scale for the phone models. 0.9518 is the width of the first exports;
+ *  the current models are the same 1.90 units tall, so keeping it keeps every
+ *  phone the same height on screen (they are 2% narrower, at real proportions). */
 const NORMALISE = BODY_W / 0.9518;
-/** The exports measure ~22% deeper than a real body-plus-camera-bump. */
-const FLATTEN_Z = 0.82;
 
 const FINISHES: Finish[] = ["graphite", "copper", "silver", "green", "navy"];
 
@@ -752,10 +752,7 @@ function Device({
     // - Speed. Secondary motion: a rising phone tips its face up into the
     //   climb, and rocks through level as its spring settles.
     const lean = 0.5 * Math.atan2(lift, camera.position.z - g.position.z);
-    const pitch = Math.max(
-      -SCROLL.tiltMax,
-      Math.min(SCROLL.tiltMax, -s.v * SCROLL.tiltPerSpeed),
-    );
+    const pitch = Math.max(-SCROLL.tiltMax, Math.min(SCROLL.tiltMax, -s.v * SCROLL.tiltPerSpeed));
     g.rotation.set((lean + pitch) * (1 - e), a + (turnToCamera(a) + Math.PI * 2) * e, 0);
 
     // Apparent height from the perspective divide, so a hit area shrinks with
@@ -840,8 +837,6 @@ function Device({
         <PhoneModel
           screenTexture={screenTexture}
           finish={FINISHES[index % FINISHES.length]}
-          flattenZ={FLATTEN_Z}
-          // Matches the Meshy reference viewer's HDRI intensity.
           envIntensity={1.25}
         />
       </group>

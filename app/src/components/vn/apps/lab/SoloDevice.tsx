@@ -86,7 +86,6 @@ export function SoloDevice({
               screenTexture={screen}
               finish={finish}
               envIntensity={envIntensity}
-              flattenZ={0.82}
             />
           </group>
         </Suspense>
