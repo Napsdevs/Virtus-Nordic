@@ -17,8 +17,8 @@ Last commit at this revision: `da32018`.
 The actionable list, in the order it will bite.
 
 1. **Prices on `/ydelser` are PROPOSED and are live.** Lowered in December
-   2026 (apps 30.000–90.000 kr., integration 8.000–30.000 kr., automation
-   10.000–35.000 kr., growth 2.500–8.000 kr./md.; each shown as "from X,
+   2026 (apps 20.000–35.000 kr., integration 4.000–12.000 kr., automation
+   5.000–15.000 kr., growth 700–1.400 kr./md.; each shown as "from X,
    typically X–Y"). The figures in
    `src/lib/content.ts` are a proposal; confirm or replace them.
 2. **`/unruled` has a placeholder support address.** `SUPPORT_EMAIL` is the
