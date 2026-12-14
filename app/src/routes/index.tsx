@@ -12,7 +12,6 @@ import { useLang } from "../lib/language";
 import { pathFor } from "../lib/site";
 import { CONTACT, content } from "../lib/content";
 import { Reveal, InkDivider, SERVICE_ICONS, useSectionProgress } from "../components/vn/visuals";
-import { ScrollCraft } from "../components/vn/ScrollCraft";
 import { PhoneField } from "../components/vn/apps/PhoneField";
 import { canRunOrbit } from "../components/vn/apps/can-run-orbit";
 import { useBooking } from "../components/vn/BookingModal";
@@ -332,11 +331,12 @@ export function Index() {
         </div>
       </section>
 
-      {/* ═══ CRAFT — the scroll film. ═══
-          Last before the ask. The film ends on the Polaris logo composited onto a
-          phone screen, which lands better as the closing image of the argument
-          than as an aside between the intro and the services. */}
-      <ScrollCraft />
+      {/* ═══ CRAFT — the scroll film: switched off. ═══
+          The idea and the composition stay; the footage was not good enough
+          to ship. Nothing was deleted: the component (components/vn/
+          ScrollCraft.tsx), its styles, its copy and the clips in public/film/
+          are all still here. To bring it back, import ScrollCraft and render
+          <ScrollCraft /> on this line, last before the ask. */}
 
       {/* ═══ CTA BAND ═══ */}
       <InkDivider variant={3} />
