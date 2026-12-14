@@ -13,6 +13,7 @@ import { pathFor } from "../lib/site";
 import { CONTACT, content } from "../lib/content";
 import { Reveal, InkDivider, SERVICE_ICONS, useSectionProgress } from "../components/vn/visuals";
 import { ScrollCraft } from "../components/vn/ScrollCraft";
+import { Anything } from "../components/vn/Anything";
 import { PhoneField } from "../components/vn/apps/PhoneField";
 import { canRunOrbit } from "../components/vn/apps/can-run-orbit";
 import { useBooking } from "../components/vn/BookingModal";
@@ -273,6 +274,9 @@ export function Index() {
           ))}
         </div>
       </section>
+
+      {/* ═══ ANYTHING ELSE ═══ */}
+      <Anything />
 
       {/* ═══ PROCESS ═══ */}
       <InkDivider variant={1} />

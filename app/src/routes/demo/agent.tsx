@@ -45,6 +45,8 @@ type Ticket = {
   /** True when the answer comes purely from a system of record. */
   autoSafe: boolean;
   received: string;
+  /** A message the visitor typed, still with the live agent. */
+  pending?: boolean;
 };
 
 const TICKETS: Omit<Ticket, "id" | "received">[] = [
@@ -154,7 +156,31 @@ const T = {
     da: "Agenten foreslår. Mennesket godkender. De to nederste sager er markeret som noget, der aldrig bør sende sig selv — en reklamation og en prisbinding.",
     en: "The agent proposes. A person approves. The two lower cases are marked as things that should never send themselves — a complaint and a price commitment.",
   },
+  liveBadge: { da: "Live AI", en: "Live AI" },
+  composeLabel: { da: "Skriv din egen henvendelse", en: "Write your own message" },
+  composeHint: {
+    da: "Prøv fx: “Hvor er ordre 4718?” eller “Kan I levere 40 stk. 71-0044 inden torsdag?”",
+    en: "Try: “Where is order 4718?” or “Can you deliver 40 of 71-0044 before Thursday?”",
+  },
+  composeSend: { da: "Send til agenten", en: "Send to the agent" },
+  you: { da: "Dig", en: "You" },
+  working: { da: "Agenten arbejder …", en: "The agent is working …" },
+  failed: {
+    da: "Agenten kunne ikke svare lige nu. Prøv igen om lidt, eller brug de færdige eksempler.",
+    en: "The agent could not answer just now. Try again in a moment, or use the prepared examples.",
+  },
+  limited: {
+    da: "Du har sendt mange beskeder. Vent et par minutter, eller brug de færdige eksempler.",
+    en: "You have sent a lot of messages. Wait a few minutes, or use the prepared examples.",
+  },
+  liveDisclaimer: {
+    da: "Demo. Virksomhedens data er opdigtede. Skriver du selv en henvendelse, sendes teksten til en AI-model (Claude), som laver udkastet. Skriv ikke personlige oplysninger. De færdige eksempler forlader ikke din browser.",
+    en: "Demo. The company's data is invented. If you write your own message, the text is sent to an AI model (Claude), which writes the draft. Do not enter personal information. The prepared examples never leave your browser.",
+  },
 } satisfies Record<string, L10n>;
+
+const MAX_CHARS = 600;
+const same = (text: string): L10n => ({ da: text, en: text });
 
 function AgentDemo() {
   const search = Route.useSearch();
@@ -169,6 +195,25 @@ function AgentDemo() {
   const nextId = useRef(0);
   const timers = useRef<number[]>([]);
 
+  // Whether the server has a key for the live agent. Asked once; until the
+  // answer is yes the page is the scripted demo and nothing else is offered.
+  const [live, setLive] = useState(false);
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<L10n | null>(null);
+  useEffect(() => {
+    let on = true;
+    fetch("/api/agent")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: { live?: boolean } | null) => {
+        if (on && j?.live === true) setLive(true);
+      })
+      .catch(() => {});
+    return () => {
+      on = false;
+    };
+  }, []);
+
   const stamp = () => {
     const d = new Date();
     return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
@@ -182,13 +227,82 @@ function AgentDemo() {
     setActive((a) => a ?? id);
   }, []);
 
+  // Hand a typed message to the live agent. The ticket appears in the inbox at
+  // once, marked pending; when the answer lands it is filled in and the same
+  // lookup walk the scripted cases use plays over the agent's real lookups.
+  const ask = useCallback(async () => {
+    const message = text.trim();
+    if (!message || busy) return;
+    const id = ++nextId.current;
+    setBusy(true);
+    setNotice(null);
+    setText("");
+    setRunning(false);
+    setQueue((q) =>
+      [
+        {
+          id,
+          from: lang === "en" ? "you · live" : "dig · live",
+          name: pick(T.you, lang),
+          question: same(message),
+          lookups: [],
+          reply: same(""),
+          autoSafe: false,
+          received: stamp(),
+          pending: true,
+        },
+        ...q,
+      ].slice(0, 5),
+    );
+    setActive(id);
+    try {
+      const res = await fetch("/api/agent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message, lang }),
+      });
+      const j = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        lookups?: string[];
+        reply?: string;
+        autoSafe?: boolean;
+      } | null;
+      if (!res.ok || !j?.ok || typeof j.reply !== "string") {
+        throw new Error(res.status === 429 ? "limited" : "failed");
+      }
+      const answer = j;
+      setQueue((q) =>
+        q.map((x) =>
+          x.id === id
+            ? {
+                ...x,
+                pending: false,
+                lookups: (answer.lookups ?? []).map(same),
+                reply: same(answer.reply ?? ""),
+                autoSafe: answer.autoSafe === true,
+              }
+            : x,
+        ),
+      );
+    } catch (error) {
+      // The scripted cases still work, so the failed ticket is simply removed
+      // and the visitor is told once.
+      setQueue((q) => q.filter((x) => x.id !== id));
+      setActive((a) => (a === id ? null : a));
+      setText(message);
+      setNotice(error instanceof Error && error.message === "limited" ? T.limited : T.failed);
+    } finally {
+      setBusy(false);
+    }
+  }, [text, busy, lang]);
+
   // Walk the lookups one at a time for whichever ticket is selected.
   useEffect(() => {
     timers.current.forEach((id) => window.clearTimeout(id));
     timers.current = [];
     if (active === null) return;
     const ticket = queue.find((q) => q.id === active);
-    if (!ticket || sent.includes(active)) return;
+    if (!ticket || ticket.pending || sent.includes(active)) return;
     setStep(0);
     ticket.lookups.forEach((_, i) => {
       const id = window.setTimeout(() => setStep(i + 1), 550 * (i + 1));
@@ -211,7 +325,8 @@ function AgentDemo() {
   );
 
   const current = queue.find((q) => q.id === active) ?? null;
-  const ready = current ? step >= current.lookups.length : false;
+  const pending = current?.pending === true;
+  const ready = current ? !pending && step >= current.lookups.length : false;
   const isSent = current ? sent.includes(current.id) : false;
   const answered = sent.length;
 
@@ -222,7 +337,56 @@ function AgentDemo() {
       title={T.title}
       sub={T.sub}
       backTo={lang === "en" ? "/en/services" : "/ydelser"}
+      disclaimer={live ? T.liveDisclaimer : undefined}
     >
+      {live && (
+        <form
+          className="d-panel mb-5 p-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void ask();
+          }}
+        >
+          <label className="block">
+            <span className="flex items-center gap-2">
+              <span className="d-panel-title">{t("composeLabel")}</span>
+              <span className="d-chip" data-live="true">
+                <span className="d-live-dot mr-1" /> {t("liveBadge")}
+              </span>
+            </span>
+            <textarea
+              className="d-input mt-2"
+              rows={2}
+              maxLength={MAX_CHARS}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  void ask();
+                }
+              }}
+              placeholder={t("composeHint")}
+            />
+          </label>
+          <div className="mt-2 flex flex-wrap items-center gap-3">
+            <button
+              type="submit"
+              className="d-btn"
+              data-primary="true"
+              disabled={busy || !text.trim()}
+            >
+              {busy ? t("working") : t("composeSend")}
+            </button>
+            {notice && (
+              <span className="text-xs" style={{ color: "var(--d-warn)" }} role="status">
+                {pick(notice, lang)}
+              </span>
+            )}
+          </div>
+        </form>
+      )}
+
       <div className="mb-5 flex flex-wrap items-center gap-3">
         <button type="button" className="d-btn" data-primary="true" onClick={add}>
           {t("next")}
@@ -321,6 +485,10 @@ function AgentDemo() {
               <p className="px-1 py-6 text-center text-xs" style={{ color: "var(--d-faint)" }}>
                 {t("pickOne")}
               </p>
+            ) : pending ? (
+              <p className="px-1 py-6 text-center text-xs" style={{ color: "var(--d-faint)" }}>
+                {t("working")}
+              </p>
             ) : (
               <ol className="space-y-2">
                 {current.lookups.map((l, i) => {
@@ -360,7 +528,7 @@ function AgentDemo() {
         <section className="d-panel">
           <div className="d-panel-head">
             <span className="d-panel-title">{t("draft")}</span>
-            {current && (
+            {current && !pending && (
               <span
                 className="d-chip"
                 style={
@@ -376,7 +544,7 @@ function AgentDemo() {
           <div className="p-3">
             {!current || !ready ? (
               <p className="px-1 py-10 text-center text-xs" style={{ color: "var(--d-faint)" }}>
-                {current ? "…" : t("pickOne")}
+                {pending ? t("working") : current ? "…" : t("pickOne")}
               </p>
             ) : (
               <div className="d-enter">

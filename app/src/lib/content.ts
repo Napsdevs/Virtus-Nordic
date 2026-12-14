@@ -19,8 +19,8 @@ export type ServiceItem = {
    * retainer covers) so the number never stands alone and get misread as the
    * whole cost.
    *
-   * DRAFT — these figures were derived from 2026 Danish market data, not set by
-   * Alexander. Confirm before the real domain goes live.
+   * PROPOSED — lowered in December 2026. The direction was decided; the exact
+   * figures are a proposal and still need the owner's confirmation.
    */
   priceFrom: string;
   priceNote: string;
@@ -35,6 +35,9 @@ export type Content = {
   intro: { quote: string; p1: string; p2: string };
   craft: { label: string; headline: string; body: string; captions: string[] };
   servicesTeaser: { label: string; headline: string; sub: string };
+  /** "And everything else" — the short section that says the four services are
+   *  the usual requests, not the limit of what can be built. */
+  anything: { label: string; headline: string; sub: string; items: string[]; ask: string; cta: string };
   services: {
     label: string;
     headline: string;
@@ -178,6 +181,27 @@ export const content: Record<Lang, Content> = {
       headline: "Fire måder, jeg hjælper din forretning på",
       sub: "Jeg er specialist i mobilapplikationer og AI-systemer, der løser reelle udfordringer. Ingen trends, ingen skabeloner.",
     },
+    anything: {
+      label: "Og alt det andet",
+      headline: "Hvis det er software, kan jeg bygge det.",
+      sub: "De fire ydelser er det, jeg oftest bliver spurgt om. De er ikke grænsen for, hvad jeg laver.",
+      items: [
+        "Hjemmesider og webshops",
+        "Webapplikationer",
+        "Interne værktøjer og dashboards",
+        "API'er og backend",
+        "Databaser og datamigrering",
+        "Cloud, hosting og drift",
+        "AI og sprogmodeller",
+        "Scripts og automatisering",
+        "Legacy-modernisering",
+        "Sikkerhed og performance",
+        "UI- og UX-design",
+        "Teknisk rådgivning",
+      ],
+      ask: "Står din opgave ikke på listen? Spørg alligevel.",
+      cta: "Fortæl mig om opgaven",
+    },
     services: {
       label: "Det jeg laver",
       headline: "Fire måder, jeg hjælper din forretning med at vokse",
@@ -190,8 +214,8 @@ export const content: Record<Lang, Content> = {
           paras: [
             "iOS- og Android-applikationer bygget helt fra bunden efter din faktiske arbejdsgang. Ingen overflødige skabeloner, ingen unødvendige funktioner. Bare den app, din forretning har brug for, for at fungere bedre.",
           ],
-          priceFrom: "Fra 95.000 kr.",
-          priceNote: "Typisk 150.000–350.000 kr. for en færdig løsning. Fast pris efter afdækning.",
+          priceFrom: "Fra 35.000 kr.",
+          priceNote: "Typisk 50.000–120.000 kr. for en færdig løsning. Fast pris efter afdækning.",
         },
         {
           title: "Integration med dine systemer",
@@ -199,7 +223,7 @@ export const content: Record<Lang, Content> = {
           paras: [
             "Din app skal tale sammen med de værktøjer, du allerede bruger: bookingsystemer, lager, CRM og betaling. Jeg bygger forbindelserne, så informationen flyder automatisk, uden manuel indtastning og uden huller mellem systemerne.",
           ],
-          priceFrom: "Fra 35.000 kr.",
+          priceFrom: "Fra 9.500 kr.",
           priceNote: "Afhænger af hvor mange systemer der skal tale sammen. Fast pris efter afdækning.",
         },
         {
@@ -210,7 +234,7 @@ export const content: Record<Lang, Content> = {
             "Forestil dig: en kunde skriver en mail klokken 23:47 og spørger, om du har tid næste tirsdag. Normalt ville den mail ligge, til du tjekker den næste morgen, og til da har kunden måske allerede booket et andet sted. Med en agent, der overvåger din indbakke, bliver beskeden læst på sekunder, tjekket op mod din faktiske kalender, besvaret på kundens eget sprog, og booket ind, inden du overhovedet er vågnet. Intet mistet kundeemne, ingen morgenstress.",
             "Det er det tætteste, du kommer på at ansætte ekstra personale, der arbejder hele døgnet, aldrig melder sig syge, og koster prisen på softwaren, ikke endnu en lønseddel.",
           ],
-          priceFrom: "Fra 45.000 kr.",
+          priceFrom: "Fra 12.500 kr.",
           priceNote: "Pr. automatisering. Fast pris efter afdækning, plus drift efter forbrug.",
         },
         {
@@ -219,7 +243,7 @@ export const content: Record<Lang, Content> = {
           paras: [
             "Lancering er begyndelsen, ikke slutningen. Jeg følger den faktiske brug, finder friktionspunkter, og fortsætter med at forbedre appen, så den vokser i takt med din forretning.",
           ],
-          priceFrom: "Fra 7.500 kr./md.",
+          priceFrom: "Fra 2.500 kr./md.",
           priceNote: "Løbende aftale. Overvågning, småforbedringer og udvikling i takt med forretningen.",
         },
       ],
@@ -394,6 +418,27 @@ export const content: Record<Lang, Content> = {
       headline: "Four ways I help your business work better",
       sub: "I specialise in mobile applications and AI systems that solve real operational problems. No trend-chasing, no templates.",
     },
+    anything: {
+      label: "And everything else",
+      headline: "If it is software, I can build it.",
+      sub: "The four services are what I am asked for most. They are not the limit of what I do.",
+      items: [
+        "Websites and webshops",
+        "Web applications",
+        "Internal tools and dashboards",
+        "APIs and backend",
+        "Databases and data migration",
+        "Cloud, hosting and operations",
+        "AI and language models",
+        "Scripts and automation",
+        "Legacy modernisation",
+        "Security and performance",
+        "UI and UX design",
+        "Technical advice",
+      ],
+      ask: "Is your task not on the list? Ask anyway.",
+      cta: "Tell me about the task",
+    },
     services: {
       label: "What I do",
       headline: "Four ways I help your business grow",
@@ -406,8 +451,8 @@ export const content: Record<Lang, Content> = {
           paras: [
             "Purpose-built iOS and Android applications, designed from the ground up around your actual workflow. No bloated templates, no unnecessary features. Just the app your business needs to run better.",
           ],
-          priceFrom: "From DKK 95,000",
-          priceNote: "Typically DKK 150,000–350,000 for a finished product. Fixed price after discovery.",
+          priceFrom: "From DKK 35,000",
+          priceNote: "Typically DKK 50,000–120,000 for a finished product. Fixed price after discovery.",
         },
         {
           title: "Business System Integration",
@@ -415,7 +460,7 @@ export const content: Record<Lang, Content> = {
           paras: [
             "Your app should talk to the tools you already use: booking systems, inventory, CRM and payment processing. I build the connections so information flows automatically, with no manual re-entry and no gaps between systems.",
           ],
-          priceFrom: "From DKK 35,000",
+          priceFrom: "From DKK 9,500",
           priceNote: "Depends on how many systems have to talk to each other. Fixed price after discovery.",
         },
         {
@@ -426,7 +471,7 @@ export const content: Record<Lang, Content> = {
             "Picture this: a customer emails at midnight asking about availability next week. With an agent watching your inbox, that message is read in seconds, checked against your real calendar, replied to in the customer's own language, and booked, all before you've even woken up. No missed lead, no 9am scramble.",
             "It's the closest thing to hiring extra staff who work every hour of the day, never call in sick, and cost the price of the software, not another salary.",
           ],
-          priceFrom: "From DKK 45,000",
+          priceFrom: "From DKK 12,500",
           priceNote: "Per automation. Fixed price after discovery, plus usage-based running costs.",
         },
         {
@@ -435,7 +480,7 @@ export const content: Record<Lang, Content> = {
           paras: [
             "Launch is the beginning, not the finish line. I monitor real usage, identify friction points, and continue improving the app, so it keeps getting better as your business grows.",
           ],
-          priceFrom: "From DKK 7,500/mo",
+          priceFrom: "From DKK 2,500/mo",
           priceNote: "Ongoing engagement. Monitoring, small improvements and development as the business moves.",
         },
       ],

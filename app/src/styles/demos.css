@@ -456,3 +456,20 @@
 }
 .d-log b { color: var(--d-dim); font-weight: 400; }
 .d-log em { color: var(--d-accent); font-style: normal; }
+
+/* Text input on the dark console (the live agent's message box). */
+.d-input {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  border: 1px solid var(--d-line);
+  border-radius: 2px;
+  background: var(--d-panel-2);
+  color: var(--d-text);
+  padding: 0.6rem 0.75rem;
+  font: inherit;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+.d-input::placeholder { color: var(--d-faint); }
+.d-input:focus { outline: none; border-color: var(--d-accent); }

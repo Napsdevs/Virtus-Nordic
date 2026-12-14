@@ -22,6 +22,7 @@
     "test:packages": "for dir in packages/*; do if [ -f \"$dir/package.json\" ]; then (cd \"$dir\" && bun run test); fi; done"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
     "@heroui/react": "^3.2.1",
     "@heroui/styles": "^3.2.1",
     "@higgsfield/fnf": "workspace:*",
