@@ -17,8 +17,9 @@ Last commit at this revision: `da32018`.
 The actionable list, in the order it will bite.
 
 1. **Prices on `/ydelser` are PROPOSED and are live.** Lowered in December
-   2026 (apps from 35.000 kr., integration from 9.500 kr., automation from
-   12.500 kr., growth from 2.500 kr./md.). The figures in
+   2026 (apps 30.000–90.000 kr., integration 8.000–30.000 kr., automation
+   10.000–35.000 kr., growth 2.500–8.000 kr./md.; each shown as "from X,
+   typically X–Y"). The figures in
    `src/lib/content.ts` are a proposal; confirm or replace them.
 2. **`/unruled` has a placeholder support address.** `SUPPORT_EMAIL` is the
    literal string `[YOUR SUPPORT EMAIL]` (`src/routes/unruled/index.tsx:8`).
