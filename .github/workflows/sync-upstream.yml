@@ -1,0 +1,22 @@
+# Keeps this fork's main branch in step with boxbananamedia-games/Virtus-Nordic.
+# Runs every hour (and on demand from the Actions tab). Each sync that brings in
+# new commits pushes to main, and Vercel redeploys from that push.
+name: Sync from upstream
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Merge upstream main into this fork
+        env:
+          # Uses the SYNC_TOKEN secret if you add one, otherwise the built-in token.
+          GH_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/merge-upstream" -f branch=main
