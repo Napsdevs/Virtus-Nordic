@@ -126,9 +126,9 @@ export type Origin =
 
 const MS = {
   /** pull: click to the screen filling the view. */
-  dive: 640,
+  dive: 600,
   /** pull: the view pulling back out to the page. */
-  surface: 760,
+  surface: 720,
   /** stay: the phone's flight to its place. */
   carry: 620,
   /** stay: the cover letting go once the page is underneath. */
@@ -168,7 +168,8 @@ const mark = (name: string) => {
   }
 };
 
-const css = (el: HTMLElement, style: Partial<CSSStyleDeclaration>) => Object.assign(el.style, style);
+const css = (el: HTMLElement, style: Partial<CSSStyleDeclaration>) =>
+  Object.assign(el.style, style);
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -243,7 +244,13 @@ function makeCover(mode: HandoffMode, id: string, calm: boolean): Cover {
     css(layer, { position: "absolute", inset: "-2.5%" });
     const img = new Image();
     img.src = meta.backdrop.poster;
-    css(img, { position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover" });
+    css(img, {
+      position: "absolute",
+      inset: "0",
+      width: "100%",
+      height: "100%",
+      objectFit: "cover",
+    });
     layer.appendChild(img);
     veil.appendChild(layer);
   }
@@ -322,6 +329,8 @@ type Active = {
   unlock: () => void;
   /** stay: where the stand-in phone's glass is. */
   glass: Rect | null;
+  /** The "still loading" line, if the wait was long enough to show it. */
+  line: HTMLElement | null;
   timer: number;
 };
 
@@ -445,12 +454,45 @@ export async function startHandoff({ id, origin, keyboard, preload, go }: Handof
     cancelled: false,
     unlock: lockScroll(),
     glass: null,
+    line: null,
     timer: 0,
   };
   active = a;
   mark("click");
   window.addEventListener("popstate", cancelHandoff);
   window.addEventListener("pageshow", cancelHandoff);
+
+  // On a slow line the cover may have to hold for seconds. After a beat it
+  // says so, quietly: a thin line along the foot of the view, in the app's
+  // own ink. On an ordinary line it never appears.
+  window.setTimeout(() => {
+    if (active !== a || a.phase === "arriving") return;
+    const line = document.createElement("div");
+    css(line, {
+      position: "absolute",
+      left: "0",
+      right: "0",
+      bottom: "0",
+      height: "2px",
+      overflow: "hidden",
+      opacity: "0",
+    });
+    const run = document.createElement("div");
+    css(run, { width: "30%", height: "100%", background: meta.world.ink, opacity: "0.55" });
+    line.appendChild(run);
+    cover.root.appendChild(line);
+    void fade(line, 1, 400);
+    if (!calm) {
+      run.animate([{ transform: "translateX(-100%)" }, { transform: "translateX(334%)" }], {
+        duration: 1500,
+        iterations: Infinity,
+        easing: EASE.inOut,
+      });
+    } else {
+      run.style.width = "100%";
+    }
+    a.line = line;
+  }, 1600);
 
   // Start fetching on the click, so the animation and the network overlap.
   const ready = Promise.race([preload().catch(() => undefined), wait(MS.patience)]);
@@ -557,9 +599,11 @@ function leaveStay(a: Active, origin: Origin) {
   const meta = findDemo(id);
 
   // The words step back as the phone they were about takes the stage.
-  document
-    .querySelector<HTMLElement>(".vn-hero-copy")
-    ?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: EASE.soft, fill: "forwards" });
+  document.querySelector<HTMLElement>(".vn-hero-copy")?.animate([{ opacity: 1 }, { opacity: 0 }], {
+    duration: 260,
+    easing: EASE.soft,
+    fill: "forwards",
+  });
 
   if (origin.kind === "orbit") {
     // The real 3D phone makes the flight, quickly and with a soft landing.
@@ -637,6 +681,7 @@ export function claimArrival(id: string): Arrival | null {
     await steadyFrames();
     if (active !== a) return;
     mark("run");
+    a.line?.remove();
     begin();
     const { cover } = a;
     if (a.keyboard) {
@@ -684,7 +729,11 @@ export function claimArrival(id: string): Arrival | null {
       const to = rectOf(glass);
       const at = a.glass;
       const phone = cover.flyer;
-      if (at && phone && (Math.abs(to.x - at.x) > 0.5 || Math.abs(to.y - at.y) > 0.5 || Math.abs(to.w - at.w) > 0.5)) {
+      if (
+        at &&
+        phone &&
+        (Math.abs(to.x - at.x) > 0.5 || Math.abs(to.y - at.y) > 0.5 || Math.abs(to.w - at.w) > 0.5)
+      ) {
         await phone.animate([{ transform: "none" }, { transform: flip(at, to) }], {
           duration: 240,
           easing: EASE.inOut,

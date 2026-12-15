@@ -127,3 +127,47 @@ screen changes, re-bake the plates against a running build:
 TOOLS=<folder with playwright and sharp in node_modules> \
   node art-source/bake-demo-plates.cjs http://localhost:4616
 ```
+
+A sixth demo gets a sixth phone by itself. Measured cost of each extra phone:
+about 4 to 5 % of the hero's frame time and about 85 KB (model and plate).
+
+When a phone is hovered it comes forward to a stage sized by `stageFor()` in
+`HeroOrbit.tsx`: it has to fit between the buttons and the room its caption
+needs, whatever the window height. Check 1366×700 after touching it.
+
+## From a hero phone to the Applications page
+
+A click, tap or Enter on a hero phone opens that demo on the Applications
+page. `lib/handoff.ts` owns the moment; the hero (`HeroOrbit.tsx`, or the CSS
+phones in `PhoneCard.tsx` where the 3D hero is not used) only reports which
+phone was picked and where it is.
+
+- A cover element on `<body>` outlives the route change. The Applications page
+  takes it over with `claimArrival(id)` and lets go once its first frames have
+  drawn. The live app and the backdrop video mount after that, never under it.
+- Two versions ship. `stay` (default): the picked phone stays on screen, moves
+  to where the Applications phone stands, and the app's world fades in around
+  it. `pull`: the camera dives into the glass with a wide lens and saturated
+  colour, and the visitor comes out on the Applications page. Compare with
+  `/?transition=pull` and `/?transition=stay`; the choice is kept for the tab.
+- Under reduced motion both become one short fade through the app's ground
+  colour, and the tour waits to be started.
+- On a slow connection the cover holds until the page is ready and shows a
+  thin moving line after 1.6 s. Back, a second click and a menu click during
+  the transition are all handled in `handoff.ts`; change them there.
+- Timings are in `MS` at the top of `handoff.ts`. `performance.mark`s named
+  `handoff:click`, `covered`, `gone`, `run` and `done` are left for measuring.
+- The stand-in phone has to land exactly on the real one: `livePhoneWidth()`
+  is shared by the forecast and by `Showcase.tsx`. Change the phone's size
+  there, not in CSS.
+
+## The 3D phone on the Applications page
+
+With a mouse and a window at least 1024 px wide, the phone around the live app
+is the hero's 3D model (`device/LiveShell3D.tsx`) and leans a few degrees with
+the pointer. The app itself stays ordinary DOM seen through a hole in the
+canvas, with the same CSS perspective transform, so text is as sharp and taps
+land as before; the phone straightens while the pointer is over it. It draws
+only when something moves. Touch devices, Save-Data and machines without
+usable WebGL keep the CSS phone and fetch no 3D code. `?phone=css` and
+`?phone=3d` force either for the tab.

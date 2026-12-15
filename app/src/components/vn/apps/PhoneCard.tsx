@@ -21,7 +21,11 @@ import { PhoneFrame } from "./PhoneFrame";
  *  its tilt, its drift and its berth, read off what the browser computed. */
 function turnOf(el: HTMLElement) {
   let deg = 0;
-  for (let n: HTMLElement | null = el; n && !n.classList.contains("vn-app-list"); n = n.parentElement) {
+  for (
+    let n: HTMLElement | null = el;
+    n && !n.classList.contains("vn-app-list");
+    n = n.parentElement
+  ) {
     const cs = getComputedStyle(n);
     if (cs.transform && cs.transform !== "none") {
       const m = new DOMMatrixReadOnly(cs.transform);

@@ -105,7 +105,11 @@
       color-mix(in srgb, var(--ax-base) 66%, transparent) 0,
       transparent 140px
     ),
-    linear-gradient(to top, color-mix(in srgb, var(--ax-base) 45%, transparent) 0, transparent 110px);
+    linear-gradient(
+      to top,
+      color-mix(in srgb, var(--ax-base) 45%, transparent) 0,
+      transparent 110px
+    );
 }
 .ax[data-tone="light"] {
   --ax-veil: 66%;
@@ -120,7 +124,11 @@
         color-mix(in srgb, var(--ax-base) 50%, transparent) 230px,
         transparent 420px
       ),
-      linear-gradient(to top, color-mix(in srgb, var(--ax-base) 60%, transparent) 0, transparent 200px);
+      linear-gradient(
+        to top,
+        color-mix(in srgb, var(--ax-base) 60%, transparent) 0,
+        transparent 200px
+      );
   }
 }
 .ax-grain {
@@ -184,8 +192,20 @@
   overflow-x: auto;
   scrollbar-width: none;
   scroll-snap-type: x proximity;
-  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 calc(100% - 28px), transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 calc(100% - 28px), transparent 100%);
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 16px,
+    #000 calc(100% - 28px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 16px,
+    #000 calc(100% - 28px),
+    transparent 100%
+  );
 }
 .ax-apps::-webkit-scrollbar {
   display: none;

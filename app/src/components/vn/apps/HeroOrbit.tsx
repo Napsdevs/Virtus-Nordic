@@ -936,7 +936,8 @@ function Device({
         // moves under this camera, and thin out as the phone passes them.
         if (tr.copy) {
           const k = (ORBIT.cameraZ * T0) / ((cam.position.z - COPY_Z) * T);
-          const tx = (-cam.position.x / ((cam.position.z - COPY_Z) * T * aspect)) * (size.width / 2);
+          const tx =
+            (-cam.position.x / ((cam.position.z - COPY_Z) * T * aspect)) * (size.width / 2);
           const ty = (cam.position.y / ((cam.position.z - COPY_Z) * T)) * (size.height / 2);
           tr.copy.style.transformOrigin = `${size.width / 2 - tr.copy.offsetLeft}px ${size.height / 2 - tr.copy.offsetTop}px`;
           tr.copy.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${k.toFixed(4)})`;

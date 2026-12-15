@@ -104,8 +104,7 @@ function createTourStore() {
 }
 type TourStore = ReturnType<typeof createTourStore>;
 
-const useTour = (store: TourStore) =>
-  useSyncExternalStore(store.subscribe, store.get, () => IDLE);
+const useTour = (store: TourStore) => useSyncExternalStore(store.subscribe, store.get, () => IDLE);
 
 /* ───────────────────────────── chapter mapping ──────────────────────────────
    The page lists the chapters from the meta; the tour marks them in its
@@ -116,7 +115,9 @@ type Marker = { id: string; label: string; tourId: string | null; from: number; 
 
 function buildMarkers(meta: DemoMeta, mod: DemoModule | undefined, lang: "da" | "en"): Marker[] {
   const marks = mod
-    ? mod.tour.flatMap((s, i) => (s.do === "chapter" ? [{ id: s.id, at: i / mod.tour.length }] : []))
+    ? mod.tour.flatMap((s, i) =>
+        s.do === "chapter" ? [{ id: s.id, at: i / mod.tour.length }] : [],
+      )
     : [];
   const byId = meta.chapters.every((c) => marks.some((m) => m.id === c.id));
   return meta.chapters.map((c, i) => {
@@ -207,7 +208,6 @@ export function Showcase({ appId }: { appId?: string }) {
     // "hold" until the cover starts to let go: the text around the phone
     // must not have finished coming in before anyone can see it.
     setArriving("hold");
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   // The 3D phone: asked for once the page has settled, shown once it has
   // drawn. Until then, and wherever it is not wanted, the CSS phone is it.
@@ -436,7 +436,12 @@ export function Showcase({ appId }: { appId?: string }) {
             </div>
           </div>
 
-          <div className="ax-center" role="tabpanel" id="ax-panel" aria-labelledby={`ax-tab-${meta.id}`}>
+          <div
+            className="ax-center"
+            role="tabpanel"
+            id="ax-panel"
+            aria-labelledby={`ax-tab-${meta.id}`}
+          >
             {/* Small screens: the selected app's line sits above the phone,
                 because the list beside it has become a rail. */}
             <p className="ax-blurb" key={meta.id}>
@@ -476,39 +481,39 @@ export function Showcase({ appId }: { appId?: string }) {
                       in the middle of the arrival. The app's first screen is
                       that same picture, so the swap is not seen. */}
                   <div className="ax-tilt">
-                  {mod && !arriving ? (
-                    <Phone
-                      meta={meta}
-                      mod={mod}
-                      width={width}
-                      store={store}
-                      onEnd={onEnd}
-                      handle={device}
-                    />
-                  ) : (
-                    <div
-                      className="vn-phone ax-shell"
-                      style={{ "--screen-n": width, ...meta.theme } as CSSProperties}
-                      role="img"
-                      aria-label={c.loading}
-                    >
-                      <div className="vn-phone__glass">
-                        {/* The app's first screen as a still, so the phone is
+                    {mod && !arriving ? (
+                      <Phone
+                        meta={meta}
+                        mod={mod}
+                        width={width}
+                        store={store}
+                        onEnd={onEnd}
+                        handle={device}
+                      />
+                    ) : (
+                      <div
+                        className="vn-phone ax-shell"
+                        style={{ "--screen-n": width, ...meta.theme } as CSSProperties}
+                        role="img"
+                        aria-label={c.loading}
+                      >
+                        <div className="vn-phone__glass">
+                          {/* The app's first screen as a still, so the phone is
                             never empty while the app itself is on its way. */}
-                        <img className="ax-shell__plate" src={plateUrl(meta.id)} alt="" />
-                        <span className="vn-phone__island" />
-                        <span className="vn-phone__gloss" />
+                          <img className="ax-shell__plate" src={plateUrl(meta.id)} alt="" />
+                          <span className="vn-phone__island" />
+                          <span className="vn-phone__gloss" />
+                        </div>
                       </div>
-                    </div>
-                  )}
-                  {veilFor === meta.id && (
-                    <img
-                      className="ax-handover"
-                      src={plateUrl(meta.id)}
-                      alt=""
-                      onAnimationEnd={() => setVeilFor(null)}
-                    />
-                  )}
+                    )}
+                    {veilFor === meta.id && (
+                      <img
+                        className="ax-handover"
+                        src={plateUrl(meta.id)}
+                        alt=""
+                        onAnimationEnd={() => setVeilFor(null)}
+                      />
+                    )}
                   </div>
                 </motion.div>
               </AnimatePresence>
@@ -545,7 +550,10 @@ export function Showcase({ appId }: { appId?: string }) {
         </div>
       </section>
 
-      <section id="om-appen" className="ax-story mx-auto max-w-6xl scroll-mt-20 px-5 py-16 md:px-8 md:py-24">
+      <section
+        id="om-appen"
+        className="ax-story mx-auto max-w-6xl scroll-mt-20 px-5 py-16 md:px-8 md:py-24"
+      >
         <div key={meta.id} className="ax-story__in">
           <span className="label-eyebrow">{pick(meta.category, lang)}</span>
           <h2 className="mt-3 font-display text-4xl font-semibold leading-tight text-navy md:text-5xl">
