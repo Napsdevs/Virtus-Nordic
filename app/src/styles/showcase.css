@@ -860,6 +860,12 @@
   height: 100%;
 }
 
+.ax[data-arrive="hold"] .ax-left,
+.ax[data-arrive="hold"] .ax-right,
+.ax[data-arrive="hold"] .ax-ctl,
+.ax[data-arrive="hold"] .ax-blurb {
+  opacity: 0;
+}
 .ax[data-arrive="pull"] .ax-center {
   position: relative;
   z-index: 3;
@@ -891,13 +897,13 @@
   }
   .ax[data-arrive="stay"] .ax-left,
   .ax[data-arrive="stay"] .ax-blurb {
-    animation-delay: 0.1s;
+    animation-delay: 0.06s;
   }
   .ax[data-arrive="stay"] .ax-right {
-    animation-delay: 0.18s;
+    animation-delay: 0.14s;
   }
   .ax[data-arrive="stay"] .ax-ctl {
-    animation-delay: 0.26s;
+    animation-delay: 0.22s;
   }
 }
 @keyframes axArrive {

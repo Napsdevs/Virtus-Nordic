@@ -845,7 +845,8 @@ function Device({
         const dist = (sh * size.height) / (2 * tr.rect.h * T0);
         const nx = ((tr.rect.x + tr.rect.w / 2) / size.width) * 2 - 1;
         const ny = 1 - ((tr.rect.y + tr.rect.h / 2) / size.height) * 2;
-        const q = easeInOutCubic(p);
+        // Out fast, in soft: it has to be standing before the world arrives.
+        const q = easeOutCubic(p);
         g.position.set(
           rx + (nx * dist * T0 * aspect - rx) * q,
           ry + (ny * dist * T0 - offY - ry) * q,

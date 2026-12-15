@@ -165,12 +165,14 @@ export function Showcase({ appId }: { appId?: string }) {
   // the phone has its real size, and only then let the tour begin, so the
   // visitor sees it from its first step.
   const [arrival, setArrival] = useState<Arrival | null>(null);
-  const [arriving, setArriving] = useState<"" | "pull" | "stay" | "calm">("");
+  const [arriving, setArriving] = useState<"" | "hold" | "pull" | "stay" | "calm">("");
   useIsoLayoutEffect(() => {
     const a = claimArrival(selectedId);
     if (!a) return;
     setArrival(a);
-    setArriving(a.calm ? "calm" : a.mode);
+    // "hold" until the cover starts to let go: the text around the phone
+    // must not have finished coming in before anyone can see it.
+    setArriving("hold");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
@@ -183,7 +185,8 @@ export function Showcase({ appId }: { appId?: string }) {
         const glass = device?.querySelector<HTMLElement>(".vn-phone__glass");
         const done = () => live && setArriving("");
         if (!device || !glass) return done();
-        void arrival.run({ device, glass }).then(done, done);
+        const begin = () => live && setArriving(arrival.calm ? "calm" : arrival.mode);
+        void arrival.run({ device, glass, begin }).then(done, done);
       }),
     );
     return () => {

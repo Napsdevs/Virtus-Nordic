@@ -172,8 +172,11 @@ const css = (el: HTMLElement, style: Partial<CSSStyleDeclaration>) => Object.ass
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** The look of the screen at the deepest point of `pull`. */
-const PULL_FILTER = "saturate(1.9) brightness(1.06) blur(10px)";
+/** The look of the screen at the deepest point of `pull`. The blur is sized
+ *  to how far the screen has been enlarged: on a phone-size view it has
+ *  hardly grown, and ten pixels there would wipe it out. */
+const pullFilter = () =>
+  `saturate(1.9) brightness(1.06) blur(${Math.min(10, Math.max(3, coverRect().w / 170)).toFixed(1)}px)`;
 const CLEAR_FILTER = "saturate(1) brightness(1) blur(0px)";
 
 function makeCover(mode: HandoffMode, id: string, calm: boolean): Cover {
@@ -218,7 +221,7 @@ function makeCover(mode: HandoffMode, id: string, calm: boolean): Cover {
       maxWidth: "none",
       borderRadius: `${r.w * 0.108}px`,
       opacity: "0",
-      filter: PULL_FILTER,
+      filter: pullFilter(),
       willChange: "transform, opacity, filter",
     });
     root.appendChild(plate);
@@ -532,7 +535,7 @@ function leavePull(a: Active, origin: Origin) {
       plate.animate(
         [
           { transform: flip(target, from, origin.rot), filter: CLEAR_FILTER },
-          { transform: "none", filter: PULL_FILTER },
+          { transform: "none", filter: pullFilter() },
         ],
         { duration: MS.dive, easing: EASE.in, fill: "backwards" },
       ).finished,
@@ -559,17 +562,23 @@ function leaveStay(a: Active, origin: Origin) {
     ?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: EASE.soft, fill: "forwards" });
 
   if (origin.kind === "orbit") {
-    // The real 3D phone makes the flight. As it lands, the world fades in
-    // over the hero with a stand-in phone on exactly the same spot.
-    phone.style.opacity = "0";
-    const landing = MS.carry * 0.5;
-    window.setTimeout(() => {
-      if (!a.cancelled) dressBar(meta.world.tone);
-    }, landing + 120);
+    // The real 3D phone makes the flight, quickly and with a soft landing.
+    // Once it is all but there, the app's world dissolves in over the hero
+    // with a stand-in phone on exactly the same spot: world and stand-in fade
+    // as one, so at every moment there is one whole phone on screen.
+    cover.veil.style.opacity = "1";
+    cover.root.style.opacity = "0";
+    const flight = MS.carry * 0.72;
+    const dissolve = MS.carry * 0.56;
+    window.setTimeout(
+      () => {
+        if (!a.cancelled) dressBar(meta.world.tone);
+      },
+      MS.carry - dissolve / 2,
+    );
     return Promise.all([
-      origin.run("stay", glass, MS.carry),
-      fade(cover.veil, 1, MS.carry * 0.62, landing * 0.7),
-      fade(phone, 1, MS.carry * 0.36, MS.carry * 0.72),
+      origin.run("stay", glass, flight),
+      fade(cover.root, 1, dissolve, MS.carry - dissolve),
     ]);
   }
 
@@ -607,10 +616,11 @@ export type Arrival = {
   calm: boolean;
   /**
    * Play the arriving half. `device` is the element that holds the live phone
-   * (it is the one that gets moved); `glass` is the phone's screen. Resolves
-   * when the page is fully itself again.
+   * (it is the one that gets moved); `glass` is the phone's screen. `begin`
+   * is called at the moment the cover starts to let go, which is the page's
+   * cue to bring its own parts in. Resolves when the page is fully itself.
    */
-  run: (els: { device: HTMLElement; glass: HTMLElement }) => Promise<void>;
+  run: (els: { device: HTMLElement; glass: HTMLElement; begin: () => void }) => Promise<void>;
 };
 
 /** Called by the Applications page as it mounts. One arrival per handoff. */
@@ -622,11 +632,12 @@ export function claimArrival(id: string): Arrival | null {
   // Whatever happens on the page, the cover must not outlive the arrival.
   a.timer = window.setTimeout(finish, 4000);
 
-  const run: Arrival["run"] = async ({ device, glass }) => {
+  const run: Arrival["run"] = async ({ device, glass, begin }) => {
     if (active !== a) return;
     await steadyFrames();
     if (active !== a) return;
     mark("run");
+    begin();
     const { cover } = a;
     if (a.keyboard) {
       document.getElementById(`ax-tab-${a.id}`)?.focus({ preventScroll: true });
@@ -646,7 +657,7 @@ export function claimArrival(id: string): Arrival | null {
       const move = { duration: MS.surface, easing: EASE.out, fill: "forwards" as const };
       const out = plate.animate(
         [
-          { transform: held === "none" ? "scale(1)" : held, filter: PULL_FILTER },
+          { transform: held === "none" ? "scale(1)" : held, filter: pullFilter() },
           { offset: 0.55, filter: CLEAR_FILTER },
           { transform: flip(from, to), filter: CLEAR_FILTER },
         ],
