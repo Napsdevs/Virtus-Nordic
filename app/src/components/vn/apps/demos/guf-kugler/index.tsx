@@ -11,7 +11,7 @@ import "./styles.css";
  * Guf & Kugler: pre-order an ice cream and collect it without queueing.
  *
  *   home      three tabs: today's flavours, orders, the club stamp card
- *   builder   cone or cup, up to three scoops, toppings
+ *   builder   kræmmerhus or bæger, up to three scoops, guf and drys
  *   checkout  collection time, the shop, payment sheet
  *   ticket    the live order, from received to handed over
  */
@@ -64,13 +64,13 @@ const tour: TourStep[] = [
 
   { do: "chapter", id: "build" },
   { do: "wait", ms: 1200 },
-  { do: "tap", target: "pick-hindbaer" },
+  { do: "tap", target: "pick-lakrids" },
   { do: "wait", ms: 750 },
-  { do: "tap", target: "pick-koldskaal" },
+  { do: "tap", target: "pick-solbaer" },
   { do: "wait", ms: 950 },
-  { do: "tap", target: "top-guf" },
+  { do: "tap", target: "top-gufvanilje" },
   { do: "wait", ms: 700 },
-  { do: "tap", target: "top-floedebolle" },
+  { do: "tap", target: "top-bolsche" },
   { do: "wait", ms: 1700 },
   { do: "tap", target: "builder-next" },
 

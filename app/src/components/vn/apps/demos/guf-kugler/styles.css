@@ -1,26 +1,28 @@
 /* Guf & Kugler. Everything is scoped under .demo-guf-kugler, prefix gf-. */
 
 @font-face {
-  font-family: "GK Fraunces";
-  src: url("/apps/guf-kugler/fonts/fraunces-latin.woff2") format("woff2");
-  font-weight: 100 900;
+  font-family: "GK Londrina";
+  src: url("/apps/guf-kugler/fonts/londrina-solid-400.woff2") format("woff2");
+  font-weight: 400;
   font-display: swap;
 }
 @font-face {
-  font-family: "GK Jost";
-  src: url("/apps/guf-kugler/fonts/jost-latin.woff2") format("woff2");
-  font-weight: 100 900;
+  font-family: "GK Raleway";
+  src: url("/apps/guf-kugler/fonts/raleway-latin.woff2") format("woff2");
+  font-weight: 400 800;
   font-display: swap;
 }
 
 .demo-guf-kugler {
-  --gf-paper: #fffaf2;
-  --gf-blush: #fdeaf0;
-  --gf-peach: #fbeadf;
+  --gf-paper: #fffdfa;
+  --gf-blush: #f8e9ea;
+  --gf-peach: #e2eeee;
   --gf-green: #4c9a3f;
   --gf-display: var(--app-font-display);
-  --gf-shadow: 0 1px 0 rgba(58, 33, 24, 0.04), 0 14px 28px -22px rgba(58, 33, 24, 0.5);
-  font-feature-settings: "tnum" 0;
+  --gf-shadow: 0 1px 0 rgba(5, 42, 68, 0.04), 0 14px 28px -22px rgba(5, 42, 68, 0.5);
+  /* Raleway's default figures are old-style; prices need lining ones. */
+  font-variant-numeric: lining-nums;
+  --gf-mint: #dcebea;
 }
 .demo-guf-kugler img {
   display: block;
@@ -97,7 +99,7 @@
   border-top-color: var(--app-line);
 }
 .demo-guf-kugler .ios-tab {
-  color: #b39c8e;
+  color: #9aa4ad;
 }
 .demo-guf-kugler .ios-tab[data-on="true"] {
   color: var(--app-accent);
@@ -148,7 +150,7 @@
   padding: 0 22px;
 }
 .demo-guf-kugler .gf-cta__price {
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
   animation: gf-rise 0.32s cubic-bezier(0.3, 1.4, 0.5, 1);
 }
 @keyframes gf-rise {
@@ -166,7 +168,7 @@
   height: 40px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.86);
-  box-shadow: 0 6px 14px -8px rgba(58, 33, 24, 0.5);
+  box-shadow: 0 6px 14px -8px rgba(5, 42, 68, 0.5);
 }
 .demo-guf-kugler .gf-round svg {
   width: 18px;
@@ -206,10 +208,10 @@
 .demo-guf-kugler .gf-title {
   margin: 4px 4px 16px;
   font-family: var(--gf-display);
-  font-size: 36px;
+  font-size: 39.5px;
   line-height: 42px;
-  font-weight: 600;
-  letter-spacing: -0.8px;
+  font-weight: 400;
+  letter-spacing: 0.2px;
 }
 
 /* ─────────────────────────────── the ice ──────────────────────────────── */
@@ -257,7 +259,7 @@
   height: 100%;
   object-fit: contain;
   object-position: 50% 100%;
-  filter: drop-shadow(0 6px 5px rgba(70, 30, 10, 0.24));
+  filter: drop-shadow(0 6px 5px rgba(40, 30, 30, 0.24));
   pointer-events: none;
 }
 .demo-guf-kugler .gf-sundae__scoop button {
@@ -268,7 +270,7 @@
 }
 .demo-guf-kugler .gf-sundae__top {
   pointer-events: none;
-  filter: drop-shadow(0 5px 4px rgba(70, 30, 10, 0.22));
+  filter: drop-shadow(0 5px 4px rgba(40, 30, 30, 0.22));
 }
 .demo-guf-kugler .gf-krymmel {
   position: absolute;
@@ -282,7 +284,7 @@
   border-radius: 2px;
   box-shadow:
     inset 0 -1px 0 rgba(0, 0, 0, 0.16),
-    0 1px 1px rgba(60, 20, 10, 0.3);
+    0 1px 1px rgba(40, 30, 30, 0.3);
 }
 .demo-guf-kugler [data-live="true"] .gf-krymmel i {
   animation: gf-sprinkle 0.34s cubic-bezier(0.4, 0, 0.6, 1.4) both;
@@ -307,14 +309,17 @@
 }
 .demo-guf-kugler .gf-wordmark {
   font-family: var(--gf-display);
-  font-size: 31px;
+  font-size: 34px;
   line-height: 36px;
-  font-weight: 600;
-  letter-spacing: -0.9px;
+  font-weight: 400;
+  letter-spacing: 0.2px;
+}
+.demo-guf-kugler .gf-wordmark {
+  color: var(--app-accent);
+  text-transform: uppercase;
 }
 .demo-guf-kugler .gf-wordmark i {
-  color: var(--app-accent);
-  font-weight: 400;
+  color: var(--app-ink);
 }
 .demo-guf-kugler .gf-open {
   display: flex;
@@ -341,7 +346,7 @@
   background: var(--app-surface);
   box-shadow: var(--gf-shadow);
   font-size: 14.5px;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 .demo-guf-kugler .gf-chip-club svg {
   width: 19px;
@@ -361,7 +366,7 @@
   padding: 12px 10px 12px 16px;
   border-radius: 20px;
   background: var(--app-ink);
-  color: #fff6ec;
+  color: #fffaf5;
 }
 .demo-guf-kugler .gf-live span:nth-child(2) {
   flex: 1;
@@ -410,9 +415,9 @@
   color: #fff;
   background:
     radial-gradient(150px 150px at 78% 42%, rgba(255, 214, 170, 0.5), transparent 70%),
-    radial-gradient(260px 200px at 0% 0%, #e3477f, transparent 70%),
-    linear-gradient(140deg, #cf2264, #a80f49);
-  box-shadow: 0 22px 34px -24px rgba(168, 15, 73, 0.9);
+    radial-gradient(260px 200px at 0% 0%, #cc6f74, transparent 70%),
+    linear-gradient(140deg, #bd565c, #963a40);
+  box-shadow: 0 22px 34px -24px rgba(150, 58, 64, 0.9);
 }
 .demo-guf-kugler .gf-hero__text {
   position: absolute;
@@ -431,10 +436,10 @@
 .demo-guf-kugler .gf-hero__text strong {
   margin-top: 6px;
   font-family: var(--gf-display);
-  font-size: 37px;
+  font-size: 40.5px;
   line-height: 38px;
-  font-weight: 600;
-  letter-spacing: -1px;
+  font-weight: 400;
+  letter-spacing: 0.2px;
 }
 .demo-guf-kugler .gf-hero__cta {
   display: inline-flex;
@@ -444,7 +449,7 @@
   height: 40px;
   padding: 0 8px 0 17px;
   border-radius: 999px;
-  background: #fff6ec;
+  background: #fffaf5;
   color: var(--app-accent);
   font-size: 15px;
   font-weight: 600;
@@ -460,7 +465,7 @@
   top: 14px;
   rotate: 9deg;
   transform-origin: 50% 80%;
-  filter: drop-shadow(0 18px 14px rgba(90, 0, 40, 0.35));
+  filter: drop-shadow(0 18px 14px rgba(80, 24, 28, 0.35));
 }
 
 .demo-guf-kugler .gf-usual {
@@ -532,10 +537,10 @@
 }
 .demo-guf-kugler .gf-sec h2 {
   font-family: var(--gf-display);
-  font-size: 25px;
+  font-size: 27.5px;
   line-height: 30px;
-  font-weight: 600;
-  letter-spacing: -0.5px;
+  font-weight: 400;
+  letter-spacing: 0.2px;
 }
 .demo-guf-kugler .gf-sec span {
   font-size: 13.5px;
@@ -560,7 +565,7 @@
 }
 .demo-guf-kugler .gf-filter[data-on="true"] {
   background: var(--app-ink);
-  color: #fff6ec;
+  color: #fffaf5;
   box-shadow: none;
 }
 .demo-guf-kugler .gf-grid {
@@ -590,7 +595,7 @@
   width: 114px;
   height: 114px;
   object-fit: contain;
-  filter: drop-shadow(0 12px 10px color-mix(in srgb, var(--tint) 45%, rgba(60, 20, 10, 0.4)));
+  filter: drop-shadow(0 12px 10px color-mix(in srgb, var(--tint) 45%, rgba(40, 30, 30, 0.4)));
 }
 .demo-guf-kugler .gf-card__tag {
   position: absolute;
@@ -606,10 +611,10 @@
 .demo-guf-kugler .gf-card b {
   margin: 10px 6px 0;
   font-family: var(--gf-display);
-  font-size: 18.5px;
+  font-size: 20.5px;
   line-height: 22px;
-  font-weight: 600;
-  letter-spacing: -0.3px;
+  font-weight: 400;
+  letter-spacing: 0.2px;
 }
 .demo-guf-kugler .gf-card small {
   margin: 2px 6px 0;
@@ -641,7 +646,7 @@
   width: 196px;
   height: 196px;
   object-fit: contain;
-  filter: drop-shadow(0 18px 14px color-mix(in srgb, var(--tint) 45%, rgba(60, 20, 10, 0.4)));
+  filter: drop-shadow(0 18px 14px color-mix(in srgb, var(--tint) 45%, rgba(40, 30, 30, 0.4)));
   animation: gf-settle 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) both;
 }
 @keyframes gf-settle {
@@ -675,10 +680,10 @@
 .demo-guf-kugler .gf-fsheet h3 {
   margin: 3px 0 6px;
   font-family: var(--gf-display);
-  font-size: 32px;
+  font-size: 35px;
   line-height: 38px;
-  font-weight: 600;
-  letter-spacing: -0.8px;
+  font-weight: 400;
+  letter-spacing: 0.2px;
 }
 .demo-guf-kugler .gf-fsheet__desc {
   font-size: 16px;
@@ -735,8 +740,8 @@
   padding: 12px 10px 12px 12px;
   border-radius: 26px;
   color: #fff;
-  background: linear-gradient(140deg, #cf2264, #a80f49);
-  box-shadow: 0 20px 30px -22px rgba(168, 15, 73, 0.9);
+  background: linear-gradient(140deg, #bd565c, #963a40);
+  box-shadow: 0 20px 30px -22px rgba(150, 58, 64, 0.9);
 }
 .demo-guf-kugler .gf-active__ice {
   flex: none;
@@ -762,9 +767,9 @@
 }
 .demo-guf-kugler .gf-active__text b {
   font-family: var(--gf-display);
-  font-size: 21px;
+  font-size: 23px;
   line-height: 26px;
-  font-weight: 600;
+  font-weight: 400;
 }
 .demo-guf-kugler .gf-active__text span {
   font-size: 13.5px;
@@ -787,8 +792,8 @@
     radial-gradient(220px 120px at 100% 0%, rgba(242, 183, 5, 0.14), transparent 70%),
     var(--gf-paper);
   box-shadow:
-    inset 0 0 0 1px rgba(58, 33, 24, 0.07),
-    0 22px 36px -26px rgba(58, 33, 24, 0.6);
+    inset 0 0 0 1px rgba(5, 42, 68, 0.07),
+    0 22px 36px -26px rgba(5, 42, 68, 0.6);
 }
 .demo-guf-kugler .gf-stampcard[data-shake="true"] {
   animation: gf-shake 0.42s cubic-bezier(0.3, 0.7, 0.4, 1);
@@ -822,18 +827,18 @@
 }
 .demo-guf-kugler .gf-stampcard__head b {
   font-family: var(--gf-display);
-  font-size: 24px;
+  font-size: 26.5px;
   line-height: 30px;
-  font-weight: 600;
-  letter-spacing: -0.4px;
+  font-weight: 400;
+  letter-spacing: 0.2px;
 }
 .demo-guf-kugler .gf-stampcard__head em {
   font-family: var(--gf-display);
-  font-size: 34px;
+  font-size: 37.5px;
   line-height: 34px;
-  font-weight: 600;
+  font-weight: 400;
   color: var(--app-accent);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 .demo-guf-kugler .gf-stampcard__head em i {
   font-size: 18px;
@@ -852,8 +857,8 @@
   place-items: center;
   aspect-ratio: 1;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 1.5px rgba(58, 33, 24, 0.14);
-  background: rgba(58, 33, 24, 0.025);
+  box-shadow: inset 0 0 0 1.5px rgba(5, 42, 68, 0.14);
+  background: rgba(5, 42, 68, 0.025);
 }
 .demo-guf-kugler .gf-slot[data-gift="true"] {
   background: #fff3cc;
@@ -874,7 +879,7 @@
   box-shadow:
     inset 0 0 0 2.5px var(--app-accent),
     inset 0 0 0 4px rgba(255, 246, 236, 0.85);
-  color: #fff6ec;
+  color: #fffaf5;
 }
 .demo-guf-kugler .gf-stamp svg {
   width: 26px;
@@ -949,7 +954,7 @@
   position: absolute;
   inset: 5px;
   border-radius: 20px;
-  border: 1.5px dashed rgba(58, 33, 24, 0.22);
+  border: 1.5px dashed rgba(5, 42, 68, 0.22);
   pointer-events: none;
 }
 .demo-guf-kugler .gf-voucher__icon {
@@ -972,10 +977,10 @@
 }
 .demo-guf-kugler .gf-voucher__text b {
   font-family: var(--gf-display);
-  font-size: 21px;
+  font-size: 23px;
   line-height: 25px;
-  font-weight: 600;
-  letter-spacing: -0.3px;
+  font-weight: 400;
+  letter-spacing: 0.2px;
 }
 .demo-guf-kugler .gf-voucher__text small {
   font-size: 13px;
@@ -987,7 +992,7 @@
   padding: 0 17px;
   border-radius: 999px;
   background: var(--app-ink);
-  color: #fff6ec;
+  color: #fffaf5;
   font-size: 15px;
   font-weight: 600;
 }
@@ -1063,7 +1068,7 @@
   flex: 1;
   min-height: 0;
   overflow: hidden;
-  background: linear-gradient(180deg, #fff4e4 0%, #fde6d3 100%);
+  background: linear-gradient(180deg, #eef5f4 0%, var(--gf-mint) 100%);
 }
 .demo-guf-kugler .gf-stage__glow {
   position: absolute;
@@ -1139,9 +1144,9 @@
   top: 124px;
   text-align: center;
   font-family: var(--gf-display);
-  font-size: 23px;
-  font-weight: 500;
-  letter-spacing: -0.3px;
+  font-size: 25.5px;
+  font-weight: 400;
+  letter-spacing: 0.2px;
   color: color-mix(in srgb, var(--app-ink) 62%, transparent);
   animation: gf-rise 0.4s ease both;
 }
@@ -1163,12 +1168,12 @@
   padding: 3px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.62);
-  box-shadow: inset 0 0 0 1px rgba(58, 33, 24, 0.05);
+  box-shadow: inset 0 0 0 1px rgba(5, 42, 68, 0.05);
 }
 .demo-guf-kugler .gf-seg button {
   position: relative;
   z-index: 1;
-  width: 82px;
+  width: 112px;
   height: 34px;
   text-align: center;
   font-size: 14.5px;
@@ -1183,15 +1188,15 @@
   position: absolute;
   top: 3px;
   left: 3px;
-  width: 82px;
+  width: 112px;
   height: 34px;
   border-radius: 999px;
   background: #fff;
-  box-shadow: 0 4px 10px -5px rgba(58, 33, 24, 0.45);
+  box-shadow: 0 4px 10px -5px rgba(5, 42, 68, 0.45);
   transition: transform 0.34s cubic-bezier(0.3, 1.3, 0.5, 1);
 }
 .demo-guf-kugler .gf-seg[data-value="baeger"] .gf-seg__thumb {
-  transform: translateX(82px);
+  transform: translateX(112px);
 }
 .demo-guf-kugler .gf-count {
   display: flex;
@@ -1203,7 +1208,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: rgba(58, 33, 24, 0.16);
+  background: rgba(5, 42, 68, 0.16);
   transition:
     background-color 0.25s,
     scale 0.3s cubic-bezier(0.3, 1.8, 0.5, 1);
@@ -1221,7 +1226,7 @@
   padding: 16px 16px 42px;
   border-radius: 30px 30px 0 0;
   background: var(--app-surface);
-  box-shadow: 0 -16px 30px -20px rgba(58, 33, 24, 0.4);
+  box-shadow: 0 -16px 30px -20px rgba(5, 42, 68, 0.4);
 }
 .demo-guf-kugler .gf-panel__head {
   display: flex;
@@ -1232,9 +1237,9 @@
 }
 .demo-guf-kugler .gf-panel__head b {
   font-family: var(--gf-display);
-  font-size: 18.5px;
-  font-weight: 600;
-  letter-spacing: -0.3px;
+  font-size: 20.5px;
+  font-weight: 400;
+  letter-spacing: 0.2px;
 }
 .demo-guf-kugler .gf-panel__head span {
   font-size: 13px;
@@ -1242,8 +1247,8 @@
 }
 .demo-guf-kugler .gf-picks {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 9px 4px;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 9px 0;
   margin-bottom: 14px;
 }
 .demo-guf-kugler .gf-pick {
@@ -1267,7 +1272,7 @@
   width: 50px;
   height: 50px;
   object-fit: contain;
-  filter: drop-shadow(0 4px 4px rgba(70, 30, 10, 0.22));
+  filter: drop-shadow(0 4px 4px rgba(40, 30, 30, 0.22));
 }
 .demo-guf-kugler .gf-pick[data-on="true"] .gf-pick__img {
   box-shadow:
@@ -1433,10 +1438,10 @@
 }
 .demo-guf-kugler .gf-summary__text b {
   font-family: var(--gf-display);
-  font-size: 21px;
+  font-size: 23px;
   line-height: 26px;
-  font-weight: 600;
-  letter-spacing: -0.3px;
+  font-weight: 400;
+  letter-spacing: 0.2px;
 }
 .demo-guf-kugler .gf-summary__text ul {
   list-style: none;
@@ -1453,7 +1458,7 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 1px rgba(58, 33, 24, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(5, 42, 68, 0.12);
 }
 .demo-guf-kugler .gf-summary__top {
   color: var(--app-ink-soft);
@@ -1496,7 +1501,7 @@
 .demo-guf-kugler .gf-now em {
   font-size: 16px;
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 .demo-guf-kugler .gf-slots {
   display: grid;
@@ -1520,7 +1525,7 @@
   font-size: 17px;
   line-height: 22px;
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 .demo-guf-kugler .gf-slot-btn small {
   font-size: 12px;
@@ -1564,7 +1569,7 @@
   border-radius: 50% 50% 50% 8px;
   rotate: -45deg;
   background: #fff;
-  box-shadow: 0 10px 14px -6px rgba(58, 33, 24, 0.55);
+  box-shadow: 0 10px 14px -6px rgba(5, 42, 68, 0.55);
   padding: 3px;
 }
 .demo-guf-kugler .gf-shop__pin img {
@@ -1615,7 +1620,7 @@
 }
 .demo-guf-kugler .gf-lines b {
   font-weight: 500;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 .demo-guf-kugler .gf-lines__gift {
   color: var(--gf-green);
@@ -1661,10 +1666,10 @@
 }
 .demo-guf-kugler .gf-paysheet__sum {
   font-family: var(--gf-display);
-  font-size: 58px;
+  font-size: 64px;
   line-height: 66px;
-  font-weight: 600;
-  letter-spacing: -2px;
+  font-weight: 400;
+  letter-spacing: 0.2px;
 }
 .demo-guf-kugler .gf-paysheet__sum span {
   font-size: 24px;
@@ -1750,8 +1755,8 @@
   padding: 59px 20px 0;
   color: #fff;
   background:
-    radial-gradient(300px 220px at 50% 0%, #e85089, transparent 72%),
-    #bd1a59;
+    radial-gradient(300px 220px at 50% 0%, #c56a70, transparent 72%),
+    #af474d;
   overflow: hidden;
 }
 .demo-guf-kugler .gf-tnav {
@@ -1775,7 +1780,7 @@
   border-radius: 30px;
   background: var(--gf-paper);
   color: var(--app-ink);
-  box-shadow: 0 34px 50px -28px rgba(70, 0, 30, 0.75);
+  box-shadow: 0 34px 50px -28px rgba(70, 22, 26, 0.75);
   animation: gf-print 0.7s cubic-bezier(0.2, 0.9, 0.3, 1) 0.15s both;
 }
 @keyframes gf-print {
@@ -1803,11 +1808,11 @@
 }
 .demo-guf-kugler .gf-paper__no strong {
   font-family: var(--gf-display);
-  font-size: 92px;
+  font-size: 101px;
   line-height: 96px;
-  font-weight: 600;
-  letter-spacing: -4px;
-  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+  letter-spacing: 0.2px;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 .demo-guf-kugler .gf-paper__ice {
   position: absolute;
@@ -1837,10 +1842,10 @@
 }
 .demo-guf-kugler .gf-paper__status h2 {
   font-family: var(--gf-display);
-  font-size: 27px;
+  font-size: 29.5px;
   line-height: 33px;
-  font-weight: 600;
-  letter-spacing: -0.6px;
+  font-weight: 400;
+  letter-spacing: 0.2px;
 }
 .demo-guf-kugler .gf-paper__status p {
   margin-top: 2px;
@@ -1868,7 +1873,7 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: #eadfd2;
+  background: #e4e3e0;
   box-shadow: 0 0 0 4px var(--gf-paper);
   transition: background-color 0.35s;
 }
@@ -1881,7 +1886,7 @@
 .demo-guf-kugler .gf-track__step small {
   font-size: 12.5px;
   font-weight: 600;
-  color: #b9a698;
+  color: #a3abb2;
   transition: color 0.3s;
 }
 .demo-guf-kugler .gf-track__step[data-state="done"] i,
@@ -1895,12 +1900,12 @@
   0% {
     box-shadow:
       0 0 0 4px var(--gf-paper),
-      0 0 0 4px rgba(194, 24, 91, 0.5);
+      0 0 0 4px rgba(175, 71, 77, 0.5);
   }
   100% {
     box-shadow:
       0 0 0 4px var(--gf-paper),
-      0 0 0 13px rgba(194, 24, 91, 0);
+      0 0 0 13px rgba(175, 71, 77, 0);
   }
 }
 .demo-guf-kugler .gf-track__step[data-state="done"] small,
@@ -1914,7 +1919,7 @@
   top: 12.5px;
   height: 3px;
   border-radius: 2px;
-  background: #eadfd2;
+  background: #e4e3e0;
 }
 .demo-guf-kugler .gf-track__bar i {
   display: block;
@@ -1926,7 +1931,7 @@
 .demo-guf-kugler .gf-paper__tear {
   position: relative;
   margin: 0 18px;
-  border-top: 2px dashed rgba(58, 33, 24, 0.16);
+  border-top: 2px dashed rgba(5, 42, 68, 0.16);
 }
 .demo-guf-kugler .gf-paper__tear::before,
 .demo-guf-kugler .gf-paper__tear::after {
@@ -1936,7 +1941,7 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: #bd1a59;
+  background: #af474d;
 }
 .demo-guf-kugler .gf-paper__tear::before {
   left: -30px;
@@ -1954,7 +1959,7 @@
   font-weight: 600;
 }
 .demo-guf-kugler .gf-paper__body p span {
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 .demo-guf-kugler .gf-paper__body small {
   display: block;
@@ -1994,7 +1999,7 @@
   border-radius: 24px;
   background: var(--gf-paper);
   color: var(--app-ink);
-  box-shadow: 0 24px 36px -22px rgba(70, 0, 30, 0.8);
+  box-shadow: 0 24px 36px -22px rgba(70, 22, 26, 0.8);
 }
 .demo-guf-kugler .gf-earned__btn > span:nth-child(2) {
   flex: 1;
@@ -2037,7 +2042,7 @@
   background: var(--gf-paper);
   color: var(--app-ink);
   overflow: hidden;
-  box-shadow: 0 24px 36px -22px rgba(70, 0, 30, 0.8);
+  box-shadow: 0 24px 36px -22px rgba(70, 22, 26, 0.8);
 }
 .demo-guf-kugler .gf-way .gf-map {
   height: 104px;
@@ -2080,4 +2085,188 @@
   height: 16px;
   background: linear-gradient(var(--app-bg), transparent);
   pointer-events: none;
+}
+
+/* ───────────────── the business's own look: dotted rings ───────────────── */
+
+/* Their product pictures sit in round frames with a dotted edge; ours do too. */
+.demo-guf-kugler .gf-card__img {
+  height: auto;
+  aspect-ratio: 1;
+  margin: 6px 8px 0;
+  border-radius: 50%;
+  outline: 3px dotted color-mix(in srgb, var(--app-accent) 55%, transparent);
+  outline-offset: 3px;
+}
+.demo-guf-kugler .gf-card {
+  padding: 8px 8px 14px;
+  text-align: center;
+}
+.demo-guf-kugler .gf-card b {
+  margin-top: 14px;
+}
+.demo-guf-kugler .gf-card__tag {
+  top: 10px;
+  left: 10px;
+  background: var(--app-accent);
+  color: #fff;
+}
+.demo-guf-kugler .gf-pick__img {
+  width: 56px;
+  height: 56px;
+}
+.demo-guf-kugler .gf-pick__img img {
+  width: 46px;
+  height: 46px;
+}
+.demo-guf-kugler .gf-pick small {
+  font-size: 12px;
+  font-weight: 600;
+}
+.demo-guf-kugler .gf-filter[data-on="true"] {
+  background: var(--app-accent);
+}
+
+/* specialities */
+.demo-guf-kugler .gf-specials {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  padding: 2px 14px 0;
+}
+.demo-guf-kugler .gf-special {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.demo-guf-kugler .gf-special__img {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  outline: 2.5px dotted color-mix(in srgb, var(--app-accent) 55%, transparent);
+  outline-offset: 3px;
+  overflow: hidden;
+}
+.demo-guf-kugler .gf-special__img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.demo-guf-kugler .gf-special b {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 700;
+}
+.demo-guf-kugler .gf-special small {
+  font-size: 12.5px;
+  color: var(--app-ink-soft);
+}
+.demo-guf-kugler .gf-fsheet__photo {
+  height: 216px;
+  margin-bottom: 16px;
+  border-radius: 26px;
+  overflow: hidden;
+}
+.demo-guf-kugler .gf-fsheet__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.demo-guf-kugler .gf-fsheet__go {
+  margin-top: 18px;
+}
+
+/* pictures of things that are not built from scoops */
+.demo-guf-kugler .gf-usual__ice,
+.demo-guf-kugler .gf-past__ice,
+.demo-guf-kugler .gf-active__ice,
+.demo-guf-kugler .gf-summary__ice {
+  position: relative;
+}
+.demo-guf-kugler .gf-thumbimg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.demo-guf-kugler .gf-paper__ice[data-kind="special"] {
+  width: 104px;
+  height: 104px;
+  top: 22px;
+  right: 22px;
+  rotate: 4deg;
+  border-radius: 50%;
+  overflow: hidden;
+  outline: 2.5px dotted color-mix(in srgb, var(--app-accent) 55%, transparent);
+  outline-offset: 3px;
+}
+.demo-guf-kugler .gf-summary__text p {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 19px;
+  color: var(--app-ink-soft);
+}
+
+/* guf and drys: four choices in a row */
+.demo-guf-kugler .gf-tops {
+  gap: 6px;
+}
+.demo-guf-kugler .gf-topchip,
+.demo-guf-kugler .gf-topchip:nth-child(2) {
+  flex: 1 1 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+  height: 86px;
+  padding: 0 2px;
+  text-align: center;
+}
+.demo-guf-kugler .gf-topchip__img {
+  width: 36px;
+  height: 36px;
+  margin-bottom: 2px;
+}
+.demo-guf-kugler .gf-topchip b {
+  font-size: 12.5px;
+  line-height: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.demo-guf-kugler .gf-topchip small {
+  font-size: 11px;
+  line-height: 14px;
+}
+
+/* bolsche-crunch: chunks, not strands */
+.demo-guf-kugler .gf-krymmel i {
+  width: 6.5px;
+  height: 5px;
+  margin: -2.5px 0 0 -3.25px;
+  border-radius: 1.4px;
+}
+
+.demo-guf-kugler .gf-seg button {
+  font-size: 14px;
+}
+.demo-guf-kugler .gf-summary__text b {
+  font-size: 21px;
+  line-height: 24px;
+}
+
+.demo-guf-kugler .gf-shop__row em {
+  white-space: nowrap;
+}
+.demo-guf-kugler .gf-past__text b {
+  font-size: 15px;
+}
+.demo-guf-kugler .gf-foot--award {
+  margin-top: 14px;
+  font-family: var(--gf-display);
+  font-size: 16px;
+  line-height: 20px;
+  letter-spacing: 0.3px;
+  color: var(--app-accent);
 }

@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from "motion/react";
 import { Pressable } from "../../kit";
-import { IMG, flavour, type Build, type Container } from "./data";
+import { GUF, IMG, flavour, special, type Build, type Container, type Item } from "./data";
 
 /**
  * The ice cream itself, assembled from cut-out photographs: a cone or a cup,
@@ -24,7 +24,7 @@ const CONE_SWAY = [
 ];
 
 function scoopPlaces(container: Container, n: number): Place[] {
-  if (container === "vaffel") {
+  if (container === "kraemmerhus") {
     return Array.from({ length: n }, (_, i) => ({
       x: CONE_SWAY[i].x,
       y: CONE.h - 54 + i * 102,
@@ -45,7 +45,7 @@ export function layoutOf(build: Build) {
   const { container, toppings } = build;
   const n = build.scoops.length;
   const scoops = scoopPlaces(container, n);
-  const vessel = container === "vaffel" ? CONE : CUP;
+  const vessel = container === "kraemmerhus" ? CONE : CUP;
   let surface = vessel.h;
   if (n > 0) {
     const top = scoops[n - 1];
@@ -53,9 +53,9 @@ export function layoutOf(build: Build) {
   }
   const lean = n > 0 ? scoops[n - 1].x : 0;
   let top = surface;
-  const guf = toppings.includes("guf") ? { x: lean, y: surface - 46, w: 128, h: 118 } : null;
+  const guf = toppings.some((t) => GUF.includes(t)) ? { x: lean, y: surface - 46, w: 128, h: 118 } : null;
   if (guf) top = guf.y + guf.h;
-  const krymmel = toppings.includes("krymmel")
+  const krymmel = toppings.includes("bolsche")
     ? { x: lean, y: top - (guf ? 78 : 66), w: guf ? 96 : 118 }
     : null;
   const bolle = toppings.includes("floedebolle")
@@ -65,8 +65,9 @@ export function layoutOf(build: Build) {
   return { vessel, scoops, guf, krymmel, bolle, height: Math.ceil(top + 6) };
 }
 
-/* Sprinkles: a fixed scatter over a dome, so they look the same every time. */
-const SPRINKLE_COLOURS = ["#e0457b", "#f6c531", "#8bc34a", "#fff7ec", "#59b7e8", "#7a4a2b"];
+/* Bolsche-crunch: crushed boiled sweets in a fixed scatter over a dome, so
+   they look the same every time. */
+const SPRINKLE_COLOURS = ["#c8333f", "#f6b3bd", "#fff8f6", "#e2596a", "#fbd8dd", "#d9414f"];
 const SPRINKLES = Array.from({ length: 32 }, (_, i) => {
   // Golden-ratio steps spread them evenly without a visible pattern.
   const x = (((i + 1) * 0.618034) % 1) * 2 - 1;
@@ -118,7 +119,7 @@ export function Sundae({
   className?: string;
 }) {
   const L = layoutOf(build);
-  const cone = build.container === "vaffel";
+  const cone = build.container === "kraemmerhus";
   const mid = SUNDAE_W / 2;
   const at = (p: { x: number; y: number; w: number }) => ({ left: mid + p.x - p.w / 2, bottom: p.y });
 
@@ -193,9 +194,9 @@ export function Sundae({
         <AnimatePresence initial={false}>
           {L.guf && (
             <motion.img
-              key="guf"
+              key={build.toppings.includes("guflakrids") ? "guf-l" : "guf-v"}
               className="gf-sundae__top"
-              src={`${IMG}/guf.webp`}
+              src={`${IMG}/${build.toppings.includes("guflakrids") ? "guf-lakrids" : "guf-vanilje"}.webp`}
               alt=""
               draggable={false}
               style={{ ...at(L.guf), width: L.guf.w, height: L.guf.h, zIndex: 10 }}
@@ -234,5 +235,18 @@ export function Sundae({
         </AnimatePresence>
       </div>
     </div>
+  );
+}
+
+/** A small picture of anything that can be ordered: an ice, or a speciality. */
+export function Thumb({ item, scale }: { item: Item; scale: number }) {
+  if (item.kind === "is") return <Sundae build={item.build} scale={scale} />;
+  return (
+    <img
+      className="gf-thumbimg"
+      src={`${IMG}/sp-${special(item.id).id}.webp`}
+      alt=""
+      draggable={false}
+    />
   );
 }

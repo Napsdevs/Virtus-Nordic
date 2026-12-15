@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
 import { useDemo } from "../../kit";
-import type { Build } from "./data";
+import type { Item } from "./data";
 
 export type TabId = "idag" | "ordrer" | "klub";
 
@@ -9,7 +9,7 @@ export type OrderStatus = 0 | 1 | 2 | 3;
 
 export type Order = {
   no: number;
-  build: Build;
+  item: Item;
   total: number;
   slot: string;
   status: OrderStatus;
@@ -21,7 +21,7 @@ type Store = {
   tab: TabId;
   setTab: (tab: TabId) => void;
   order: Order | null;
-  placeOrder: (o: { build: Build; total: number; slot: string; free: boolean }) => void;
+  placeOrder: (o: { item: Item; total: number; slot: string; free: boolean }) => void;
   /** Stamps earned, and how many of them the card has already shown landing. */
   stamps: number;
   shown: number;
@@ -58,10 +58,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   shownRef.current = shown;
 
   const placeOrder = useCallback<Store["placeOrder"]>(
-    ({ build, total, slot, free }) => {
+    ({ item, total, slot, free }) => {
       orderNo.current += 1;
       const no = orderNo.current;
-      setOrder({ no, build, total, slot, status: 0 });
+      setOrder({ no, item, total, slot, status: 0 });
       if (free) {
         // The full card was spent on this order; a fresh one starts.
         setReward(false);
@@ -79,7 +79,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       after(3600, () => {
         step(2);
         play("ready");
-        notify({ title: "Din is er klar", body: `Ordre ${no} står klar ved lugen i Bispensgade.` });
+        notify({ title: "Din is er klar", body: `Ordre ${no} står klar i isbaren i Bispensgade.` });
       });
       after(6000, () => {
         step(3);

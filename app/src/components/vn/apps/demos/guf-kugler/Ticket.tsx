@@ -5,20 +5,20 @@ import CheckIcon from "@material-symbols/svg-400/outlined/check.svg?react";
 import LoyaltyIcon from "@material-symbols/svg-400/outlined/loyalty.svg?react";
 import ChevronIcon from "@material-symbols/svg-400/outlined/chevron_right.svg?react";
 import { Pressable, useNav } from "../../kit";
-import { SHOP, TOPPINGS, listOf, titleOf } from "./data";
+import { SHOP, itemTitle, listOf, topping } from "./data";
 import WalkIcon from "@material-symbols/svg-400/outlined/directions_walk.svg?react";
 import { MiniMap } from "./Checkout";
-import { Sundae } from "./Sundae";
+import { Thumb } from "./Sundae";
 import { STATUS_LINE } from "./Home";
 import { useStore } from "./store";
 
-const STEPS = ["Modtaget", "Formes", "Klar"];
+const STEPS = ["Modtaget", "Forkæles", "Klar"];
 
 const SUB = [
-  "Vi går i gang om et øjeblik",
-  "Friske kugler på vej i din vaffel",
-  "Vis nummeret ved lugen mod gaden",
-  "Tak for i dag. Nyd den i solen.",
+  "Isforkælerne går i gang om et øjeblik",
+  "Friske kugler på vej i dit kræmmerhus",
+  "Vis nummeret i isbaren",
+  "Tak for i dag, isnyder",
 ];
 
 /** Bars for the pickup code, derived from the order number. */
@@ -40,9 +40,23 @@ export function TicketScreen() {
   }, [setTone]);
 
   if (!order) return null;
-  const { status, build } = order;
+  const { status, item } = order;
   const done = status === 3;
-  const sub = status === 1 && build.container === "baeger" ? "Friske kugler på vej i dit bæger" : SUB[status];
+  const sub =
+    status !== 1
+      ? SUB[status]
+      : item.kind === "special"
+        ? "Vi laver den frisk til dig"
+        : item.build.container === "baeger"
+          ? "Friske kugler på vej i dit bæger"
+          : SUB[1];
+  const detail =
+    item.kind === "special"
+      ? "Lavet frisk til dig"
+      : listOf(item.build.scoops) +
+        (item.build.toppings.length
+          ? ` · ${item.build.toppings.map((id) => topping(id)?.name.toLowerCase()).join(", ")}`
+          : "");
 
   return (
     <div className="gf-ticket" data-status={status}>
@@ -65,8 +79,8 @@ export function TicketScreen() {
             <small>Ordre</small>
             <strong>{order.no}</strong>
           </div>
-          <span className="gf-paper__ice">
-            <Sundae build={build} scale={0.3} />
+          <span className="gf-paper__ice" data-kind={item.kind}>
+            <Thumb item={item} scale={0.3} />
           </span>
           {done && (
             <span className="gf-inkstamp" data-tour="ticket-done">
@@ -110,14 +124,10 @@ export function TicketScreen() {
 
         <div className="gf-paper__body">
           <p>
-            <b>{titleOf(build)}</b>
+            <b>{itemTitle(item)}</b>
             <span>{order.total} kr</span>
           </p>
-          <small>
-            {listOf(build.scoops)}
-            {build.toppings.length > 0 &&
-              ` · ${build.toppings.map((id) => TOPPINGS.find((t) => t.id === id)?.name.toLowerCase()).join(", ")}`}
-          </small>
+          <small>{detail}</small>
           <small>
             {SHOP.street}, {SHOP.city}
           </small>
@@ -148,7 +158,7 @@ export function TicketScreen() {
               <img src="/apps/guf-kugler/img/icon.webp" alt="" draggable={false} />
             </span>
             <p>
-              <b>Lugen mod gaden</b>
+              <b>Isbaren i Bispensgade</b>
               <em>
                 <WalkIcon />
                 {SHOP.walk}
@@ -178,7 +188,7 @@ export function TicketScreen() {
               </span>
               <span>
                 <b>Nyt stempel</b>
-                <small>Se dit klubkort</small>
+                <small>Se dit isnyderkort</small>
               </span>
               <ChevronIcon />
             </Pressable>

@@ -6,11 +6,11 @@ import LoyaltyIcon from "@material-symbols/svg-400/outlined/loyalty.svg?react";
 import LockIcon from "@material-symbols/svg-400/outlined/lock.svg?react";
 import CheckIcon from "@material-symbols/svg-400/outlined/check.svg?react";
 import { Pressable, Scroll, Sheet, useDemo, useNav } from "../../kit";
-import { SHOP, SLOTS, TOPPINGS, flavour, priceOf, titleOf, type Build } from "./data";
-import { Sundae } from "./Sundae";
+import { SHOP, SLOTS, flavour, itemPrice, itemTitle, special, topping, type Item } from "./data";
+import { Thumb } from "./Sundae";
 import { useStore } from "./store";
 
-type Params = { build: Build; free: boolean };
+type Params = { item: Item; free: boolean };
 
 /** A drawn street map of the corner the shop sits on. No map provider tiles. */
 export function MiniMap() {
@@ -51,11 +51,11 @@ export function CheckoutScreen({ params }: { params: Params }) {
   const nav = useNav();
   const { after, play } = useDemo();
   const { placeOrder } = useStore();
-  const { build, free } = params;
+  const { item, free } = params;
   const [slot, setSlot] = useState("now");
   const [sheet, setSheet] = useState(false);
   const [pay, setPay] = useState<"idle" | "busy" | "done">("idle");
-  const price = priceOf(build, free);
+  const price = itemPrice(item, free);
   const slotLabel = slot === "now" ? "14:10" : (SLOTS.find((s) => s.id === slot)?.label ?? "");
 
   const confirm = () => {
@@ -66,7 +66,7 @@ export function CheckoutScreen({ params }: { params: Params }) {
       play("success");
       after(700, () => {
         setSheet(false);
-        placeOrder({ build, total: price.total, slot: slotLabel, free });
+        placeOrder({ item, total: price.total, slot: slotLabel, free });
         nav.push("ticket", { fresh: true });
       });
     });
@@ -85,23 +85,27 @@ export function CheckoutScreen({ params }: { params: Params }) {
       <Scroll className="gf-checkout__scroll">
         <div className="gf-summary">
           <span className="gf-summary__ice">
-            <Sundae build={build} scale={0.24} />
+            <Thumb item={item} scale={0.24} />
           </span>
           <div className="gf-summary__text">
-            <b>{titleOf(build)}</b>
-            <ul>
-              {build.scoops.map((id, i) => (
-                <li key={i}>
-                  <i style={{ background: flavour(id).tint }} />
-                  {flavour(id).name}
-                </li>
-              ))}
-              {build.toppings.map((id) => (
-                <li key={id} className="gf-summary__top">
-                  + {TOPPINGS.find((t) => t.id === id)?.name}
-                </li>
-              ))}
-            </ul>
+            <b>{itemTitle(item)}</b>
+            {item.kind === "is" ? (
+              <ul>
+                {item.build.scoops.map((id, i) => (
+                  <li key={i}>
+                    <i style={{ background: flavour(id).tint }} />
+                    {flavour(id).name}
+                  </li>
+                ))}
+                {item.build.toppings.map((id) => (
+                  <li key={id} className="gf-summary__top">
+                    + {topping(id)?.name}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>{special(item.id).desc}</p>
+            )}
           </div>
         </div>
 
@@ -146,7 +150,7 @@ export function CheckoutScreen({ params }: { params: Params }) {
           <div className="gf-shop__row">
             <span>
               <b>{SHOP.street}</b>
-              <small>{SHOP.city} · Lugen mod gaden</small>
+              <small>{SHOP.corner}</small>
             </span>
             <em>
               <WalkIcon />
@@ -157,18 +161,19 @@ export function CheckoutScreen({ params }: { params: Params }) {
 
         <div className="gf-lines">
           <p>
-            <span>{titleOf(build)}</span>
+            <span>{itemTitle(item)}</span>
             <b>{price.scoops} kr</b>
           </p>
-          {build.toppings.map((id) => {
-            const t = TOPPINGS.find((x) => x.id === id)!;
-            return (
-              <p key={id}>
-                <span>{t.name}</span>
-                <b>{t.price} kr</b>
-              </p>
-            );
-          })}
+          {item.kind === "is" &&
+            item.build.toppings.map((id) => {
+              const t = topping(id)!;
+              return (
+                <p key={id}>
+                  <span>{t.name}</span>
+                  <b>{t.price ? `${t.price} kr` : "Med i prisen"}</b>
+                </p>
+              );
+            })}
           {price.discount > 0 && (
             <p className="gf-lines__gift">
               <span>Gratis kugle fra klubben</span>
@@ -183,7 +188,7 @@ export function CheckoutScreen({ params }: { params: Params }) {
 
         <p className="gf-stampnote">
           <LoyaltyIcon />
-          Du får et stempel i klubben, når du henter din is
+          Du får et stempel på dit isnyderkort, når du henter
         </p>
       </Scroll>
 
