@@ -44,30 +44,71 @@ import {
 } from "../../kit";
 import "./styles.css";
 
-/* ══════════════════════════════════ data ══════════════════════════════════ */
+/* ══════════════════════════════════ data ══════════════════════════════════
+   Names, prices, durations, add-ons, hours, address and the cancellation fee
+   are the ones the shop publishes on its own site and booking page. */
 
 const IMG = "/apps/cutting-corner/img";
-
-const BARBERS = [
-  { id: "malthe", name: "Malthe", full: "Malthe Kjær", role: "Indehaver", seed: 1 },
-  { id: "elias", name: "Elias", full: "Elias Haddad", role: "Fades og skæg", seed: 2 },
-  { id: "signe", name: "Signe", full: "Signe Holm", role: "Klassisk klip", seed: 3 },
-] as const;
-type Barber = (typeof BARBERS)[number];
+const ADDRESS = "Turøgade 10B";
+const CITY = "9000 Aalborg";
+const NO_SHOW_FEE = 150;
 
 const SERVICES = [
-  { id: "klip", name: "Klip", note: "Vask, klip og styling", min: 30, price: 320, covered: 320 },
+  { id: "klip", name: "Herreklip", note: "Inklusiv styling, hvis det ønskes", min: 45 },
   {
-    id: "klipskaeg",
-    name: "Klip og skæg",
-    note: "Klip, skægtrim og varm serviet",
-    min: 50,
-    price: 450,
-    covered: 320,
+    id: "begge",
+    name: "Herreklip & barbering",
+    note: "Inklusiv styling, hvis det ønskes",
+    min: 45,
   },
-  { id: "skaeg", name: "Skægtrim", note: "Form, kant og olie", min: 20, price: 180, covered: 0 },
+  { id: "skaeg", name: "Barbering", note: "Trimning af skæg og evt. fade", min: 45 },
 ] as const;
 type Service = (typeof SERVICES)[number];
+type ServiceId = Service["id"];
+
+const BARBERS: {
+  id: string;
+  name: string;
+  full: string;
+  initials: string;
+  seed: number;
+  prices: Record<ServiceId, number>;
+}[] = [
+  {
+    id: "rico",
+    name: "Rico",
+    full: "Rico Ribeiro",
+    initials: "RR",
+    seed: 1,
+    prices: { klip: 300, skaeg: 200, begge: 350 },
+  },
+  {
+    id: "emil",
+    name: "Emil",
+    full: "Emil Birch",
+    initials: "EB",
+    seed: 2,
+    prices: { klip: 200, skaeg: 150, begge: 250 },
+  },
+  {
+    id: "marcus",
+    name: "Marcus",
+    full: "Marcus Costa",
+    initials: "MC",
+    seed: 3,
+    prices: { klip: 150, skaeg: 100, begge: 200 },
+  },
+];
+type Barber = (typeof BARBERS)[number];
+
+const EXTRAS = [
+  { id: "design", name: "Design", price: 50 },
+  { id: "enhancement", name: "Enhancement", price: 50 },
+  { id: "bryn", name: "Øjenbryn", price: 25 },
+  { id: "goatee", name: "Goatee", price: 25 },
+  { id: "hairline", name: "Hairline", price: 25 },
+] as const;
+type Extra = (typeof EXTRAS)[number];
 
 const WD_SHORT = ["Søn", "Man", "Tirs", "Ons", "Tors", "Fre", "Lør"];
 const WD_LONG = ["søndag", "mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag"];
@@ -86,17 +127,25 @@ const MONTHS = [
   "december",
 ];
 
-const SLOTS = Array.from({ length: 18 }, (_, i) => {
-  const h = 9 + Math.floor(i / 2);
-  return `${h}.${i % 2 ? "30" : "00"}`;
+/** Open 09.00 to 20.00 on weekdays; every service takes 45 minutes. */
+const SLOTS = Array.from({ length: 14 }, (_, i) => {
+  const m = 9 * 60 + i * 45;
+  return `${Math.floor(m / 60)}.${String(m % 60).padStart(2, "0")}`;
 });
+const SLOT_GROUPS = [
+  { label: "Formiddag", from: 0, to: 4 },
+  { label: "Eftermiddag", from: 4, to: 11 },
+  { label: "Aften", from: 11, to: 14 },
+];
 
 type Day = {
   date: Date;
   /** Position among the days the shop is open, or -1 on a closed day. The
-   *  tour addresses days by this, so the script never lands on a Sunday. */
+   *  tour addresses days by this, so the script never lands on a weekend. */
   open: number;
 };
+
+const isClosed = (d: Date) => d.getDay() === 0 || d.getDay() === 6;
 
 function buildDays(): Day[] {
   const base = new Date();
@@ -105,14 +154,28 @@ function buildDays(): Day[] {
   return Array.from({ length: 7 }, (_, i) => {
     const date = new Date(base);
     date.setDate(base.getDate() + i + 1);
-    return { date, open: date.getDay() === 0 ? -1 : open++ };
+    return { date, open: isClosed(date) ? -1 : open++ };
   });
+}
+
+function openLabel(now: Date) {
+  const h = now.getHours();
+  if (!isClosed(now) && h >= 9 && h < 20) return { open: true, text: "Åbent til 20.00" };
+  const next = new Date(now);
+  if (isClosed(now) || h >= 20) next.setDate(now.getDate() + 1);
+  while (isClosed(next)) next.setDate(next.getDate() + 1);
+  const same = next.getDate() === now.getDate();
+  return {
+    open: false,
+    text: `Åbner ${same ? "" : `${WD_LONG[next.getDay()]} `}09.00`,
+  };
 }
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const longDate = (d: Date) => `${cap(WD_LONG[d.getDay()])} ${d.getDate()}. ${MONTHS[d.getMonth()]}`;
 const shortDate = (d: Date) =>
   `${WD_SHORT[d.getDay()]} ${d.getDate()}. ${MONTHS[d.getMonth()].slice(0, 3)}`;
+const kr = (n: number) => `${n},-`;
 
 /** Someone else has this slot. Stable for a given day, barber and time. */
 const isTaken = (day: Day, barber: Barber, slot: number) =>
@@ -122,21 +185,23 @@ type Appt = {
   id: number;
   barber: Barber;
   service: Service;
+  extras: Extra[];
   day: Day;
   slot: string;
-  /** What the visitor pays in the shop. */
   price: number;
-  /** Booked on one of the month's club cuts. */
-  clip: boolean;
   moved: boolean;
 };
 
-/** The club includes two cuts a month. */
-const CLIPS = 2;
-const CLIPS_USED = 0;
-const SAVED = 1840;
-const kr = (n: number) => `${n.toLocaleString("da-DK")} kr`;
+const priceOf = (barber: Barber, service: Service, extras: readonly Extra[]) =>
+  barber.prices[service.id] + extras.reduce((sum, e) => sum + e.price, 0);
 const when = (a: Appt) => a.day.date.getTime() + SLOTS.indexOf(a.slot);
+const withExtras = (name: string, extras: readonly Extra[]) =>
+  extras.length ? `${name} + ${extras.map((e) => e.name).join(", ")}` : name;
+
+/** The stamp card: a stamp for every cut, and the tenth cut is on the house. */
+const earnsStamp = (a: Appt) => a.service.id !== "skaeg";
+const STAMPS = 9;
+const STAMPED = 6;
 
 /* ═════════════════════════════════ app state ══════════════════════════════ */
 
@@ -147,16 +212,14 @@ type Shop = {
   today: Date;
   barberId: string | null;
   serviceId: string | null;
+  extraIds: string[];
   choose: (next: { barberId?: string | null; serviceId?: string | null }) => void;
+  toggleExtra: (id: string) => void;
   /** Upcoming appointments, soonest first. */
   appts: Appt[];
-  book: (a: Pick<Appt, "barber" | "service" | "day" | "slot">) => number;
+  book: (a: Pick<Appt, "barber" | "service" | "extras" | "day" | "slot">) => number;
   move: (id: number, day: Day, slot: string) => void;
   cancel: (id: number) => void;
-  clipsLeft: number;
-  saved: number;
-  /** Price and club-cut use for a service booked right now. */
-  quote: (s: Service) => { price: number; clip: boolean };
   reminder: boolean;
   setReminder: (on: boolean) => void;
   news: boolean;
@@ -174,14 +237,11 @@ const useShop = () => {
 
 /* ════════════════════════════════ small parts ═════════════════════════════ */
 
-const Portrait = ({ barber, className = "" }: { barber: Barber; className?: string }) => (
-  <img
-    className={className}
-    src={`${IMG}/${barber.id}.webp`}
-    alt=""
-    draggable={false}
-    loading="eager"
-  />
+/** Staff are shown by their initials; the app never invents a face for them. */
+const Avatar = ({ barber, className = "" }: { barber: Barber; className?: string }) => (
+  <span className={`cc-ava ${className}`} aria-hidden="true">
+    {barber.initials}
+  </span>
 );
 
 function Switch({
@@ -228,21 +288,10 @@ function Roll({ value, className = "" }: { value: string; className?: string }) 
   );
 }
 
-/** What a service costs right now, with the list price struck when a club cut
- *  covers part of it. */
-function Price({ service }: { service: Service }) {
-  const q = useShop().quote(service);
-  return (
-    <span className="cc-price" data-club={q.clip ? "true" : "false"}>
-      {q.clip && <s>{service.price}</s>}
-      <b>{kr(q.price)}</b>
-    </span>
-  );
-}
-
+/** The name set in type, the way the shop writes it. */
 const Wordmark = ({ className = "" }: { className?: string }) => (
   <span className={`cc-word ${className}`}>
-    Cutting <i>Corner</i>
+    CUTTING<i>x</i>CORNER
   </span>
 );
 
@@ -254,7 +303,7 @@ function Ticket({ appt }: { appt: Appt }) {
     <div className="cc-ticket" data-tour="ticket">
       <div className="cc-ticket__top">
         <div className="cc-ticket__head">
-          <span>Cutting Corner</span>
+          <Wordmark />
           <AnimatePresence>
             {moved && (
               <motion.em
@@ -274,21 +323,21 @@ function Ticket({ appt }: { appt: Appt }) {
       </div>
       <div className="cc-ticket__perf" aria-hidden="true" />
       <div className="cc-ticket__stub">
-        <Portrait barber={appt.barber} className="cc-ticket__face" />
+        <Avatar barber={appt.barber} className="cc-ava--ink" />
         <span className="cc-ticket__who">
           <b>{appt.service.name}</b>
           <small>
             {appt.barber.full} · {appt.service.min} min
           </small>
+          {appt.extras.length > 0 && <small>+ {appt.extras.map((e) => e.name).join(", ")}</small>}
         </span>
         <span className="cc-ticket__price">
           <b>{kr(appt.price)}</b>
-          {appt.clip && <small>Klubklip</small>}
         </span>
       </div>
       <p className="cc-ticket__where">
         <PinIcon />
-        Algade 22, 9000 Aalborg
+        {ADDRESS}, {CITY}
       </p>
     </div>
   );
@@ -316,11 +365,6 @@ function TimePicker({
   const firstOpen = days.find((d) => d.open >= 0) ?? days[0];
   const [day, setDay] = useState<Day>(current?.day ?? firstOpen);
   const month = cap(MONTHS[day.date.getMonth()]);
-
-  const groups = [
-    { label: "Formiddag", from: 0, to: 6 },
-    { label: "Eftermiddag", from: 6, to: 18 },
-  ];
 
   return (
     <div className="cc-pick">
@@ -358,7 +402,7 @@ function TimePicker({
       </div>
 
       <div className="cc-slots" key={day.date.getTime()}>
-        {groups.map((g) => (
+        {SLOT_GROUPS.map((g) => (
           <section key={g.label}>
             <h4>{g.label}</h4>
             <div className="cc-slots__grid">
@@ -401,17 +445,21 @@ function TimePicker({
 
 function HomeScreen() {
   const nav = useNav();
-  const { barberId, serviceId, choose, appts, setTab } = useShop();
+  const { barberId, serviceId, extraIds, choose, toggleExtra, appts, setTab, today } = useShop();
   const appt = appts[0];
-  const ready = Boolean(barberId && serviceId);
+  const barber = BARBERS.find((b) => b.id === barberId);
+  const service = SERVICES.find((s) => s.id === serviceId);
+  const extras = EXTRAS.filter((e) => extraIds.includes(e.id));
+  const ready = Boolean(barber && service);
+  const status = openLabel(today);
 
   return (
     <div className="cc-screen">
       <header className="cc-brand">
         <Wordmark />
-        <span className="cc-brand__open">
+        <span className="cc-brand__open" data-open={status.open ? "true" : "false"}>
           <i />
-          Åbent til 18.00
+          {status.text}
         </span>
       </header>
       <Scroll className="cc-home">
@@ -422,7 +470,7 @@ function HomeScreen() {
             feedback="dim"
             onPress={() => setTab("visits")}
           >
-            <Portrait barber={appt.barber} />
+            <Avatar barber={appt.barber} />
             <span>
               <small>Din næste tid</small>
               <b>
@@ -435,8 +483,8 @@ function HomeScreen() {
           <div className="cc-hero">
             <img src={`${IMG}/shop.webp`} alt="" draggable={false} />
             <p>
-              <b>Algade 22</b>
-              <span>Aalborg C</span>
+              <b>{ADDRESS}</b>
+              <span>{CITY}</span>
             </p>
           </div>
         )}
@@ -454,7 +502,9 @@ function HomeScreen() {
                 data-on={on ? "true" : "false"}
                 onPress={() => choose({ barberId: on ? null : b.id })}
               >
-                <Portrait barber={b} />
+                <span className="cc-barber__mark" aria-hidden="true">
+                  {b.initials}
+                </span>
                 {on && (
                   <motion.span
                     className="cc-barber__ring"
@@ -464,7 +514,7 @@ function HomeScreen() {
                 )}
                 <span className="cc-barber__text">
                   <b>{b.name}</b>
-                  <small>{b.role}</small>
+                  <small>Herreklip {kr(b.prices.klip)}</small>
                 </span>
                 <AnimatePresence>
                   {on && (
@@ -504,9 +554,38 @@ function HomeScreen() {
                   <small>{s.note}</small>
                 </span>
                 <span className="cc-service__price">
-                  <Price service={s} />
+                  <b>
+                    <Roll
+                      value={
+                        barber
+                          ? kr(barber.prices[s.id])
+                          : `fra ${kr(Math.min(...BARBERS.map((b) => b.prices[s.id])))}`
+                      }
+                    />
+                  </b>
                   <small>{s.min} min</small>
                 </span>
+              </Pressable>
+            );
+          })}
+        </div>
+
+        <h3 className="cc-label">Tilvalg</h3>
+        <div className="cc-extras">
+          {EXTRAS.map((e) => {
+            const on = extraIds.includes(e.id);
+            return (
+              <Pressable
+                key={e.id}
+                tour={`extra-${e.id}`}
+                className="cc-extra"
+                sound="tick"
+                aria-pressed={on}
+                data-on={on ? "true" : "false"}
+                onPress={() => toggleExtra(e.id)}
+              >
+                {e.name}
+                <small>+{e.price}</small>
               </Pressable>
             );
           })}
@@ -519,7 +598,9 @@ function HomeScreen() {
           disabled={!ready}
           onPress={() => nav.push("time")}
         >
-          Find en tid
+          {barber && service
+            ? `Find en tid · ${kr(priceOf(barber, service, extras))}`
+            : "Find en tid"}
         </Pressable>
       </div>
     </div>
@@ -531,9 +612,11 @@ function HomeScreen() {
 function TimeScreen() {
   const nav = useNav();
   const { after, play, instant } = useDemo();
-  const { barberId, serviceId, book: add, choose, quote } = useShop();
+  const { barberId, serviceId, extraIds, book: add, choose, toggleExtra } = useShop();
   const barber = BARBERS.find((b) => b.id === barberId) ?? BARBERS[0];
   const service = SERVICES.find((s) => s.id === serviceId) ?? SERVICES[0];
+  const extras = EXTRAS.filter((e) => extraIds.includes(e.id));
+  const total = priceOf(barber, service, extras);
   const [pick, setPick] = useState<{ day: Day; slot: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -542,8 +625,9 @@ function TimeScreen() {
     setBusy(true);
     play("snip", { volume: 0.8 });
     after(950, () => {
-      const id = add({ barber, service, ...pick });
+      const id = add({ barber, service, extras, ...pick });
       choose({ barberId: null, serviceId: null });
+      extras.forEach((e) => toggleExtra(e.id));
       if (!instant()) play("bell", { volume: 0.55 });
       nav.push("done", { id });
     });
@@ -560,16 +644,12 @@ function TimeScreen() {
       </header>
       <Scroll className="cc-time">
         <div className="cc-summary">
-          <Portrait barber={barber} />
+          <Avatar barber={barber} />
           <span>
             <b>{service.name}</b>
-            <small>
-              {barber.full} · {service.min} min
-            </small>
+            <small>{withExtras(`${barber.full} · ${service.min} min`, extras)}</small>
           </span>
-          <em>
-            <Price service={service} />
-          </em>
+          <em>{kr(total)}</em>
         </div>
         <TimePicker barber={barber} value={pick} onPick={(day, slot) => setPick({ day, slot })} />
       </Scroll>
@@ -592,7 +672,7 @@ function TimeScreen() {
               data-busy={busy ? "true" : "false"}
               onPress={book}
             >
-              {busy ? <i className="cc-spin" /> : `Book tid · ${kr(quote(service).price)}`}
+              {busy ? <i className="cc-spin" /> : `Book tid · ${kr(total)}`}
             </Pressable>
           </motion.div>
         )}
@@ -810,7 +890,7 @@ function VisitsScreen() {
                 setTab("book");
               }}
             >
-              <Portrait barber={v.barber} />
+              <Avatar barber={v.barber} />
               <span>
                 <b>{v.service.name}</b>
                 <small>
@@ -848,7 +928,7 @@ function VisitsScreen() {
           <h3>Aflys tiden?</h3>
           <p>
             {shown
-              ? `${cap(shortDate(shown.day.date))} kl. ${shown.slot}. Du kan aflyse uden gebyr indtil 24 timer før.`
+              ? `${shortDate(shown.day.date)} kl. ${shown.slot}. Gratis afbud til og med dagen før. Afbudsgebyr på ${NO_SHOW_FEE} kr, hvis du udebliver eller først aflyser på dagen.`
               : ""}
           </p>
         </div>
@@ -880,7 +960,8 @@ function VisitsScreen() {
 
 function MemberCard() {
   const { play, instant } = useDemo();
-  const { clipsLeft, today } = useShop();
+  const { appts } = useShop();
+  const pending = Math.min(appts.filter(earnsStamp).length, STAMPS - STAMPED);
   const reduce = useReducedMotion();
   const [flipped, setFlipped] = useState(false);
   const zone = useRef<HTMLDivElement | null>(null);
@@ -955,8 +1036,6 @@ function MemberCard() {
     play("flip", { volume: 0.8 });
   };
 
-  const renews = new Date(today.getFullYear(), today.getMonth() + 1, 1);
-
   return (
     <div
       className="cc-cardzone"
@@ -987,44 +1066,34 @@ function MemberCard() {
           onPress={turn}
         />
         <div className="cc-card__face cc-card__front">
-          <span className="cc-card__metal" />
-          <span className="cc-card__mono">CC</span>
-          <span className="cc-card__frame" />
-          <span className="cc-card__brand cc-cut">
-            Cutting <i>Corner</i>
+          <span className="cc-card__hex" />
+          <span className="cc-card__brand">
+            CUTTING<i>x</i>CORNER
           </span>
-          <span className="cc-card__tier cc-cut">Klub</span>
-          <span className="cc-card__name cc-cut">
+          <span className="cc-card__tier">Klippekort</span>
+          <span className="cc-card__name">
             <b>Jonas Bak</b>
-            <small>Medlem siden 2023</small>
+            <small>Kunde siden 2024</small>
           </span>
-          <span className="cc-card__no cc-cut">Nr. 0417</span>
+          <span className="cc-card__no">Nr. 0417</span>
           <span className="cc-card__glare" />
         </div>
         <div className="cc-card__face cc-card__back">
-          <span className="cc-card__metal" />
-          <span className="cc-card__frame" />
-          <div className="cc-card__cuts cc-cut">
-            <span>
-              <small>{MONTHS[today.getMonth()]}</small>
-              <b>
-                {clipsLeft} af {CLIPS} klip tilbage
-              </b>
-            </span>
-            {Array.from({ length: CLIPS }, (_, i) => (
-              <i key={i} data-used={i < CLIPS - clipsLeft ? "true" : "false"}>
+          <span className="cc-card__hex" />
+          <div className="cc-card__cuts">
+            <b>
+              {STAMPED} af {STAMPS} stempler
+            </b>
+            <small>Det 10. klip er gratis</small>
+          </div>
+          <div className="cc-stamps">
+            {Array.from({ length: STAMPS }, (_, i) => (
+              <i key={i} data-state={i < STAMPED ? "on" : i < STAMPED + pending ? "next" : "off"}>
                 <CutIcon />
               </i>
             ))}
+            <i data-state="free">Gratis</i>
           </div>
-          <ul className="cc-cut">
-            <li>2 klip om måneden</li>
-            <li>10 % på alle produkter</li>
-            <li>Forrang til fredag og lørdag</li>
-          </ul>
-          <p className="cc-card__renew cc-cut">
-            Fornyes {renews.getDate()}. {MONTHS[renews.getMonth()]} · 349 kr/md.
-          </p>
           <span className="cc-card__glare" />
         </div>
       </motion.div>
@@ -1035,65 +1104,59 @@ function MemberCard() {
 const INVITE_CODE = "JONAS-0417";
 
 function ClubScreen() {
-  const { appts, clipsLeft, saved, setTab, today } = useShop();
+  const { appts, setTab } = useShop();
   const [inviting, setInviting] = useState(false);
   const [copied, setCopied] = useState(false);
-  const used = CLIPS - clipsLeft;
-  const renews = new Date(today.getFullYear(), today.getMonth() + 1, 1);
+  const next = appts.find(earnsStamp);
 
   return (
     <div className="cc-screen">
       <header className="cc-title">
-        <h2>Klubben</h2>
+        <h2>Klippekort</h2>
       </header>
       <Scroll className="cc-club">
         <MemberCard />
 
         <div className="cc-usage">
           <div>
-            <small>Klip i {MONTHS[today.getMonth()]}</small>
+            <small>Stempler</small>
             <b>
-              <Roll value={String(used)} /> / {CLIPS}
+              {STAMPED} / {STAMPS}
             </b>
             <span className="cc-usage__bar">
-              <i style={{ width: `${(used / CLIPS) * 100}%` }} />
+              <i style={{ width: `${(STAMPED / STAMPS) * 100}%` }} />
             </span>
           </div>
           <div>
-            <small>Sparet i år</small>
-            <b>
-              <Roll value={kr(saved)} />
-            </b>
+            <small>Til gratis klip</small>
+            <b>{STAMPS - STAMPED} besøg</b>
           </div>
         </div>
 
-        {clipsLeft > 0 && appts.length === 0 && (
-          <Pressable
-            tour="club-book"
-            className="cc-btn cc-btn--wide"
-            onPress={() => setTab("book")}
-          >
-            Brug dit næste klip
-          </Pressable>
-        )}
-
-        <h3 className="cc-label">Fordele</h3>
-        <div className="cc-perk">
-          <img src={`${IMG}/products.webp`} alt="" draggable={false} />
-          <span>
-            <b>10 % på pomade og skægolie</b>
-            <small>Trækkes fra ved kassen i salonen</small>
-          </span>
-        </div>
-
-        <h3 className="cc-label">Medlemskab</h3>
-        <div className="cc-list">
-          <div className="cc-list__row">
-            <span>Næste betaling</span>
-            <em>
-              {renews.getDate()}. {MONTHS[renews.getMonth()]} · 349 kr
-            </em>
-          </div>
+        <div className="cc-list cc-list--gap">
+          {next ? (
+            <Pressable
+              tour="next-stamp"
+              className="cc-list__row"
+              feedback="dim"
+              onPress={() => setTab("visits")}
+            >
+              <span>Næste stempel</span>
+              <em>
+                <Roll value={`${shortDate(next.day.date)} kl. ${next.slot}`} />
+              </em>
+            </Pressable>
+          ) : (
+            <Pressable
+              tour="club-book"
+              className="cc-list__row"
+              feedback="dim"
+              onPress={() => setTab("book")}
+            >
+              <span>Næste stempel</span>
+              <em className="cc-link">Book en tid</em>
+            </Pressable>
+          )}
           <Pressable
             tour="invite"
             className="cc-list__row"
@@ -1107,12 +1170,16 @@ function ClubScreen() {
             <ChevronIcon />
           </Pressable>
         </div>
+
+        <div className="cc-tools">
+          <img src={`${IMG}/tools.webp`} alt="" draggable={false} />
+        </div>
       </Scroll>
 
       <Sheet open={inviting} onClose={() => setInviting(false)} className="cc-sheet">
         <div className="cc-sheet__head">
           <h3>Inviter en ven</h3>
-          <p>Din ven får sit første klip til halv pris. Du får et ekstra klip i klubben.</p>
+          <p>I får begge et ekstra stempel, når din ven har været forbi første gang.</p>
         </div>
         <div className="cc-code">
           <small>Din kode</small>
@@ -1138,11 +1205,11 @@ function ClubScreen() {
 function ProfileScreen() {
   const { reminder, setReminder, news, setNews } = useShop();
   const rows: [string, ReactNode][] = [
-    ["Adresse", "Algade 22, 9000 Aalborg"],
-    ["Mandag til fredag", "9.00 til 18.00"],
-    ["Lørdag", "9.00 til 15.00"],
-    ["Søndag", "Lukket"],
-    ["Telefon", "98 12 40 22"],
+    ["Adresse", `${ADDRESS}, ${CITY}`],
+    ["Mandag til fredag", "09.00 til 20.00"],
+    ["Lørdag og søndag", "Lukket"],
+    ["Instagram", "@cuttingxcorner.dk"],
+    ["E-mail", "cuttingxcorner@gmail.com"],
   ];
   return (
     <div className="cc-screen">
@@ -1154,7 +1221,7 @@ function ProfileScreen() {
           <span>JB</span>
           <p>
             <b>Jonas Bak</b>
-            <small>28 41 07 93</small>
+            <small>Kunde siden 2024</small>
           </p>
         </div>
 
@@ -1193,6 +1260,7 @@ function App() {
   const [tab, setTab] = useState<TabId>("book");
   const [barberId, setBarberId] = useState<string | null>(null);
   const [serviceId, setServiceId] = useState<string | null>(null);
+  const [extraIds, setExtraIds] = useState<string[]>([]);
   const [appts, setAppts] = useState<Appt[]>([]);
   const [reminder, setReminderState] = useState(false);
   const [news, setNews] = useState(true);
@@ -1202,16 +1270,14 @@ function App() {
   apptsRef.current = appts;
 
   const shop = useMemo<Shop>(() => {
-    const clipsLeft = CLIPS - CLIPS_USED - appts.filter((a) => a.clip).length;
-    const quote = (s: Service) =>
-      clipsLeft > 0 && s.covered > 0
-        ? { price: s.price - s.covered, clip: true }
-        : { price: s.price, clip: false };
     return {
       days,
       today,
       barberId,
       serviceId,
+      extraIds,
+      toggleExtra: (id) =>
+        setExtraIds((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id])),
       choose: (next) => {
         if (next.barberId !== undefined) setBarberId(next.barberId);
         if (next.serviceId !== undefined) setServiceId(next.serviceId);
@@ -1219,7 +1285,12 @@ function App() {
       appts,
       book: (a) => {
         const id = nextId.current++;
-        const appt: Appt = { ...a, ...quote(a.service), id, moved: false };
+        const appt: Appt = {
+          ...a,
+          price: priceOf(a.barber, a.service, a.extras),
+          id,
+          moved: false,
+        };
         setAppts((list) => [...list, appt].sort((x, y) => when(x) - when(y)));
         return id;
       },
@@ -1230,9 +1301,6 @@ function App() {
             .sort((x, y) => when(x) - when(y)),
         ),
       cancel: (id) => setAppts((list) => list.filter((a) => a.id !== id)),
-      clipsLeft,
-      saved: SAVED + appts.reduce((sum, a) => sum + (a.clip ? a.service.covered : 0), 0),
-      quote,
       reminder,
       setReminder: (on) => {
         setReminderState(on);
@@ -1241,8 +1309,9 @@ function App() {
           const a = apptsRef.current[0];
           if (!a) return;
           notify({
+            app: "CUTTINGxCORNER",
             title: `Om en time: ${a.service.name}`,
-            body: `${a.barber.name} er klar til dig kl. ${a.slot} på Algade 22.`,
+            body: `${a.barber.name} er klar til dig kl. ${a.slot} på ${ADDRESS}.`,
           });
         });
       },
@@ -1251,7 +1320,7 @@ function App() {
       tab,
       setTab,
     };
-  }, [after, appts, barberId, days, news, notify, reminder, serviceId, tab, today]);
+  }, [after, appts, barberId, days, extraIds, news, notify, reminder, serviceId, tab, today]);
 
   const pane = (id: TabId, node: ReactNode) => (
     <div className="cc-pane" hidden={tab !== id} data-on={tab === id ? "true" : "false"}>
@@ -1280,7 +1349,7 @@ function App() {
             icon: EventIcon,
             badge: appts.length || undefined,
           },
-          { id: "club", label: "Klub", icon: ClubIcon },
+          { id: "club", label: "Kort", icon: ClubIcon },
           { id: "profile", label: "Profil", icon: PersonIcon },
         ]}
       />
@@ -1294,9 +1363,11 @@ function App() {
 const tour: TourStep[] = [
   { do: "chapter", id: "book" },
   { do: "wait", ms: 1500 },
-  { do: "tap", target: "barber-malthe" },
+  { do: "tap", target: "barber-rico" },
   { do: "wait", ms: 800 },
-  { do: "tap", target: "service-klipskaeg" },
+  { do: "tap", target: "service-begge" },
+  { do: "wait", ms: 700 },
+  { do: "tap", target: "extra-design" },
   { do: "wait", ms: 800 },
   { do: "tap", target: "find-time" },
 
@@ -1304,7 +1375,7 @@ const tour: TourStep[] = [
   { do: "wait", ms: 1100 },
   { do: "tap", target: "day-1" },
   { do: "wait", ms: 800 },
-  { do: "tap", target: "slot-1430" },
+  { do: "tap", target: "slot-1500" },
   { do: "wait", ms: 1100 },
   { do: "tap", target: "confirm" },
 
@@ -1331,7 +1402,7 @@ const tour: TourStep[] = [
   { do: "wait", ms: 1000 },
   { do: "tap", target: "mday-3" },
   { do: "wait", ms: 700 },
-  { do: "tap", target: "mslot-1030" },
+  { do: "tap", target: "mslot-1115" },
   { do: "waitFor", target: "moved" },
   { do: "wait", ms: 5000 },
 ];
