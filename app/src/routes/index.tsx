@@ -11,7 +11,8 @@ import {
 import { useLang } from "../lib/language";
 import { pathFor } from "../lib/site";
 import { CONTACT, content } from "../lib/content";
-import { Reveal, InkDivider, SERVICE_ICONS, useSectionProgress } from "../components/vn/visuals";
+import { Reveal, InkDivider, SERVICE_ICONS } from "../components/vn/visuals";
+import { ProcessAurora } from "../components/vn/ProcessAurora";
 import { PhoneField } from "../components/vn/apps/PhoneField";
 import { canRunOrbit } from "../components/vn/apps/can-run-orbit";
 import { useBooking } from "../components/vn/BookingModal";
@@ -128,11 +129,6 @@ export function Index() {
   const { t, lang } = useLang();
   const booking = useBooking();
   const navigate = useNavigate();
-  // Four process steps. The continuous parts of this section read
-  // --section-progress straight from CSS; only the step count comes back into
-  // React, and only when one is crossed.
-  const [processRef, litSteps] = useSectionProgress<HTMLDivElement>(4);
-
   // Selecting a hero device hands off to the concept page with that concept
   // already open.
   const openConcept = useCallback(
@@ -273,63 +269,13 @@ export function Index() {
         </div>
       </section>
 
-      {/* ═══ PROCESS ═══ */}
-      <InkDivider variant={1} />
-      <section className="mx-auto max-w-6xl px-5 py-14 md:px-8 md:py-16">
-        <Reveal>
-          <span className="label-eyebrow">{t.process.label}</span>
-          <h2 className="mt-3 max-w-2xl font-display text-4xl font-semibold leading-tight text-navy md:text-5xl">
-            {t.process.headline}
-          </h2>
-        </Reveal>
-
-        <div ref={processRef} className="relative mt-14">
-          {/* growing connector — horizontal on desktop */}
-          <svg
-            className="pointer-events-none absolute left-0 top-[1.55rem] hidden h-px w-full md:block"
-            viewBox="0 0 100 1"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <line
-              x1="0"
-              y1="0.5"
-              x2="100"
-              y2="0.5"
-              stroke="#1B6B6B"
-              strokeWidth="1"
-              opacity="0.5"
-              pathLength={1}
-              strokeDasharray={1}
-              // Driven by CSS rather than a prop so scrolling never re-renders
-              // the page; the custom property is written by useSectionProgress.
-              style={{ strokeDashoffset: "calc(1 - var(--section-progress, 0))" }}
-            />
-          </svg>
-          {/* growing connector — vertical on mobile */}
-          <span
-            className="absolute left-[1.55rem] top-0 block w-px bg-teal-1/50 md:hidden"
-            style={{ height: "calc(var(--section-progress, 0) * 100%)" }}
-            aria-hidden="true"
-          />
-
-          <ol className="grid gap-10 md:grid-cols-4 md:gap-6">
-            {t.process.steps.map((step, i) => (
-              <Reveal as="li" key={step.title} delay={0.1 * i} className="relative pl-16 md:pl-0">
-                <div className="absolute left-0 top-0 md:relative">
-                  <span className="step-num" data-lit={i < litSteps}>
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                </div>
-                <h3 className="mt-0 font-display text-xl font-semibold text-navy md:mt-6">
-                  {step.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-navy/70">{step.body}</p>
-              </Reveal>
-            ))}
-          </ol>
-        </div>
-      </section>
+      {/* ═══ PROCESS ═══ a night panel: the aurora crosses the four steps and
+          lights each one as it arrives. See components/vn/ProcessAurora.tsx. */}
+      <ProcessAurora
+        label={t.process.label}
+        headline={t.process.headline}
+        steps={t.process.steps}
+      />
 
       {/* ═══ CRAFT — the scroll film: switched off. ═══
           The idea and the composition stay; the footage was not good enough
