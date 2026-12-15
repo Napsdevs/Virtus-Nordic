@@ -1,5 +1,5 @@
 /**
- * Nordkaj — geometry, places and prices.
+ * The drawn city: geometry, places and routes for the map.
  *
  * The map is drawn, not fetched: a stylised Aalborg with the fjord through the
  * middle, in a coordinate space of roughly 800 x 1100 units (north up) with a
@@ -63,8 +63,7 @@ export function poseAt(m: Measured, dist: number): Pose {
   };
 }
 
-const line = (pts: readonly Pt[]) =>
-  pts.map((p, i) => `${i ? "L" : "M"}${p[0]} ${p[1]}`).join("");
+const line = (pts: readonly Pt[]) => pts.map((p, i) => `${i ? "L" : "M"}${p[0]} ${p[1]}`).join("");
 
 /* ───────────────────────────────── the city ────────────────────────────── */
 
@@ -77,33 +76,259 @@ type Road = { id: string; pts: Pt[]; w: number };
 
 export const ROADS: Road[] = [
   // Aalborg, south of the fjord
-  { id: "vesterbro", w: 13, pts: [[282, 1420], [296, 1100], [310, 860], [322, 656], [326, 572]] },
-  { id: "nyhavnsgade", w: 12, pts: [[326, 572], [400, 560], [470, 550], [580, 524], [700, 498], [1040, 466]] },
-  { id: "borgergade", w: 12, pts: [[-240, 680], [160, 664], [322, 656], [432, 646], [560, 632], [640, 622], [1040, 580]] },
-  { id: "osteraagade", w: 11, pts: [[470, 550], [452, 600], [432, 646]] },
-  { id: "boulevarden", w: 12, pts: [[432, 646], [438, 760], [444, 872]] },
-  { id: "jyllandsgade", w: 12, pts: [[308, 884], [444, 872], [600, 860], [650, 856], [1040, 830]] },
-  { id: "osterbro", w: 12, pts: [[596, 520], [640, 622], [650, 856], [662, 1100], [676, 1420]] },
-  { id: "kastetvej", w: 9, pts: [[-240, 602], [170, 588], [324, 604]] },
-  { id: "s1", w: 8, pts: [[160, 664], [150, 900], [132, 1420]] },
-  { id: "s2", w: 8, pts: [[-240, 1040], [140, 1012], [302, 1000], [450, 990], [656, 978], [1040, 950]] },
-  { id: "s3", w: 8, pts: [[560, 632], [570, 860], [578, 984]] },
-  { id: "s4", w: 8, pts: [[444, 872], [450, 990], [462, 1420]] },
-  { id: "s5", w: 8, pts: [[-240, 800], [154, 790], [314, 780]] },
-  { id: "s6", w: 8, pts: [[800, 604], [812, 848], [830, 1420]] },
-  { id: "s7", w: 8, pts: [[20, 596], [10, 1030]] },
-  { id: "s8", w: 8, pts: [[-240, 1240], [290, 1210], [668, 1190], [1040, 1170]] },
+  {
+    id: "vesterbro",
+    w: 13,
+    pts: [
+      [282, 1420],
+      [296, 1100],
+      [310, 860],
+      [322, 656],
+      [326, 572],
+    ],
+  },
+  {
+    id: "nyhavnsgade",
+    w: 12,
+    pts: [
+      [326, 572],
+      [400, 560],
+      [470, 550],
+      [580, 524],
+      [700, 498],
+      [1040, 466],
+    ],
+  },
+  {
+    id: "borgergade",
+    w: 12,
+    pts: [
+      [-240, 680],
+      [160, 664],
+      [322, 656],
+      [432, 646],
+      [560, 632],
+      [640, 622],
+      [1040, 580],
+    ],
+  },
+  {
+    id: "osteraagade",
+    w: 11,
+    pts: [
+      [470, 550],
+      [452, 600],
+      [432, 646],
+    ],
+  },
+  {
+    id: "boulevarden",
+    w: 12,
+    pts: [
+      [432, 646],
+      [438, 760],
+      [444, 872],
+    ],
+  },
+  {
+    id: "jyllandsgade",
+    w: 12,
+    pts: [
+      [308, 884],
+      [444, 872],
+      [600, 860],
+      [650, 856],
+      [1040, 830],
+    ],
+  },
+  {
+    id: "osterbro",
+    w: 12,
+    pts: [
+      [596, 520],
+      [640, 622],
+      [650, 856],
+      [662, 1100],
+      [676, 1420],
+    ],
+  },
+  {
+    id: "kastetvej",
+    w: 9,
+    pts: [
+      [-240, 602],
+      [170, 588],
+      [324, 604],
+    ],
+  },
+  {
+    id: "s1",
+    w: 8,
+    pts: [
+      [160, 664],
+      [150, 900],
+      [132, 1420],
+    ],
+  },
+  {
+    id: "s2",
+    w: 8,
+    pts: [
+      [-240, 1040],
+      [140, 1012],
+      [302, 1000],
+      [450, 990],
+      [656, 978],
+      [1040, 950],
+    ],
+  },
+  {
+    id: "s3",
+    w: 8,
+    pts: [
+      [560, 632],
+      [570, 860],
+      [578, 984],
+    ],
+  },
+  {
+    id: "s4",
+    w: 8,
+    pts: [
+      [444, 872],
+      [450, 990],
+      [462, 1420],
+    ],
+  },
+  {
+    id: "s5",
+    w: 8,
+    pts: [
+      [-240, 800],
+      [154, 790],
+      [314, 780],
+    ],
+  },
+  {
+    id: "s6",
+    w: 8,
+    pts: [
+      [800, 604],
+      [812, 848],
+      [830, 1420],
+    ],
+  },
+  {
+    id: "s7",
+    w: 8,
+    pts: [
+      [20, 596],
+      [10, 1030],
+    ],
+  },
+  {
+    id: "s8",
+    w: 8,
+    pts: [
+      [-240, 1240],
+      [290, 1210],
+      [668, 1190],
+      [1040, 1170],
+    ],
+  },
   // Nørresundby, north of it
-  { id: "nmain", w: 13, pts: [[348, 408], [362, 330], [372, 200], [384, -340]] },
-  { id: "skansevej", w: 12, pts: [[362, 330], [470, 300], [566, 268], [700, 250], [1040, 232]] },
-  { id: "lindholm", w: 9, pts: [[-240, 392], [180, 372], [355, 368]] },
-  { id: "n2", w: 8, pts: [[372, 200], [560, 170], [1040, 130]] },
-  { id: "n3", w: 8, pts: [[566, 268], [560, 170], [548, -340]] },
-  { id: "n4", w: 8, pts: [[-240, 236], [160, 220], [372, 200]] },
-  { id: "n5", w: 8, pts: [[180, 372], [160, 220], [140, -340]] },
-  { id: "n6", w: 8, pts: [[760, 246], [748, 150], [730, -340]] },
-  { id: "n7", w: 8, pts: [[-240, 40], [376, 20], [1040, -20]] },
-  { id: "n8", w: 8, pts: [[700, 250], [716, 340]] },
+  {
+    id: "nmain",
+    w: 13,
+    pts: [
+      [348, 408],
+      [362, 330],
+      [372, 200],
+      [384, -340],
+    ],
+  },
+  {
+    id: "skansevej",
+    w: 12,
+    pts: [
+      [362, 330],
+      [470, 300],
+      [566, 268],
+      [700, 250],
+      [1040, 232],
+    ],
+  },
+  {
+    id: "lindholm",
+    w: 9,
+    pts: [
+      [-240, 392],
+      [180, 372],
+      [355, 368],
+    ],
+  },
+  {
+    id: "n2",
+    w: 8,
+    pts: [
+      [372, 200],
+      [560, 170],
+      [1040, 130],
+    ],
+  },
+  {
+    id: "n3",
+    w: 8,
+    pts: [
+      [566, 268],
+      [560, 170],
+      [548, -340],
+    ],
+  },
+  {
+    id: "n4",
+    w: 8,
+    pts: [
+      [-240, 236],
+      [160, 220],
+      [372, 200],
+    ],
+  },
+  {
+    id: "n5",
+    w: 8,
+    pts: [
+      [180, 372],
+      [160, 220],
+      [140, -340],
+    ],
+  },
+  {
+    id: "n6",
+    w: 8,
+    pts: [
+      [760, 246],
+      [748, 150],
+      [730, -340],
+    ],
+  },
+  {
+    id: "n7",
+    w: 8,
+    pts: [
+      [-240, 40],
+      [376, 20],
+      [1040, -20],
+    ],
+  },
+  {
+    id: "n8",
+    w: 8,
+    pts: [
+      [700, 250],
+      [716, 340],
+    ],
+  },
 ].map((r) => ({ ...r, pts: r.pts as unknown as Pt[] }));
 
 export const ROADS_MINOR_D = ROADS.filter((r) => r.w < 11)
@@ -255,32 +480,64 @@ const place = (
 };
 
 export const PLACES: Place[] = [
-  place("skansevej", "Restaurant Fjordlys", "Skansevej 24", "9400 Nørresundby", "Jonas Holm", "57.0612° N, 9.9248° Ø", [
-    [432, 646],
-    [322, 656],
-    [326, 572],
-    [348, 408],
-    [362, 330],
-    [470, 300],
-    [566, 268],
-  ]),
-  place("osterbro", "Galleri Østre", "Østerbro 41", "9000 Aalborg", "Signe Bach", "57.0466° N, 9.9361° Ø", [
-    [432, 646],
-    [560, 632],
-    [640, 622],
-    [645, 740],
-  ]),
-  place("jyllandsgade", "Tegnestuen Nord", "Jyllandsgade 18", "9000 Aalborg", "Emil Krogh", "57.0421° N, 9.9302° Ø", [
-    [438, 760],
-    [444, 872],
-    [600, 860],
-  ]),
-  place("kastetvej", "Café Vestre", "Kastetvej 62", "9000 Aalborg", "Maja Lund", "57.0519° N, 9.9004° Ø", [
-    [432, 646],
-    [322, 656],
-    [324.5, 604],
-    [170, 588],
-  ]),
+  place(
+    "skansevej",
+    "Restaurant Fjordlys",
+    "Skansevej 24",
+    "9400 Nørresundby",
+    "Jonas Holm",
+    "57.0612° N, 9.9248° Ø",
+    [
+      [432, 646],
+      [322, 656],
+      [326, 572],
+      [348, 408],
+      [362, 330],
+      [470, 300],
+      [566, 268],
+    ],
+  ),
+  place(
+    "osterbro",
+    "Galleri Østre",
+    "Østerbro 41",
+    "9000 Aalborg",
+    "Signe Bach",
+    "57.0466° N, 9.9361° Ø",
+    [
+      [432, 646],
+      [560, 632],
+      [640, 622],
+      [645, 740],
+    ],
+  ),
+  place(
+    "jyllandsgade",
+    "Tegnestuen Nord",
+    "Jyllandsgade 18",
+    "9000 Aalborg",
+    "Emil Krogh",
+    "57.0421° N, 9.9302° Ø",
+    [
+      [438, 760],
+      [444, 872],
+      [600, 860],
+    ],
+  ),
+  place(
+    "kastetvej",
+    "Café Vestre",
+    "Kastetvej 62",
+    "9000 Aalborg",
+    "Maja Lund",
+    "57.0519° N, 9.9004° Ø",
+    [
+      [432, 646],
+      [322, 656],
+      [324.5, 604],
+      [170, 588],
+    ],
+  ),
 ];
 
 /** From the terminal on the east harbour to the pickup door. */
@@ -295,195 +552,36 @@ export const APPROACH = measure([
 
 /** Loops the idle vans on the home map drive. */
 export const AMBIENT: Measured[] = [
-  measure([[432, 646], [560, 632], [570, 860], [444, 872], [432, 646]], 10),
-  measure([[322, 656], [432, 646], [452, 600], [470, 550], [400, 560], [326, 572], [322, 656]], 10),
-  measure([[640, 622], [650, 856], [570, 860], [560, 632], [640, 622]], 10),
-];
-
-/* ─────────────────────────── sizes, windows, price ─────────────────────── */
-
-export const SIZES = [
-  { id: "xs", name: "Kuvert", note: "Op til 1 kg", base: 39, scale: 0.5 },
-  { id: "s", name: "Lille", note: "Op til 5 kg", base: 55, scale: 0.68 },
-  { id: "m", name: "Mellem", note: "Op til 15 kg", base: 75, scale: 0.84 },
-  { id: "l", name: "Stor", note: "Op til 30 kg", base: 115, scale: 1 },
-] as const;
-export type SizeId = (typeof SIZES)[number]["id"];
-
-export const WINDOWS = [
-  { id: "express", name: "Ekspres", note: "Hentes inden for 15 min", add: 35 },
-  { id: "today", name: "I dag", note: "Hentes 12–14, leveret inden 16", add: 0 },
-  { id: "evening", name: "Aften", note: "Leveres mellem 17 og 21", add: -10 },
-] as const;
-export type WindowId = (typeof WINDOWS)[number]["id"];
-
-export const sizeOf = (id: SizeId) => SIZES.find((s) => s.id === id)!;
-export const windowOf = (id: WindowId) => WINDOWS.find((w) => w.id === id)!;
-
-export const priceFor = (size: SizeId, win: WindowId, km: number) =>
-  sizeOf(size).base + windowOf(win).add + Math.round(km * 5);
-
-export const kr = (n: number) =>
-  n.toLocaleString("da-DK", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-export const km = (n: number) => `${n.toLocaleString("da-DK", { minimumFractionDigits: 1 })} km`;
-export const clock = (minute: number, pad = false) => {
-  const h = Math.floor(minute / 60);
-  const m = String(minute % 60).padStart(2, "0");
-  return `${pad ? String(h).padStart(2, "0") : h}:${m}`;
-};
-
-/* ─────────────────────────── the live shipment ─────────────────────────── */
-
-export type Phase = "searching" | "toPickup" | "atPickup" | "toDrop" | "delivered" | "scheduled";
-
-export const DUR: Record<Phase, number> = {
-  searching: 1700,
-  toPickup: 3700,
-  atPickup: 1400,
-  toDrop: 6800,
-  delivered: 0,
-  scheduled: 0,
-};
-
-export const PLACED_MIN = 9 * 60 + 41;
-
-export type Order = {
-  id: string;
-  place: Place;
-  size: SizeId;
-  window: WindowId;
-  price: number;
-  phase: Phase;
-  /** performance.now() when the phase began. */
-  phaseAt: number;
-  /** Clock minute the order was placed. */
-  t0: number;
-};
-
-const ease = (t: number) => t * t * (3 - 2 * t);
-export const phaseProgress = (o: Order, now: number) =>
-  DUR[o.phase] ? Math.max(0, Math.min(1, (now - o.phaseAt) / DUR[o.phase])) : 1;
-
-export const pickMinute = (o: Order) => o.t0 + 12;
-export const leaveMinute = (o: Order) => o.t0 + 14;
-export const dropMinute = (o: Order) => o.t0 + 14 + o.place.mins;
-
-/** The clock the whole app shows. Time on the road is compressed. */
-export function minuteFor(o: Order, now: number) {
-  const p = phaseProgress(o, now);
-  switch (o.phase) {
-    case "searching":
-    case "scheduled":
-      return o.t0;
-    case "toPickup":
-      return o.t0 + 1 + Math.floor(p * 11);
-    case "atPickup":
-      return pickMinute(o) + (p > 0.45 ? 1 : 0);
-    case "toDrop":
-      return leaveMinute(o) + Math.floor(p * o.place.mins);
-    case "delivered":
-      return dropMinute(o);
-  }
-}
-
-export function vanFor(o: Order, now: number): { pose: Pose | null; travelled: number } {
-  const p = ease(phaseProgress(o, now));
-  switch (o.phase) {
-    case "toPickup":
-      return { pose: poseAt(APPROACH, APPROACH.len * p), travelled: 0 };
-    case "atPickup":
-      return { pose: poseAt(APPROACH, APPROACH.len), travelled: 0 };
-    case "toDrop":
-      return { pose: poseAt(o.place.route, o.place.route.len * p), travelled: o.place.route.len * p };
-    case "delivered":
-      return { pose: poseAt(o.place.route, o.place.route.len), travelled: o.place.route.len };
-    default:
-      return { pose: null, travelled: 0 };
-  }
-}
-
-/* ───────────────────────────── shipments list ──────────────────────────── */
-
-export type Shipment = {
-  id: string;
-  name: string;
-  street: string;
-  city: string;
-  contact: string;
-  gps: string;
-  size: SizeId;
-  window: WindowId;
-  price: number;
-  km: number;
-  status: "live" | "scheduled" | "delivered";
-  day: string;
-  placed: string;
-  picked?: string;
-  delivered?: string;
-  /** Which signature and which photo the proof shows. */
-  sig: number;
-  photo: number;
-  rating?: number;
-};
-
-const past = (
-  id: string,
-  day: string,
-  p: Place | { name: string; street: string; city: string; contact: string; km: number },
-  size: SizeId,
-  window: WindowId,
-  times: [string, string, string],
-  sig: number,
-  photo: number,
-  rating: number,
-): Shipment => ({
-  id,
-  day,
-  name: p.name,
-  street: p.street,
-  city: p.city,
-  contact: p.contact,
-  gps: "gps" in p ? p.gps : "57.0488° N, 9.9217° Ø",
-  size,
-  window,
-  price: priceFor(size, window, p.km),
-  km: p.km,
-  status: "delivered",
-  placed: times[0],
-  picked: times[1],
-  delivered: times[2],
-  sig,
-  photo,
-  rating,
-});
-
-export const HISTORY: Shipment[] = [
-  past("NK-48203", "I går", PLACES[2], "s", "express", ["14:02", "14:16", "14:27"], 1, 1, 5),
-  past("NK-48177", "I går", PLACES[1], "l", "today", ["09:12", "12:40", "13:05"], 2, 2, 5),
-  past(
-    "NK-48102",
-    "Fredag",
-    { name: "Hotel Kajen", street: "Strandvejen 6", city: "9000 Aalborg", contact: "Receptionen", km: 1.4 },
-    "xs",
-    "express",
-    ["10:31", "10:44", "10:52"],
-    2,
-    1,
-    4,
+  measure(
+    [
+      [432, 646],
+      [560, 632],
+      [570, 860],
+      [444, 872],
+      [432, 646],
+    ],
+    10,
   ),
-  past("NK-48054", "Torsdag", PLACES[3], "m", "evening", ["11:20", "16:48", "17:14"], 0, 2, 5),
-  past(
-    "NK-47981",
-    "Onsdag",
-    { name: "Bogtrykker Madsen", street: "Hasserisgade 30", city: "9000 Aalborg", contact: "Ole Madsen", km: 2.8 },
-    "l",
-    "today",
-    ["08:47", "12:15", "12:36"],
-    1,
-    2,
-    5,
+  measure(
+    [
+      [322, 656],
+      [432, 646],
+      [452, 600],
+      [470, 550],
+      [400, 560],
+      [326, 572],
+      [322, 656],
+    ],
+    10,
   ),
-  past("NK-47935", "Tirsdag", PLACES[0], "s", "express", ["15:08", "15:21", "15:35"], 0, 0, 5),
+  measure(
+    [
+      [640, 622],
+      [650, 856],
+      [570, 860],
+      [560, 632],
+      [640, 622],
+    ],
+    10,
+  ),
 ];
-
-export const DRIVER = { name: "Mikkel R.", first: "Mikkel", van: "Elvarevogn", plate: "DK 47 213" };
