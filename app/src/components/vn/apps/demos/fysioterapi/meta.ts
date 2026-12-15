@@ -28,7 +28,7 @@ export const meta: DemoMeta = {
     "--app-radius": "16px",
     "--app-line": "rgba(38, 51, 47, 0.1)",
     "--app-font-display": '"Jost", "Segoe UI", sans-serif',
-    "--app-font-ui": '"Jost", "Segoe UI", sans-serif',
+    "--app-font-ui": '"Inter", "Segoe UI", sans-serif',
   } as CSSProperties,
   world: { base: "#ece5da", ink: "#26332f", accent: "#2f7d63", tone: "light" },
   backdrop: { poster: "/apps/fysioterapi/backdrop.jpg" },
