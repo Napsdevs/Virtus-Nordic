@@ -85,12 +85,52 @@ const ORBIT = {
 /**
  * Centre stage: where a hovered device flies to.
  *
- * Nearer the camera than the orbit's own front (z 33 against a radius of 22.6),
- * so the device grows to ~52% of viewport height, and lifted slightly so it
- * clears the fold with room for its label underneath. Any nearer and its top
- * edge climbs into the hero's CTA row, which paints above the canvas.
+ * Nearer the camera than the orbit's own front (z 30 against a radius of 22.6),
+ * so the device grows to ~50% of viewport height. Its place is set by what has
+ * to fit around it, at any window height: the top edge stays just under the
+ * hero's CTA row, which paints above the canvas, and the bottom edge stops at
+ * ~89% of the viewport, which leaves room underneath for the label, two lines
+ * of it if it has to wrap, down to a window about 700px tall. At the previous
+ * { y: -3, z: 33 } the phone ended at 93.5% and the label's second line ran
+ * off the bottom of an ordinary laptop screen.
  */
-const STAGE = { y: -3, z: 33 };
+const STAGE = { y: -2.25, z: 30 };
+
+/** Room kept under a staged phone for its label, and above it under the CTA
+ *  row, in px; and the smallest it may get, as a fraction of the viewport. */
+const STAGE_ROOM = { label: 66, cta: 14, tallest: 0.5, smallest: 0.3 };
+
+/**
+ * Centre stage for this window. STAGE above is the wide, tall case; a short
+ * window has less room between the CTA row and the fold than a phone at half
+ * the viewport's height needs, and there the phone used to run up behind the
+ * buttons. So the place is worked out from the room there actually is: the
+ * phone is as tall as fits between the CTA row and the space its label needs,
+ * never taller than half the viewport, and it stands on the label's space.
+ */
+function stageFor(
+  out: { y: number; z: number },
+  canvasH: number,
+  tanHalfFov: number,
+  copyBottom: number | null,
+) {
+  if (typeof window === "undefined" || copyBottom === null) {
+    out.y = STAGE.y;
+    out.z = STAGE.z;
+    return out;
+  }
+  const vh = window.innerHeight;
+  const foot = vh - STAGE_ROOM.label;
+  const h = Math.max(
+    vh * STAGE_ROOM.smallest,
+    Math.min(vh * STAGE_ROOM.tallest, foot - copyBottom - STAGE_ROOM.cta),
+  );
+  const dist = (DEVICE_H * canvasH) / (2 * h * tanHalfFov);
+  const ndc = 1 - ((foot - h / 2) / canvasH) * 2;
+  out.y = ndc * dist * tanHalfFov;
+  out.z = ORBIT.cameraZ - dist;
+  return out;
+}
 
 /** Time constants for the flight out and back, in seconds. Out is a little
  *  slower: arriving should feel decisive, leaving should feel like release. */
@@ -663,6 +703,7 @@ function Device({
   const group = useRef<THREE.Group>(null);
   const screen = useRef<THREE.Mesh>(null);
   const screenAt = useMemo(() => new THREE.Vector3(), []);
+  const stageAt = useMemo(() => ({ y: STAGE.y, z: STAGE.z }), []);
   const { camera, size } = useThree();
   // Reused across frames; allocating a Vector3 per frame per device would churn
   // the GC for no reason.
@@ -775,12 +816,21 @@ function Device({
     const e = f * f * (3 - 2 * f);
 
     // Where the device belongs right now: its ring slot, blended towards centre
-    // stage by any hover.
-    const rx = ox + (0 - ox) * e;
-    const ry = oy + (STAGE.y - oy) * e;
-    const rz = oz + (STAGE.z - oz) * e;
-
+    // stage by any hover. Centre stage is measured against the default lens,
+    // not the camera's current one, which a handoff may be changing.
     const tanHalfFov = Math.tan(((camera as THREE.PerspectiveCamera).fov * Math.PI) / 360);
+    if (e > 0) {
+      stageFor(
+        stageAt,
+        size.height,
+        Math.tan((ORBIT.fov * Math.PI) / 360),
+        copyRef.current.box ? copyRef.current.box.b : null,
+      );
+    }
+    const rx = ox + (0 - ox) * e;
+    const ry = oy + (stageAt.y - oy) * e;
+    const rz = oz + (stageAt.z - oz) * e;
+
     if (entry < 1) {
       // The crossing: a straight, fixed line at the gate's own height and
       // depth, from off the left edge of the frustum to the gate. The target

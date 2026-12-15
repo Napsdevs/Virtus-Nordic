@@ -2561,10 +2561,13 @@
    orbit for free. */
 .vn-orbit-label {
   position: absolute;
-  top: calc(100% + 0.85rem);
+  top: calc(100% + 0.7rem);
   left: 50%;
   width: max-content;
-  max-width: 20rem;
+  /* Wide enough for every value line to stay on one line on a desktop: two
+     lines under a phone that already reaches towards the fold is how the
+     second one came to be cut off. */
+  max-width: min(40rem, 88vw);
   translate: -50% 0;
   display: flex;
   flex-direction: column;
