@@ -5,6 +5,7 @@ import CheckIcon from "@material-symbols/svg-400/outlined/check.svg?react";
 import { Pressable, useDemo, useNav } from "../../kit";
 import {
   FLAVOURS,
+  GUF,
   IMG,
   MAX_SCOOPS,
   TOPPINGS,
@@ -34,26 +35,26 @@ function framing(build: Build) {
 }
 
 const ICON_SPRINKLES = [
-  [8, 9, 30, "#e0457b"],
-  [20, 6, -40, "#59b7e8"],
-  [26, 15, 70, "#f6c531"],
-  [14, 17, -15, "#8bc34a"],
-  [6, 22, 55, "#7a4a2b"],
-  [22, 25, 10, "#e0457b"],
-  [13, 27, -60, "#f6c531"],
+  [8, 9, 30, "#c8333f"],
+  [20, 6, -40, "#f6b3bd"],
+  [26, 15, 70, "#e2596a"],
+  [14, 17, -15, "#fbd8dd"],
+  [6, 22, 55, "#d9414f"],
+  [22, 25, 10, "#f6b3bd"],
+  [13, 27, -60, "#c8333f"],
 ] as const;
 
-function KrymmelIcon() {
+function CrunchIcon() {
   return (
     <svg viewBox="0 0 32 32" aria-hidden="true">
       {ICON_SPRINKLES.map(([x, y, r, c], i) => (
         <rect
           key={i}
-          x={x - 4.5}
-          y={y - 1.8}
-          width="9"
-          height="3.6"
-          rx="1.8"
+          x={x - 3.5}
+          y={y - 2.6}
+          width="7"
+          height="5.2"
+          rx="1.4"
           fill={c}
           transform={`rotate(${r} ${x} ${y})`}
         />
@@ -67,7 +68,7 @@ export function BuilderScreen({ params }: { params: Params }) {
   const { after, play } = useDemo();
   const seq = useRef(100);
   const initial = params?.build ?? {
-    container: "vaffel" as Container,
+    container: "kraemmerhus" as Container,
     scoops: params?.start ? [params.start] : [],
     toppings: [],
   };
@@ -105,9 +106,14 @@ export function BuilderScreen({ params }: { params: Params }) {
 
   const toggle = (id: string) => {
     const on = toppings.includes(id);
-    setToppings((list) => (on ? list.filter((t) => t !== id) : [...list, id]));
+    setToppings((list) => {
+      if (on) return list.filter((t) => t !== id);
+      // One kind of guf at a time: the other makes way.
+      const kept = GUF.includes(id) ? list.filter((t) => !GUF.includes(t)) : list;
+      return [...kept, id];
+    });
     if (on) return;
-    if (id === "krymmel") after(120, () => play("tick", { rate: 1.4 }));
+    if (id === "bolsche") after(120, () => play("tick", { rate: 1.4 }));
     else after(id === "floedebolle" ? 170 : 60, () => play("plop", { rate: 1.25, volume: 0.8 }));
   };
 
@@ -141,13 +147,13 @@ export function BuilderScreen({ params }: { params: Params }) {
         <div className="gf-seg" data-value={container}>
           <span className="gf-seg__thumb" />
           <Pressable
-            tour="container-vaffel"
+            tour="container-kraemmerhus"
             sound="tick"
             feedback="none"
-            data-on={container === "vaffel" ? "true" : "false"}
-            onPress={() => setContainer("vaffel")}
+            data-on={container === "kraemmerhus" ? "true" : "false"}
+            onPress={() => setContainer("kraemmerhus")}
           >
-            Vaffel
+            Kræmmerhus
           </Pressable>
           <Pressable
             tour="container-baeger"
@@ -195,7 +201,7 @@ export function BuilderScreen({ params }: { params: Params }) {
         </div>
 
         <div className="gf-panel__head">
-          <b>På toppen</b>
+          <b>Guf og drys</b>
         </div>
         <div className="gf-tops">
           {TOPPINGS.map((t) => {
@@ -210,13 +216,11 @@ export function BuilderScreen({ params }: { params: Params }) {
                 data-on={on ? "true" : "false"}
                 onPress={() => toggle(t.id)}
               >
-                <span className="gf-topchip__img" data-id={t.id}>
-                  {t.img ? <img src={t.img} alt="" draggable={false} /> : <KrymmelIcon />}
+                <span className="gf-topchip__img">
+                  {t.img ? <img src={t.img} alt="" draggable={false} /> : <CrunchIcon />}
                 </span>
-                <span>
-                  <b>{t.name}</b>
-                  <small>+{t.price} kr</small>
-                </span>
+                <b>{t.short}</b>
+                <small>{t.price ? `+${t.price} kr` : "Med i prisen"}</small>
                 {on && (
                   <span className="gf-topchip__check">
                     <CheckIcon />
@@ -231,7 +235,7 @@ export function BuilderScreen({ params }: { params: Params }) {
           tour="builder-next"
           className="gf-cta gf-cta--split"
           disabled={n === 0}
-          onPress={() => nav.push("checkout", { build, free: Boolean(params?.free) })}
+          onPress={() => nav.push("checkout", { item: { kind: "is", build }, free: Boolean(params?.free) })}
         >
           <span>Vælg afhentning</span>
           {n > 0 && (

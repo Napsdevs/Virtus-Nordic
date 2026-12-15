@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
 import { useDemo } from "../../kit";
-import type { Build } from "./data";
+import type { Item } from "./data";
 
 export type TabId = "idag" | "ordrer" | "klub";
 
@@ -9,7 +9,7 @@ export type OrderStatus = 0 | 1 | 2 | 3;
 
 export type Order = {
   no: number;
-  build: Build;
+  item: Item;
   total: number;
   slot: string;
   status: OrderStatus;
@@ -21,7 +21,7 @@ type Store = {
   tab: TabId;
   setTab: (tab: TabId) => void;
   order: Order | null;
-  placeOrder: (o: { build: Build; total: number; slot: string; free: boolean }) => void;
+  placeOrder: (o: { item: Item; total: number; slot: string; free: boolean }) => void;
   /** Stamps earned, and how many of them the card has already shown landing. */
   stamps: number;
   shown: number;
@@ -58,28 +58,30 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   shownRef.current = shown;
 
   const placeOrder = useCallback<Store["placeOrder"]>(
-    ({ build, total, slot, free }) => {
+    ({ item, total, slot, free }) => {
       orderNo.current += 1;
       const no = orderNo.current;
-      setOrder({ no, build, total, slot, status: 0 });
+      setOrder({ no, item, total, slot, status: 0 });
       if (free) {
         // The full card was spent on this order; a fresh one starts.
         setReward(false);
         setStamps(0);
         setShown(0);
       }
+      // Kept short on purpose: the device hands the app back to the tour after
+      // nine untouched seconds, and a visitor's own order should finish first.
       const step = (status: OrderStatus) =>
         setOrder((o) => (o && o.no === no ? { ...o, status } : o));
-      after(2300, () => {
+      after(1600, () => {
         step(1);
         play("pop", { volume: 0.5 });
       });
-      after(5400, () => {
+      after(3600, () => {
         step(2);
         play("ready");
-        notify({ title: "Din is er klar", body: `Ordre ${no} står klar ved lugen i Bispensgade.` });
+        notify({ title: "Din is er klar", body: `Ordre ${no} står klar i isbaren i Bispensgade.` });
       });
-      after(9200, () => {
+      after(6000, () => {
         step(3);
         play("crunch", { volume: 0.7 });
         setStamps((n) => Math.min(CARD_SIZE, n + 1));

@@ -15,32 +15,39 @@ import {
   IMG,
   PAST,
   SHOP,
+  SPECIALS,
   USUAL,
+  itemPrice,
+  itemTitle,
   priceOf,
-  titleOf,
   type Build,
   type Flavour,
+  type Item,
+  type Special,
 } from "./data";
-import { Sundae } from "./Sundae";
+import { Sundae, Thumb } from "./Sundae";
 import { CARD_SIZE, useStore, type Order } from "./store";
 
-const KIND = { floede: "Flødeis", sorbet: "Sorbet" } as const;
+const KIND = { gelato: "Gelato", sorbet: "Sorbet" } as const;
 
 const FILTERS = [
   { id: "alle", label: "Alle", test: () => true },
-  { id: "floede", label: "Flødeis", test: (f: Flavour) => f.kind === "floede" },
+  { id: "gelato", label: "Gelato", test: (f: Flavour) => f.kind === "gelato" },
   { id: "sorbet", label: "Sorbet", test: (f: Flavour) => f.kind === "sorbet" },
-  { id: "vegansk", label: "Vegansk", test: (f: Flavour) => f.vegan },
 ] as const;
 
 export const STATUS_LINE = [
   "Ordren er modtaget",
-  "Vi former dine kugler",
-  "Klar ved lugen",
+  "Vi forkæler din is",
+  "Klar i isbaren",
   "Udleveret",
 ] as const;
 
-const HERO: Build = { container: "vaffel", scoops: ["jordbaer", "pistacie"], toppings: ["guf"] };
+const HERO: Build = {
+  container: "kraemmerhus",
+  scoops: ["jordbaer", "pistacie"],
+  toppings: ["gufvanilje"],
+};
 
 /* ───────────────────────────────── I dag ───────────────────────────────── */
 
@@ -53,6 +60,9 @@ function Today() {
   const test = FILTERS.find((f) => f.id === filter)!.test;
   const shownFlavours = FLAVOURS.filter(test);
   const detail = open ?? last;
+  const [spOpen, setSpOpen] = useState<Special | null>(null);
+  const [spLast, setSpLast] = useState<Special>(SPECIALS[0]);
+  const sp = spOpen ?? spLast;
 
   return (
     <>
@@ -64,7 +74,7 @@ function Today() {
             </h1>
             <p className="gf-open">
               <i />
-              Åbent til 21 · {SHOP.street}
+              Åbent til {SHOP.closes} · {SHOP.street}
             </p>
           </div>
           <Pressable tour="club-chip" className="gf-chip-club" onPress={() => setTab("klub")}>
@@ -95,7 +105,7 @@ function Today() {
 
         <Pressable tour="hero-build" className="gf-hero" onPress={() => nav.push("builder")}>
           <span className="gf-hero__text">
-            <small>Sæson 2026</small>
+            <small>Vi forkæler din is</small>
             <strong>
               Byg din
               <br />
@@ -120,7 +130,7 @@ function Today() {
           </span>
           <span className="gf-usual__text">
             <small>Din sædvanlige</small>
-            <b>Pistacie og hindbær</b>
+            <b>Pistacie og lakrids</b>
           </span>
           <span className="gf-usual__go">
             <ReplayIcon />
@@ -129,8 +139,8 @@ function Today() {
         </Pressable>
 
         <div className="gf-sec">
-          <h2>Dagens smage</h2>
-          <span>Rørt i morges</span>
+          <h2>I isbaren i dag</h2>
+          <span>Håndrørt i Nibe</span>
         </div>
 
         <div className="gf-filters">
@@ -176,8 +186,35 @@ function Today() {
           ))}
         </div>
 
+        <div className="gf-sec">
+          <h2>Husets specialiteter</h2>
+        </div>
+        <div className="gf-specials">
+          {SPECIALS.map((x) => (
+            <Pressable
+              key={x.id}
+              tour={`special-${x.id}`}
+              className="gf-special"
+              onPress={() => {
+                setSpLast(x);
+                setSpOpen(x);
+              }}
+            >
+              <span className="gf-special__img">
+                <img src={`${IMG}/sp-${x.id}.webp`} alt="" draggable={false} />
+              </span>
+              <b>{x.short}</b>
+              <small>{x.price} kr</small>
+            </Pressable>
+          ))}
+        </div>
+
         <p className="gf-foot">
-          Alle smage røres i butikken hver morgen. Spørg os altid, hvis du har en allergi.
+          Vores is er håndrørt på økologisk sødmælk og fløde i ismejeriet i Nibe. Spørg altid en
+          isforkæler, hvis du har en allergi.
+        </p>
+        <p className="gf-foot gf-foot--award">
+          Kåret til Danmarks bedste ishus 2018, 2022, 2023, 2024 og 2025
         </p>
       </Scroll>
 
@@ -191,7 +228,7 @@ function Today() {
           </div>
           <p className="gf-fsheet__kind">
             {KIND[detail.kind]}
-            {detail.vegan && (
+            {detail.kind === "sorbet" && (
               <span>
                 <EcoIcon />
                 Vegansk
@@ -216,8 +253,39 @@ function Today() {
           </Pressable>
         </div>
       </Sheet>
+
+      <Sheet open={spOpen !== null} onClose={() => setSpOpen(null)}>
+        <div className="gf-fsheet gf-fsheet--photo">
+          <div className="gf-fsheet__photo">
+            <img src={`${IMG}/sp-${sp.id}.webp`} alt="" draggable={false} />
+          </div>
+          <p className="gf-fsheet__kind">Specialitet</p>
+          <h3>{sp.name}</h3>
+          <p className="gf-fsheet__desc">{sp.desc}</p>
+          <Pressable
+            tour="special-add"
+            className="gf-cta gf-cta--split gf-fsheet__go"
+            onPress={() => {
+              setSpOpen(null);
+              nav.push("checkout", { item: { kind: "special", id: sp.id }, free: false });
+            }}
+          >
+            <span>Bestil til afhentning</span>
+            <span>{sp.price} kr</span>
+          </Pressable>
+        </div>
+      </Sheet>
     </>
   );
+}
+
+/** Order the same thing again: an ice reopens in the builder, ready to tweak. */
+function useAgain() {
+  const nav = useNav();
+  return (item: Item) =>
+    item.kind === "is"
+      ? nav.push("builder", { build: item.build })
+      : nav.push("checkout", { item, free: false });
 }
 
 /* ───────────────────────────────── Ordrer ──────────────────────────────── */
@@ -227,13 +295,13 @@ function ActiveOrder({ order }: { order: Order }) {
   return (
     <Pressable tour="order-open" className="gf-active" onPress={() => nav.push("ticket")}>
       <span className="gf-active__ice">
-        <Sundae build={order.build} scale={0.2} />
+        <Thumb item={order.item} scale={0.2} />
       </span>
       <span className="gf-active__text">
         <small>Ordre {order.no}</small>
         <b>{STATUS_LINE[order.status]}</b>
         <span>
-          {titleOf(order.build)} · {order.slot}
+          {itemTitle(order.item)} · {order.slot}
         </span>
       </span>
       <ChevronIcon />
@@ -242,7 +310,7 @@ function ActiveOrder({ order }: { order: Order }) {
 }
 
 function Orders() {
-  const nav = useNav();
+  const again = useAgain();
   const { order } = useStore();
   return (
     <Scroll className="gf-page">
@@ -258,15 +326,15 @@ function Orders() {
         {order && order.status === 3 && (
           <div className="gf-past">
             <span className="gf-past__ice">
-              <Sundae build={order.build} scale={0.15} />
+              <Thumb item={order.item} scale={0.15} />
             </span>
             <span className="gf-past__text">
-              <b>{titleOf(order.build)}</b>
+              <b>{itemTitle(order.item)}</b>
               <small>I dag · {order.total} kr</small>
             </span>
             <Pressable
               className="gf-again"
-              onPress={() => nav.push("builder", { build: order.build })}
+              onPress={() => again(order.item)}
             >
               Igen
             </Pressable>
@@ -275,18 +343,18 @@ function Orders() {
         {PAST.map((p) => (
           <div key={p.id} className="gf-past">
             <span className="gf-past__ice">
-              <Sundae build={p.build} scale={0.15} />
+              <Thumb item={p.item} scale={0.15} />
             </span>
             <span className="gf-past__text">
-              <b>{titleOf(p.build)}</b>
+              <b>{itemTitle(p.item)}</b>
               <small>
-                {p.when} · {priceOf(p.build).total} kr
+                {p.when} · {itemPrice(p.item).total} kr
               </small>
             </span>
             <Pressable
               tour={`again-${p.id}`}
               className="gf-again"
-              onPress={() => nav.push("builder", { build: p.build })}
+              onPress={() => again(p.item)}
             >
               Igen
             </Pressable>
@@ -342,7 +410,7 @@ function Club({ active }: { active: boolean }) {
       >
         <div className="gf-stampcard__head">
           <span>
-            <small>Stempelkort</small>
+            <small>Isnyderkort</small>
             <b>Freja Holm</b>
           </span>
           <em>
@@ -405,7 +473,7 @@ function Club({ active }: { active: boolean }) {
           </span>
           <span className="gf-voucher__text">
             <b>Gratis kugle</b>
-            <small>Gælder til og med 31. august</small>
+            <small>Gælder i Aalborg og Nibe</small>
           </span>
           <Pressable
             tour="voucher-use"
@@ -428,7 +496,7 @@ function Club({ active }: { active: boolean }) {
           </span>
           <span>
             <b>Fødselsdagsis</b>
-            <small>En is på huset i ugen omkring 12. august</small>
+            <small>Vi forkæler dig med en is i din fødselsdagsuge</small>
           </span>
         </div>
         <div className="gf-perk">
@@ -436,8 +504,8 @@ function Club({ active }: { active: boolean }) {
             <StarIcon />
           </span>
           <span>
-            <b>Smag først</b>
-            <small>Nye smage en dag før alle andre</small>
+            <b>Dagens isbar</b>
+            <small>Få besked, når din favorit er i isbaren</small>
           </span>
         </div>
       </div>
@@ -447,7 +515,7 @@ function Club({ active }: { active: boolean }) {
         {PAST.map((p) => (
           <div key={p.id} className="gf-visit">
             <span>{p.when.split(" · ")[0]}</span>
-            <small>{titleOf(p.build)}</small>
+            <small>{itemTitle(p.item)}</small>
             <em>+1</em>
           </div>
         ))}
