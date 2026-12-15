@@ -786,12 +786,14 @@ function VisitsScreen() {
   const cancelling = appts.find((a) => a.id === cancelId) ?? null;
   const shown = moving ?? cancelling ?? subject;
 
+  // The customer's history is made up, so it names no barber: a real person
+  // is only ever shown as someone to choose.
   const past = useMemo(() => {
     const base = days[0].date;
     return [
-      { ago: 25, barber: BARBERS[0], service: SERVICES[1] },
-      { ago: 53, barber: BARBERS[0], service: SERVICES[0] },
-      { ago: 88, barber: BARBERS[2], service: SERVICES[1] },
+      { ago: 25, service: SERVICES[1] },
+      { ago: 53, service: SERVICES[0] },
+      { ago: 88, service: SERVICES[1] },
     ].map((v) => {
       const date = new Date(base);
       date.setDate(base.getDate() - v.ago);
@@ -886,15 +888,17 @@ function VisitsScreen() {
               className="cc-past__row"
               feedback="dim"
               onPress={() => {
-                choose({ barberId: v.barber.id, serviceId: v.service.id });
+                choose({ barberId: null, serviceId: v.service.id });
                 setTab("book");
               }}
             >
-              <Avatar barber={v.barber} />
+              <span className="cc-ava cc-ava--icon" aria-hidden="true">
+                <CutIcon />
+              </span>
               <span>
                 <b>{v.service.name}</b>
                 <small>
-                  {v.date.getDate()}. {MONTHS[v.date.getMonth()]} · {v.barber.name}
+                  {v.date.getDate()}. {MONTHS[v.date.getMonth()]} · {v.service.min} min
                 </small>
               </span>
               <em>Book igen</em>
@@ -1311,7 +1315,7 @@ function App() {
           notify({
             app: "CUTTINGxCORNER",
             title: `Om en time: ${a.service.name}`,
-            body: `${a.barber.name} er klar til dig kl. ${a.slot} på ${ADDRESS}.`,
+            body: `Din tid starter kl. ${a.slot} på ${ADDRESS}.`,
           });
         });
       },

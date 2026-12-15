@@ -1776,3 +1776,13 @@
 .demo-cutting-corner .cc-ticket__head .cc-word i {
   color: #0a0a0a;
 }
+.demo-cutting-corner .cc-ava--icon {
+  padding-top: 0;
+  background: var(--cc-raise);
+  box-shadow: inset 0 0 0 1px var(--cc-hair);
+  color: #fff;
+}
+.demo-cutting-corner .cc-ava--icon svg {
+  width: 20px;
+  height: 20px;
+}
