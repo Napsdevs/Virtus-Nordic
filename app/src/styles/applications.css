@@ -2534,6 +2534,7 @@
   left: 0;
   display: block;
   pointer-events: none;
+  cursor: pointer;
 }
 
 /* Transform, width, height, z-index, opacity and pointer-events are all written

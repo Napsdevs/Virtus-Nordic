@@ -3,6 +3,7 @@ import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { APPLICATIONS, pick } from "../../../lib/applications";
 import { useLang } from "../../../lib/language";
+import type { HandoffMode, Origin, Rect } from "../../../lib/handoff";
 import { PhoneModel, type Finish } from "./device/PhoneModel";
 import { StudioLighting, type StudioVariant } from "./device/Studio";
 
@@ -263,7 +264,13 @@ function drawCopyMask(copy: HTMLElement, host: HTMLElement) {
  * changes with the language toggle, and when a CTA's hover lift settles. The previous mask stays in place until the
  * new one is ready, so a rebuild never leaves a gap.
  */
-function CopyOccluder({ copyRef }: { copyRef: { current: CopyDepth } }) {
+function CopyOccluder({
+  copyRef,
+  transitRef,
+}: {
+  copyRef: { current: CopyDepth };
+  transitRef: { current: Transit | null };
+}) {
   const mesh = useRef<THREE.Mesh>(null);
   const { camera, size, gl } = useThree();
   const [tex, setTex] = useState<THREE.CanvasTexture | null>(null);
@@ -330,6 +337,12 @@ function CopyOccluder({ copyRef }: { copyRef: { current: CopyDepth } }) {
     const m = mesh.current;
     const r = rectRef.current;
     if (!m || !r) return;
+    // Once a phone is on its way out of the hero the words are leaving too,
+    // and the camera may no longer be where this plane was measured from.
+    if (transitRef.current) {
+      m.visible = false;
+      return;
+    }
     // The frustum's half-height at the copy's depth; the camera looks straight
     // down -z, so canvas px map onto that plane linearly.
     const halfH =
@@ -564,6 +577,50 @@ function turnToCamera(a: number) {
  */
 type Hit = { el: HTMLButtonElement | null; berth: HTMLSpanElement | null };
 
+/**
+ * A phone on its way to the Applications page (see lib/handoff.ts for the two
+ * versions and for what happens outside the canvas).
+ *
+ *   pull  The phone squares up at centre stage and the CAMERA goes to it:
+ *         nearer and wider at once, so the screen grows to fill the view
+ *         while everything behind it falls away. The screen's place in the
+ *         frame is prescribed for every frame (from where it was clicked to
+ *         the rectangle the page will open from) and the camera is solved
+ *         from that, so the last frame lands on the cover exactly.
+ *   stay  The camera does not move. The phone flies to the spot where the
+ *         live phone will stand and the other four rise out of the frame on
+ *         the same springs the scroll uses.
+ *
+ * Either way the chosen phone first finishes squaring up to the camera, from
+ * whatever angle it was caught at: a phone clicked side-on completes its turn
+ * on the way.
+ */
+type Transit = {
+  index: number;
+  mode: HandoffMode;
+  /** Where the screen has to end up, in canvas px. */
+  rect: Rect;
+  /** Seconds the move takes, and seconds of it elapsed. */
+  dur: number;
+  t: number;
+  /** How far the phone was towards centre stage when it was chosen. */
+  f0: number | null;
+  /** pull: the screen's centre and height in canvas px on the first frame. */
+  from: { cx: number; cy: number; h: number } | null;
+  copy: HTMLElement | null;
+  done: boolean;
+  resolve: () => void;
+};
+
+const TRANSIT = {
+  /** Seconds for the chosen phone to finish squaring up. */
+  square: 0.4,
+  /** pull: the field of view at the deepest point, in degrees. */
+  fov: 74,
+};
+
+const easeOutCubic = (t: number) => 1 - (1 - t) ** 3;
+
 function Device({
   index,
   screenTexture,
@@ -576,6 +633,7 @@ function Device({
   hits,
   stagedRef,
   copyRef,
+  transitRef,
   reduced,
 }: {
   index: number;
@@ -598,9 +656,13 @@ function Device({
   stagedRef: { current: number | null };
   /** The copy's place in the scene; see CopyOccluder. */
   copyRef: { current: CopyDepth };
+  /** The handoff under way, if any. */
+  transitRef: { current: Transit | null };
   reduced: boolean;
 }) {
   const group = useRef<THREE.Group>(null);
+  const screen = useRef<THREE.Mesh>(null);
+  const screenAt = useMemo(() => new THREE.Vector3(), []);
   const { camera, size } = useThree();
   // Reused across frames; allocating a Vector3 per frame per device would churn
   // the GC for no reason.
@@ -639,7 +701,11 @@ function Device({
     // The scroll lift: this phone's spring, pulled towards its share of the
     // rise. Near phones get the stiffer springs (depth runs from 0 at the back
     // of the ring to 1 at the front), so they answer the scroll first.
-    const goal = reduced ? 0 : SCROLL.lift * progressRef.current;
+    const tr = transitRef.current;
+    const mine = tr !== null && tr.index === index;
+    // The four that were not chosen leave the way the scroll takes them.
+    const leaving = tr !== null && !mine && tr.mode === "stay";
+    const goal = reduced ? 0 : leaving ? SCROLL.lift * 1.25 : SCROLL.lift * progressRef.current;
     let s = spring.current;
     if (!s) {
       // Start where the page already is, so a page restored part-way down
@@ -690,10 +756,15 @@ function Device({
       // No staging mid-flight: hovering would blend towards a ring position the
       // device has not reached yet.
       focus.current = 0;
+    } else if (mine) {
+      // Chosen: it finishes the flight to centre stage on a clock, whatever
+      // the pointer does from here on.
+      if (tr.f0 === null) tr.f0 = focus.current;
+      focus.current = tr.f0 + (1 - tr.f0) * easeOutCubic(clamp01(tr.t / TRANSIT.square));
     } else {
       // Nor while the scroll has it up out of the ring: a hover lets go of a
       // phone as the scroll lifts it away.
-      const target = stagedRef.current === index && home ? 1 : 0;
+      const target = stagedRef.current === index && home && !tr ? 1 : 0;
       const tau = target === 1 ? STAGE_TAU.in : STAGE_TAU.out;
       focus.current += (target - focus.current) * (1 - Math.exp(-dt / tau));
       if (Math.abs(target - focus.current) < 0.001) focus.current = target;
@@ -755,6 +826,78 @@ function Device({
     const pitch = Math.max(-SCROLL.tiltMax, Math.min(SCROLL.tiltMax, -s.v * SCROLL.tiltPerSpeed));
     g.rotation.set((lean + pitch) * (1 - e), a + (turnToCamera(a) + Math.PI * 2) * e, 0);
 
+    if (mine && screen.current) {
+      const cam = camera as THREE.PerspectiveCamera;
+      const p = clamp01(tr.t / tr.dur);
+      // The glass, measured off the model rather than assumed: its height in
+      // scene units, and how far its centre sits from the phone's own.
+      const geo = screen.current.geometry;
+      if (!geo.boundingBox) geo.computeBoundingBox();
+      const bb = geo.boundingBox as THREE.Box3;
+      const sh = (bb.max.y - bb.min.y) * NORMALISE;
+      const offY = screen.current.position.y * NORMALISE;
+      const offZ = screen.current.position.z * NORMALISE;
+      const T0 = Math.tan((ORBIT.fov * Math.PI) / 360);
+      const aspect = size.width / size.height;
+
+      if (tr.mode === "stay") {
+        // Where a screen of that size, in that place, is in the scene.
+        const dist = (sh * size.height) / (2 * tr.rect.h * T0);
+        const nx = ((tr.rect.x + tr.rect.w / 2) / size.width) * 2 - 1;
+        const ny = 1 - ((tr.rect.y + tr.rect.h / 2) / size.height) * 2;
+        const q = easeInOutCubic(p);
+        g.position.set(
+          rx + (nx * dist * T0 * aspect - rx) * q,
+          ry + (ny * dist * T0 - offY - ry) * q,
+          rz + (ORBIT.cameraZ - dist - offZ - rz) * q,
+        );
+      } else {
+        screenAt.set(g.position.x, g.position.y + offY, g.position.z + offZ * e);
+        if (!tr.from) {
+          const d0 = cam.position.z - screenAt.z;
+          tr.from = {
+            cx: (screenAt.x / (d0 * T0 * aspect)) * 0.5 * size.width + size.width / 2,
+            cy: size.height / 2 - (screenAt.y / (d0 * T0)) * 0.5 * size.height,
+            h: (sh * size.height) / (2 * d0 * T0),
+          };
+        }
+        // Size grows as a ratio, not a sum, so the approach reads as one
+        // steady pull that gathers pace; the place in the frame eases across.
+        const grow = 0.18 * p + 0.82 * p * p * p;
+        const slide = easeInOutCubic(p);
+        const h = tr.from.h * (tr.rect.h / tr.from.h) ** grow;
+        const cx = tr.from.cx + (tr.rect.x + tr.rect.w / 2 - tr.from.cx) * slide;
+        const cy = tr.from.cy + (tr.rect.y + tr.rect.h / 2 - tr.from.cy) * slide;
+        const fov = ORBIT.fov + (TRANSIT.fov - ORBIT.fov) * (p * p);
+        const T = Math.tan((fov * Math.PI) / 360);
+        const dist = (sh * size.height) / (2 * h * T);
+        const nx = (cx / size.width) * 2 - 1;
+        const ny = 1 - (cy / size.height) * 2;
+        cam.position.set(
+          screenAt.x - nx * dist * T * aspect,
+          screenAt.y - ny * dist * T,
+          screenAt.z + dist,
+        );
+        cam.fov = fov;
+        cam.updateProjectionMatrix();
+
+        // The words are at COPY_Z in the scene, so they move as that plane
+        // moves under this camera, and thin out as the phone passes them.
+        if (tr.copy) {
+          const k = (ORBIT.cameraZ * T0) / ((cam.position.z - COPY_Z) * T);
+          const tx = (-cam.position.x / ((cam.position.z - COPY_Z) * T * aspect)) * (size.width / 2);
+          const ty = (cam.position.y / ((cam.position.z - COPY_Z) * T)) * (size.height / 2);
+          tr.copy.style.transformOrigin = `${size.width / 2 - tr.copy.offsetLeft}px ${size.height / 2 - tr.copy.offsetTop}px`;
+          tr.copy.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${k.toFixed(4)})`;
+          tr.copy.style.opacity = String(Math.max(0, 1 - p * 2.2));
+        }
+      }
+      if (p >= 1 && !tr.done) {
+        tr.done = true;
+        tr.resolve();
+      }
+    }
+
     // Apparent height from the perspective divide, so a hit area shrinks with
     // its device as it travels to the back of the orbit.
     //
@@ -811,6 +954,7 @@ function Device({
     const inert =
       entry < 1 ||
       !home ||
+      tr !== null ||
       behindCopy ||
       (!reduced && speedRef.current > ORBIT.speed * INTRO.grabbable);
     const facingAway = (Math.cos(g.rotation.y) < -0.35 && e < 0.02) || inert;
@@ -835,6 +979,7 @@ function Device({
     <group ref={group}>
       <group scale={NORMALISE}>
         <PhoneModel
+          screenRef={screen}
           screenTexture={screenTexture}
           finish={FINISHES[index % FINISHES.length]}
           envIntensity={1.25}
@@ -848,10 +993,12 @@ function Ring({
   hits,
   stagedRef,
   progressRef,
+  transitRef,
   reduced,
 }: {
   hits: { current: Hit[] };
   stagedRef: { current: number | null };
+  transitRef: { current: Transit | null };
   progressRef: { current: number };
   reduced: boolean;
 }) {
@@ -883,6 +1030,7 @@ function Ring({
     // Clamp delta so a backgrounded tab does not jump the orbit on return.
     const dt = Math.min(delta, 0.1);
     clockRef.current += dt;
+    if (transitRef.current) transitRef.current.t += dt;
     const p = progressRef.current;
     if (lastProgress.current !== null) {
       boost.current += SCROLL.spinGain * Math.abs(p - lastProgress.current);
@@ -906,7 +1054,7 @@ function Ring({
     // the headline, so a near phone sweeping past goes in front of them as
     // well as the words. The switch happens with every phone at home, where
     // none of them reaches the CTAs, so it is never seen.
-    const up = p > 0 || homeRef.current.some((home) => !home);
+    const up = p > 0 || transitRef.current !== null || homeRef.current.some((home) => !home);
     if (up !== flying.current) {
       flying.current = up;
       document.querySelector(".vn-hero")?.setAttribute("data-ring", up ? "flight" : "rest");
@@ -915,7 +1063,7 @@ function Ring({
 
   return (
     <>
-      <CopyOccluder copyRef={copyRef} />
+      <CopyOccluder copyRef={copyRef} transitRef={transitRef} />
       {APPLICATIONS.map((app, i) => (
         <Device
           key={app.id}
@@ -930,6 +1078,7 @@ function Ring({
           hits={hits}
           stagedRef={stagedRef}
           copyRef={copyRef}
+          transitRef={transitRef}
           reduced={reduced}
         />
       ))}
@@ -939,9 +1088,12 @@ function Ring({
 
 export function HeroOrbit({
   onSelect,
+  onIntent,
   look = "aurora",
 }: {
-  onSelect: (id: string) => void;
+  onSelect: (id: string, origin: Origin, keyboard: boolean) => void;
+  /** A phone has the visitor's attention: a good moment to start fetching. */
+  onIntent?: (id: string) => void;
   /** Which lighting rig to run. `aurora` ships; the alternatives are reachable
    *  at /?look=dusk | noir | gallery — see Studio.tsx. */
   look?: StudioVariant;
@@ -1040,7 +1192,42 @@ export function HeroOrbit({
     };
   }, [reduced]);
 
+  /** The handoff to the Applications page, once a phone has been chosen. */
+  const transitRef = useRef<Transit | null>(null);
+
+  const choose = (index: number, keyboard: boolean) => {
+    if (transitRef.current) return;
+    const canvas = wrapRef.current?.querySelector("canvas");
+    // Under reduced motion the scene is a still: nothing flies anywhere.
+    const origin: Origin =
+      reduced || !canvas
+        ? { kind: "none" }
+        : {
+            kind: "orbit",
+            run: (mode, rect, ms) =>
+              new Promise<void>((resolve) => {
+                const c = canvas.getBoundingClientRect();
+                stagedRef.current = index;
+                setActiveId(null);
+                transitRef.current = {
+                  index,
+                  mode,
+                  rect: { x: rect.x - c.left, y: rect.y - c.top, w: rect.w, h: rect.h },
+                  dur: ms / 1000,
+                  t: 0,
+                  f0: null,
+                  from: null,
+                  copy: document.querySelector<HTMLElement>(".vn-hero .vn-hero-copy"),
+                  done: false,
+                  resolve,
+                };
+              }),
+          };
+    onSelect(APPLICATIONS[index].id, origin, keyboard);
+  };
+
   const stage = (index: number | null) => {
+    if (transitRef.current) return;
     if (stagedRef.current === index) return;
     stagedRef.current = index;
     setActiveId(index === null ? null : APPLICATIONS[index].id);
@@ -1065,6 +1252,7 @@ export function HeroOrbit({
     });
   };
   const enter = (index: number) => {
+    onIntent?.(APPLICATIONS[index].id);
     releasing.current = false;
     stage(index);
   };
@@ -1096,7 +1284,13 @@ export function HeroOrbit({
             as a line. Mounting Ring is therefore the starting gun, and its
             clock starts from zero at that moment. */}
         <Suspense fallback={null}>
-          <Ring hits={hits} stagedRef={stagedRef} progressRef={progressRef} reduced={reduced} />
+          <Ring
+            hits={hits}
+            stagedRef={stagedRef}
+            progressRef={progressRef}
+            transitRef={transitRef}
+            reduced={reduced}
+          />
         </Suspense>
       </Canvas>
 
@@ -1117,7 +1311,7 @@ export function HeroOrbit({
                 }}
                 className="vn-orbit-hit"
                 data-active={activeId === app.id ? "true" : "false"}
-                onClick={() => onSelect(app.id)}
+                onClick={(e) => choose(i, e.detail === 0)}
                 onPointerEnter={() => enter(i)}
                 onPointerLeave={leave}
                 onFocus={() => enter(i)}
@@ -1137,6 +1331,10 @@ export function HeroOrbit({
                 aria-hidden="true"
                 onPointerEnter={() => enter(i)}
                 onPointerLeave={leave}
+                // Pointing at a phone sends it to centre stage and leaves the
+                // pointer here, on the place it left. A click here is a click
+                // on that phone.
+                onClick={() => choose(i, false)}
               />
             </li>
           );
