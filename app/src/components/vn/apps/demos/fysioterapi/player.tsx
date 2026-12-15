@@ -6,7 +6,7 @@ import PauseIcon from "@material-symbols/svg-400/outlined/pause-fill.svg?react";
 import CheckIcon from "@material-symbols/svg-400/outlined/check.svg?react";
 import { Pressable, Sheet, useDemo, useNav } from "../../kit";
 import { EXERCISES, THERAPIST } from "./data";
-import { Photo } from "./parts";
+import { Avatar, Photo } from "./parts";
 import { useStore } from "./store";
 
 const REP_MS = 1100;
@@ -295,7 +295,7 @@ export function PlayerScreen({ params }: { params: string }) {
             ))}
           </ol>
           <div className="ft-quote">
-            <Photo src={THERAPIST.image} className="ft-avatar" />
+            <Avatar initial={THERAPIST.initial} />
             <span>
               <b>{THERAPIST.first} skriver</b>
               {ex.note}
