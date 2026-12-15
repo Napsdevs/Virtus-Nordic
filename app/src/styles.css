@@ -365,9 +365,17 @@ html:not(.js) .ink-art { opacity: 1; }
   --aurora-night: #0a121b;
   --aurora-mint: #8ff5c4;
   position: relative;
-  background: var(--aurora-night);
+  /* A real night sky under the canvas, dimmed so the text and the aurora
+     stay in front of it. Phones get a portrait crop that tiles seamlessly
+     down the section, so the stars stay sharp however tall it grows. */
+  --aurora-dim: linear-gradient(rgb(10 18 27 / 0.4), rgb(10 18 27 / 0.4));
+  --aurora-backdrop: var(--aurora-dim), url("/aurora/night-sky-tall.webp") center top / 100% auto repeat-y;
+  background: var(--aurora-backdrop), var(--aurora-night);
   color: var(--color-cream);
   padding: 22vh 0 20vh;
+}
+@media (min-width: 768px) {
+  .aurora { --aurora-backdrop: var(--aurora-dim), url("/aurora/night-sky.webp") center / cover no-repeat; }
 }
 .aurora::before, .aurora::after {
   content: ""; position: absolute; left: 0; right: 0; height: 22vh; z-index: 3; pointer-events: none;
@@ -429,9 +437,9 @@ html:not(.js) .ink-art { opacity: 1; }
 }
 /* Wide and tall enough: the panel holds still while the ribbon crosses. */
 @media (min-width: 768px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
-  .aurora { height: 320vh; padding: 0; }
+  .aurora { height: 320vh; padding: 0; background: var(--aurora-night); }
   .aurora::after { height: 12vh; }
-  .aurora-pin { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+  .aurora-pin { position: sticky; top: 0; height: 100vh; overflow: hidden; background: var(--aurora-backdrop), var(--aurora-night); }
   .aurora-sky { top: 0; height: 100%; }
   .aurora-inner {
     height: 100%; display: flex; flex-direction: column; justify-content: space-between;

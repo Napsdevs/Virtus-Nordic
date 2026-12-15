@@ -133,7 +133,7 @@ export function ProcessAurora({
       // Seeded, so the sky is the same sky on every visit and resize.
       let seed = 7;
       const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-      stars = Array.from({ length: Math.min(400, Math.round((W * H) / 9000)) }, () => ({
+      stars = Array.from({ length: Math.min(120, Math.round((W * H) / 30000)) }, () => ({
         x: rnd() * W,
         y: rnd() * H,
         r: rnd() * 1.1 + 0.4,
