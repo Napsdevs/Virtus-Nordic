@@ -184,7 +184,15 @@ const Portrait = ({ barber, className = "" }: { barber: Barber; className?: stri
   />
 );
 
-function Switch({ on, onChange, tour }: { on: boolean; onChange: (on: boolean) => void; tour?: string }) {
+function Switch({
+  on,
+  onChange,
+  tour,
+}: {
+  on: boolean;
+  onChange: (on: boolean) => void;
+  tour?: string;
+}) {
   return (
     <Pressable
       tour={tour}
@@ -1060,7 +1068,11 @@ function ClubScreen() {
         </div>
 
         {clipsLeft > 0 && appts.length === 0 && (
-          <Pressable tour="club-book" className="cc-btn cc-btn--wide" onPress={() => setTab("book")}>
+          <Pressable
+            tour="club-book"
+            className="cc-btn cc-btn--wide"
+            onPress={() => setTab("book")}
+          >
             Brug dit næste klip
           </Pressable>
         )}

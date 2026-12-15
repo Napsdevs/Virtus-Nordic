@@ -728,9 +728,7 @@
   position: relative;
   margin: 0 16px;
   border-radius: 18px;
-  background:
-    var(--cc-grain),
-    linear-gradient(160deg, #f6ecdb, var(--cc-paper) 60%, #e4d3b9);
+  background: var(--cc-grain), linear-gradient(160deg, #f6ecdb, var(--cc-paper) 60%, #e4d3b9);
   background-blend-mode: multiply, normal;
   color: var(--cc-paper-ink);
   box-shadow:
