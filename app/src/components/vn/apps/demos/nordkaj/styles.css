@@ -1007,7 +1007,11 @@
     border-radius: 50%;
     display: grid;
     place-items: center;
-    background: linear-gradient(150deg, #3f76ff, #1848d6);
+    background:
+      url("/apps/nordkaj/driver.jpg") center / cover,
+      linear-gradient(150deg, #3f76ff, #1848d6);
+    overflow: hidden;
+    text-indent: -99px;
     color: #fff;
     font-size: 16px;
     font-weight: 600;
