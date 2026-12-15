@@ -10,6 +10,7 @@ import {
 } from "react";
 import { useLang } from "../lib/language";
 import { pathFor } from "../lib/site";
+import { demoSlug } from "../lib/app-stories";
 import { CONTACT, content } from "../lib/content";
 import { Reveal, InkDivider, SERVICE_ICONS, useSectionProgress } from "../components/vn/visuals";
 import { PhoneField } from "../components/vn/apps/PhoneField";
@@ -137,7 +138,7 @@ export function Index() {
   // already open.
   const openConcept = useCallback(
     (id: string) => {
-      void navigate({ to: pathFor("apps", lang), search: { app: id } });
+      void navigate({ to: pathFor("apps", lang), search: { app: demoSlug(id) } });
     },
     [navigate, lang],
   );

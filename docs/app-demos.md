@@ -107,5 +107,23 @@ From `app/`: `bun install`, `npx tsc --noEmit`, `npx vite build`, then
   position.
 - When a tour ends and the visitor is at the top of the page, the stage moves
   on to the next demo; otherwise the same tour plays again.
+- The glass has to be left alone for 16 seconds before the tour picks up
+  again (`RESUME_AFTER` in `Showcase.tsx`); the kit's default is 9.
 - The words under the fold live in `lib/app-stories.ts`, keyed by demo id.
-  `DEMO_ALIASES` there maps the two retired ids to their successors.
+  They are about real businesses: only say how a business works today where
+  its research notes have a source, and name no person.
+- `?app=` takes a public name per demo: the id, except `nordkaj`, which is
+  addressed as `nordjysk-transport`. `barber-club`, `aalborgbox` and `nordkaj`
+  still resolve. The mapping is in `lib/app-stories.ts`.
+
+## The homepage hero
+
+The five phones on the homepage are the same five demos. `lib/applications.ts`
+builds them from `DEMOS`, so names and lines cannot drift, and each glass shows
+a still of the demo from `public/lab-textures/<id>.webp`. After a demo's first
+screen changes, re-bake the plates against a running build:
+
+```
+TOOLS=<folder with playwright and sharp in node_modules> \
+  node art-source/bake-demo-plates.cjs http://localhost:4616
+```
