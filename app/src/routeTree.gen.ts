@@ -30,6 +30,7 @@ import { Route as DemoFlowRouteImport } from './routes/demo/flow'
 import { Route as DemoAgentRouteImport } from './routes/demo/agent'
 import { Route as ApiHitRouteImport } from './routes/api/hit'
 import { Route as ApiBookRouteImport } from './routes/api/book'
+import { Route as ApiAgentRouteImport } from './routes/api/agent'
 
 const YdelserRoute = YdelserRouteImport.update({
   id: '/ydelser',
@@ -136,6 +137,11 @@ const ApiBookRoute = ApiBookRouteImport.update({
   path: '/api/book',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAgentRoute = ApiAgentRouteImport.update({
+  id: '/api/agent',
+  path: '/api/agent',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -145,6 +151,7 @@ export interface FileRoutesByFullPath {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/ydelser': typeof YdelserRoute
+  '/api/agent': typeof ApiAgentRoute
   '/api/book': typeof ApiBookRoute
   '/api/hit': typeof ApiHitRoute
   '/demo/agent': typeof DemoAgentRoute
@@ -168,6 +175,7 @@ export interface FileRoutesByTo {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/ydelser': typeof YdelserRoute
+  '/api/agent': typeof ApiAgentRoute
   '/api/book': typeof ApiBookRoute
   '/api/hit': typeof ApiHitRoute
   '/demo/agent': typeof DemoAgentRoute
@@ -192,6 +200,7 @@ export interface FileRoutesById {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/ydelser': typeof YdelserRoute
+  '/api/agent': typeof ApiAgentRoute
   '/api/book': typeof ApiBookRoute
   '/api/hit': typeof ApiHitRoute
   '/demo/agent': typeof DemoAgentRoute
@@ -217,6 +226,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/ydelser'
+    | '/api/agent'
     | '/api/book'
     | '/api/hit'
     | '/demo/agent'
@@ -240,6 +250,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/ydelser'
+    | '/api/agent'
     | '/api/book'
     | '/api/hit'
     | '/demo/agent'
@@ -263,6 +274,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/ydelser'
+    | '/api/agent'
     | '/api/book'
     | '/api/hit'
     | '/demo/agent'
@@ -287,6 +299,7 @@ export interface RootRouteChildren {
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   YdelserRoute: typeof YdelserRoute
+  ApiAgentRoute: typeof ApiAgentRoute
   ApiBookRoute: typeof ApiBookRoute
   ApiHitRoute: typeof ApiHitRoute
   DemoAgentRoute: typeof DemoAgentRoute
@@ -452,6 +465,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiBookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/agent': {
+      id: '/api/agent'
+      path: '/api/agent'
+      fullPath: '/api/agent'
+      preLoaderRoute: typeof ApiAgentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -463,6 +483,7 @@ const rootRouteChildren: RootRouteChildren = {
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   YdelserRoute: YdelserRoute,
+  ApiAgentRoute: ApiAgentRoute,
   ApiBookRoute: ApiBookRoute,
   ApiHitRoute: ApiHitRoute,
   DemoAgentRoute: DemoAgentRoute,
