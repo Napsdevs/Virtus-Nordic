@@ -56,15 +56,16 @@ const BARBERS = [
 type Barber = (typeof BARBERS)[number];
 
 const SERVICES = [
-  { id: "klip", name: "Klip", note: "Vask, klip og styling", min: 30, price: 320 },
+  { id: "klip", name: "Klip", note: "Vask, klip og styling", min: 30, price: 320, covered: 320 },
   {
     id: "klipskaeg",
     name: "Klip og skæg",
     note: "Klip, skægtrim og varm serviet",
     min: 50,
     price: 450,
+    covered: 320,
   },
-  { id: "skaeg", name: "Skægtrim", note: "Form, kant og olie", min: 20, price: 180 },
+  { id: "skaeg", name: "Skægtrim", note: "Form, kant og olie", min: 20, price: 180, covered: 0 },
 ] as const;
 type Service = (typeof SERVICES)[number];
 
@@ -117,7 +118,25 @@ const shortDate = (d: Date) =>
 const isTaken = (day: Day, barber: Barber, slot: number) =>
   (day.open * 7 + slot * 13 + barber.seed * 5) % 10 < 4;
 
-type Appt = { barber: Barber; service: Service; day: Day; slot: string };
+type Appt = {
+  id: number;
+  barber: Barber;
+  service: Service;
+  day: Day;
+  slot: string;
+  /** What the visitor pays in the shop. */
+  price: number;
+  /** Booked on one of the month's club cuts. */
+  clip: boolean;
+  moved: boolean;
+};
+
+/** The club includes two cuts a month. */
+const CLIPS = 2;
+const CLIPS_USED = 0;
+const SAVED = 1840;
+const kr = (n: number) => `${n.toLocaleString("da-DK")} kr`;
+const when = (a: Appt) => a.day.date.getTime() + SLOTS.indexOf(a.slot);
 
 /* ═════════════════════════════════ app state ══════════════════════════════ */
 
@@ -125,13 +144,19 @@ type TabId = "book" | "visits" | "club" | "profile";
 
 type Shop = {
   days: Day[];
+  today: Date;
   barberId: string | null;
   serviceId: string | null;
   choose: (next: { barberId?: string | null; serviceId?: string | null }) => void;
-  appt: Appt | null;
-  setAppt: (a: Appt | null) => void;
-  moved: boolean;
-  setMoved: (m: boolean) => void;
+  /** Upcoming appointments, soonest first. */
+  appts: Appt[];
+  book: (a: Pick<Appt, "barber" | "service" | "day" | "slot">) => number;
+  move: (id: number, day: Day, slot: string) => void;
+  cancel: (id: number) => void;
+  clipsLeft: number;
+  saved: number;
+  /** Price and club-cut use for a service booked right now. */
+  quote: (s: Service) => { price: number; clip: boolean };
   reminder: boolean;
   setReminder: (on: boolean) => void;
   news: boolean;
@@ -195,6 +220,18 @@ function Roll({ value, className = "" }: { value: string; className?: string }) 
   );
 }
 
+/** What a service costs right now, with the list price struck when a club cut
+ *  covers part of it. */
+function Price({ service }: { service: Service }) {
+  const q = useShop().quote(service);
+  return (
+    <span className="cc-price" data-club={q.clip ? "true" : "false"}>
+      {q.clip && <s>{service.price}</s>}
+      <b>{kr(q.price)}</b>
+    </span>
+  );
+}
+
 const Wordmark = ({ className = "" }: { className?: string }) => (
   <span className={`cc-word ${className}`}>
     Cutting <i>Corner</i>
@@ -203,7 +240,8 @@ const Wordmark = ({ className = "" }: { className?: string }) => (
 
 /* ══════════════════════════════════ ticket ════════════════════════════════ */
 
-function Ticket({ appt, moved = false }: { appt: Appt; moved?: boolean }) {
+function Ticket({ appt }: { appt: Appt }) {
+  const moved = appt.moved;
   return (
     <div className="cc-ticket" data-tour="ticket">
       <div className="cc-ticket__top">
@@ -235,7 +273,10 @@ function Ticket({ appt, moved = false }: { appt: Appt; moved?: boolean }) {
             {appt.barber.full} · {appt.service.min} min
           </small>
         </span>
-        <span className="cc-ticket__price">{appt.service.price} kr</span>
+        <span className="cc-ticket__price">
+          <b>{kr(appt.price)}</b>
+          {appt.clip && <small>Klubklip</small>}
+        </span>
       </div>
       <p className="cc-ticket__where">
         <PinIcon />
@@ -262,7 +303,7 @@ function TimePicker({
   /** Namespaces the tour targets, so two pickers can exist at once. */
   prefix?: string;
 }) {
-  const { days } = useShop();
+  const { days, appts } = useShop();
   const { play } = useDemo();
   const firstOpen = days.find((d) => d.open >= 0) ?? days[0];
   const [day, setDay] = useState<Day>(current?.day ?? firstOpen);
@@ -316,7 +357,9 @@ function TimePicker({
               {SLOTS.slice(g.from, g.to).map((slot, n) => {
                 const i = g.from + n;
                 const mine = current?.day === day && current.slot === slot;
-                const taken = !mine && isTaken(day, barber, i);
+                const taken =
+                  !mine &&
+                  (isTaken(day, barber, i) || appts.some((a) => a.day === day && a.slot === slot));
                 const on = value?.day === day && value.slot === slot;
                 return (
                   <Pressable
@@ -350,7 +393,8 @@ function TimePicker({
 
 function HomeScreen() {
   const nav = useNav();
-  const { barberId, serviceId, choose, appt, setTab } = useShop();
+  const { barberId, serviceId, choose, appts, setTab } = useShop();
+  const appt = appts[0];
   const ready = Boolean(barberId && serviceId);
 
   return (
@@ -452,7 +496,7 @@ function HomeScreen() {
                   <small>{s.note}</small>
                 </span>
                 <span className="cc-service__price">
-                  <b>{s.price} kr</b>
+                  <Price service={s} />
                   <small>{s.min} min</small>
                 </span>
               </Pressable>
@@ -479,7 +523,7 @@ function HomeScreen() {
 function TimeScreen() {
   const nav = useNav();
   const { after, play, instant } = useDemo();
-  const { barberId, serviceId, setAppt, setMoved, choose } = useShop();
+  const { barberId, serviceId, book: add, choose, quote } = useShop();
   const barber = BARBERS.find((b) => b.id === barberId) ?? BARBERS[0];
   const service = SERVICES.find((s) => s.id === serviceId) ?? SERVICES[0];
   const [pick, setPick] = useState<{ day: Day; slot: string } | null>(null);
@@ -490,11 +534,10 @@ function TimeScreen() {
     setBusy(true);
     play("snip", { volume: 0.8 });
     after(950, () => {
-      setAppt({ barber, service, ...pick });
-      setMoved(false);
+      const id = add({ barber, service, ...pick });
       choose({ barberId: null, serviceId: null });
       if (!instant()) play("bell", { volume: 0.55 });
-      nav.reset("done");
+      nav.push("done", { id });
     });
   };
 
@@ -516,7 +559,9 @@ function TimeScreen() {
               {barber.full} · {service.min} min
             </small>
           </span>
-          <em>{service.price} kr</em>
+          <em>
+            <Price service={service} />
+          </em>
         </div>
         <TimePicker barber={barber} value={pick} onPick={(day, slot) => setPick({ day, slot })} />
       </Scroll>
@@ -539,7 +584,7 @@ function TimeScreen() {
               data-busy={busy ? "true" : "false"}
               onPress={book}
             >
-              {busy ? <i className="cc-spin" /> : `Book tid · ${service.price} kr`}
+              {busy ? <i className="cc-spin" /> : `Book tid · ${kr(quote(service).price)}`}
             </Pressable>
           </motion.div>
         )}
@@ -550,9 +595,10 @@ function TimeScreen() {
 
 /* ═══════════════════════════════ Book: done ═══════════════════════════════ */
 
-function DoneScreen() {
+function DoneScreen({ params }: { params?: { id: number } }) {
   const nav = useNav();
-  const { appt, reminder, setReminder, setTab } = useShop();
+  const { appts, reminder, setReminder, setTab } = useShop();
+  const appt = appts.find((a) => a.id === params?.id);
   const [inCalendar, setInCalendar] = useState(false);
   if (!appt) return null;
 
@@ -627,7 +673,7 @@ function DoneScreen() {
           tour="done"
           className="cc-cta cc-cta--quiet"
           onPress={() => {
-            nav.reset("home");
+            nav.popToRoot();
             setTab("visits");
           }}
         >
@@ -642,10 +688,15 @@ function DoneScreen() {
 
 function VisitsScreen() {
   const { after, play } = useDemo();
-  const { appt, setAppt, moved, setMoved, setTab, choose, days } = useShop();
-  const [moving, setMoving] = useState(false);
-  const [cancelling, setCancelling] = useState(false);
+  const { appts, move: moveAppt, cancel, setTab, choose, days } = useShop();
+  const [movingId, setMovingId] = useState<number | null>(null);
+  const [cancelId, setCancelId] = useState<number | null>(null);
   const [pick, setPick] = useState<{ day: Day; slot: string } | null>(null);
+  // The sheets keep showing their appointment while they slide away.
+  const [subject, setSubject] = useState<Appt | null>(null);
+  const moving = appts.find((a) => a.id === movingId) ?? null;
+  const cancelling = appts.find((a) => a.id === cancelId) ?? null;
+  const shown = moving ?? cancelling ?? subject;
 
   const past = useMemo(() => {
     const base = days[0].date;
@@ -661,13 +712,13 @@ function VisitsScreen() {
   }, [days]);
 
   const move = (day: Day, slot: string) => {
-    if (!appt || pick) return;
+    if (!moving || pick) return;
+    const id = moving.id;
     setPick({ day, slot });
     after(620, () => {
-      setMoving(false);
+      setMovingId(null);
       after(380, () => {
-        setAppt({ ...appt, day, slot });
-        setMoved(true);
+        moveAppt(id, day, slot);
         setPick(null);
         play("flip", { volume: 0.6 });
       });
@@ -680,24 +731,27 @@ function VisitsScreen() {
         <h2>Dine tider</h2>
       </header>
       <Scroll className="cc-visits">
+        <h3 className="cc-label">Kommende</h3>
         <AnimatePresence mode="popLayout" initial={false}>
-          {appt ? (
+          {appts.map((appt) => (
             <motion.section
-              key="upcoming"
+              key={appt.id}
+              layout="position"
+              className="cc-upcoming"
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.94 }}
               transition={{ duration: 0.3 }}
             >
-              <h3 className="cc-label">Kommende</h3>
-              <Ticket appt={appt} moved={moved} />
+              <Ticket appt={appt} />
               <div className="cc-ticket-actions">
                 <Pressable
                   tour="move"
                   className="cc-btn"
                   onPress={() => {
                     setPick(null);
-                    setMoving(true);
+                    setSubject(appt);
+                    setMovingId(appt.id);
                   }}
                 >
                   Flyt tid
@@ -706,13 +760,17 @@ function VisitsScreen() {
                   tour="cancel"
                   className="cc-btn cc-btn--plain"
                   feedback="dim"
-                  onPress={() => setCancelling(true)}
+                  onPress={() => {
+                    setSubject(appt);
+                    setCancelId(appt.id);
+                  }}
                 >
                   Aflys
                 </Pressable>
               </div>
             </motion.section>
-          ) : (
+          ))}
+          {appts.length === 0 && (
             <motion.section
               key="empty"
               className="cc-empty"
@@ -757,42 +815,45 @@ function VisitsScreen() {
         </div>
       </Scroll>
 
-      <Sheet open={moving} onClose={() => setMoving(false)} className="cc-sheet">
-        {appt && (
+      <Sheet open={Boolean(moving)} onClose={() => setMovingId(null)} className="cc-sheet">
+        {shown && (
           <>
             <div className="cc-sheet__head">
               <h3>Flyt din tid</h3>
               <p>
-                {appt.service.name} hos {appt.barber.name}
+                {shown.service.name} hos {shown.barber.name}
               </p>
             </div>
             <TimePicker
               prefix="m"
-              barber={appt.barber}
+              barber={shown.barber}
               value={pick}
-              current={appt}
+              current={shown}
               onPick={move}
             />
           </>
         )}
       </Sheet>
 
-      <Sheet open={cancelling} onClose={() => setCancelling(false)} className="cc-sheet">
+      <Sheet open={Boolean(cancelling)} onClose={() => setCancelId(null)} className="cc-sheet">
         <div className="cc-sheet__head">
           <h3>Aflys tiden?</h3>
-          <p>Du kan aflyse uden gebyr indtil 24 timer før.</p>
+          <p>
+            {shown
+              ? `${cap(shortDate(shown.day.date))} kl. ${shown.slot}. Du kan aflyse uden gebyr indtil 24 timer før.`
+              : ""}
+          </p>
         </div>
         <div className="cc-sheet__buttons">
-          <Pressable tour="keep" className="cc-cta" onPress={() => setCancelling(false)}>
+          <Pressable tour="keep" className="cc-cta" onPress={() => setCancelId(null)}>
             Behold tiden
           </Pressable>
           <Pressable
             tour="cancel-yes"
             className="cc-cta cc-cta--quiet"
             onPress={() => {
-              setCancelling(false);
-              setAppt(null);
-              setMoved(false);
+              if (cancelling) cancel(cancelling.id);
+              setCancelId(null);
             }}
           >
             Aflys tid
@@ -805,12 +866,13 @@ function VisitsScreen() {
 
 /* ══════════════════════════════════ Klub ══════════════════════════════════
    The card is the thing people remember, so it gets real physics: two springs
-   for tilt, one for the flip, and a foil whose highlight is driven by the same
-   numbers. A pointer, a tilted phone and the tour all write to the same two
-   motion values. */
+   for tilt, one for the flip, and a brushed copper face whose light is driven
+   by the same numbers. A pointer, a tilted phone and the tour all write to the
+   same two motion values. */
 
 function MemberCard() {
   const { play, instant } = useDemo();
+  const { clipsLeft, today } = useShop();
   const reduce = useReducedMotion();
   const [flipped, setFlipped] = useState(false);
   const zone = useRef<HTMLDivElement | null>(null);
@@ -824,7 +886,7 @@ function MemberCard() {
 
   const rotateY = useTransform<number, number>([sy, flip], ([a, b]) => a + b);
   const scale = useTransform(flip, (v) => 1 + Math.sin((v / 180) * Math.PI) * 0.07);
-  // 0..1 across the card; the foil and the glare read these.
+  // 0..1 across the card; the metal and the glare read these.
   const mx = useTransform(sy, (v) => 0.5 + v / 36);
   const my = useTransform(sx, (v) => 0.5 - v / 30);
   const shadowX = useTransform(sy, (v) => `${-v * 0.9}px`);
@@ -834,7 +896,7 @@ function MemberCard() {
     heldUntil.current = performance.now() + ms;
   };
 
-  // Left alone, the card breathes a little so the foil is never static.
+  // Left alone, the card breathes a little so the metal is never static.
   useAnimationFrame((t) => {
     if (reduce || instant() || performance.now() < heldUntil.current) return;
     ty.set(Math.sin(t / 1700) * 7);
@@ -885,6 +947,8 @@ function MemberCard() {
     play("flip", { volume: 0.8 });
   };
 
+  const renews = new Date(today.getFullYear(), today.getMonth() + 1, 1);
+
   return (
     <div
       className="cc-cardzone"
@@ -915,39 +979,44 @@ function MemberCard() {
           onPress={turn}
         />
         <div className="cc-card__face cc-card__front">
-          <span className="cc-card__grain" />
-          <span className="cc-card__frame cc-foil-line" />
-          <span className="cc-card__mono cc-foil">CC</span>
-          <span className="cc-card__brand cc-foil">
+          <span className="cc-card__metal" />
+          <span className="cc-card__mono">CC</span>
+          <span className="cc-card__frame" />
+          <span className="cc-card__brand cc-cut">
             Cutting <i>Corner</i>
           </span>
-          <span className="cc-card__tier">Klub</span>
-          <span className="cc-card__name">
+          <span className="cc-card__tier cc-cut">Klub</span>
+          <span className="cc-card__name cc-cut">
             <b>Jonas Bak</b>
             <small>Medlem siden 2023</small>
           </span>
-          <span className="cc-card__no cc-foil">Nr. 0417</span>
+          <span className="cc-card__no cc-cut">Nr. 0417</span>
           <span className="cc-card__glare" />
         </div>
         <div className="cc-card__face cc-card__back">
-          <span className="cc-card__grain" />
-          <span className="cc-card__frame cc-foil-line" />
-          <div className="cc-card__cuts">
+          <span className="cc-card__metal" />
+          <span className="cc-card__frame" />
+          <div className="cc-card__cuts cc-cut">
             <span>
-              <small>December</small>
-              <b className="cc-foil">1 af 2 klip tilbage</b>
+              <small>{MONTHS[today.getMonth()]}</small>
+              <b>
+                {clipsLeft} af {CLIPS} klip tilbage
+              </b>
             </span>
-            <i data-used="true">
-              <CutIcon />
-            </i>
-            <i className="cc-foil-ring" />
+            {Array.from({ length: CLIPS }, (_, i) => (
+              <i key={i} data-used={i < CLIPS - clipsLeft ? "true" : "false"}>
+                <CutIcon />
+              </i>
+            ))}
           </div>
-          <ul>
+          <ul className="cc-cut">
             <li>2 klip om måneden</li>
             <li>10 % på alle produkter</li>
             <li>Forrang til fredag og lørdag</li>
           </ul>
-          <p className="cc-card__renew">Fornyes 1. januar · 349 kr/md.</p>
+          <p className="cc-card__renew cc-cut">
+            Fornyes {renews.getDate()}. {MONTHS[renews.getMonth()]} · 349 kr/md.
+          </p>
           <span className="cc-card__glare" />
         </div>
       </motion.div>
@@ -955,8 +1024,15 @@ function MemberCard() {
   );
 }
 
+const INVITE_CODE = "JONAS-0417";
+
 function ClubScreen() {
-  const { appt, setTab } = useShop();
+  const { appts, clipsLeft, saved, setTab, today } = useShop();
+  const [inviting, setInviting] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const used = CLIPS - clipsLeft;
+  const renews = new Date(today.getFullYear(), today.getMonth() + 1, 1);
+
   return (
     <div className="cc-screen">
       <header className="cc-title">
@@ -967,18 +1043,29 @@ function ClubScreen() {
 
         <div className="cc-usage">
           <div>
-            <small>Klip i december</small>
-            <b>1 / 2</b>
+            <small>Klip i {MONTHS[today.getMonth()]}</small>
+            <b>
+              <Roll value={String(used)} /> / {CLIPS}
+            </b>
             <span className="cc-usage__bar">
-              <i style={{ width: "50%" }} />
+              <i style={{ width: `${(used / CLIPS) * 100}%` }} />
             </span>
           </div>
           <div>
             <small>Sparet i år</small>
-            <b>1.840 kr</b>
+            <b>
+              <Roll value={kr(saved)} />
+            </b>
           </div>
         </div>
 
+        {clipsLeft > 0 && appts.length === 0 && (
+          <Pressable tour="club-book" className="cc-btn cc-btn--wide" onPress={() => setTab("book")}>
+            Brug dit næste klip
+          </Pressable>
+        )}
+
+        <h3 className="cc-label">Fordele</h3>
         <div className="cc-perk">
           <img src={`${IMG}/products.webp`} alt="" draggable={false} />
           <span>
@@ -987,12 +1074,49 @@ function ClubScreen() {
           </span>
         </div>
 
-        {!appt && (
-          <Pressable tour="club-book" className="cc-btn cc-btn--wide" onPress={() => setTab("book")}>
-            Brug dit næste klip
+        <h3 className="cc-label">Medlemskab</h3>
+        <div className="cc-list">
+          <div className="cc-list__row">
+            <span>Næste betaling</span>
+            <em>
+              {renews.getDate()}. {MONTHS[renews.getMonth()]} · 349 kr
+            </em>
+          </div>
+          <Pressable
+            tour="invite"
+            className="cc-list__row"
+            feedback="dim"
+            onPress={() => {
+              setCopied(false);
+              setInviting(true);
+            }}
+          >
+            <span>Inviter en ven</span>
+            <ChevronIcon />
           </Pressable>
-        )}
+        </div>
       </Scroll>
+
+      <Sheet open={inviting} onClose={() => setInviting(false)} className="cc-sheet">
+        <div className="cc-sheet__head">
+          <h3>Inviter en ven</h3>
+          <p>Din ven får sit første klip til halv pris. Du får et ekstra klip i klubben.</p>
+        </div>
+        <div className="cc-code">
+          <small>Din kode</small>
+          <b>{INVITE_CODE}</b>
+        </div>
+        <div className="cc-sheet__buttons">
+          <Pressable
+            tour="copy-code"
+            className="cc-cta"
+            sound={copied ? false : "pop"}
+            onPress={() => setCopied(true)}
+          >
+            {copied ? "Koden er kopieret" : "Kopiér kode"}
+          </Pressable>
+        </div>
+      </Sheet>
     </div>
   );
 }
@@ -1053,36 +1177,56 @@ function ProfileScreen() {
 function App() {
   const { after, notify } = useDemo();
   const days = useMemo(buildDays, []);
+  const today = useMemo(() => new Date(), []);
   const [tab, setTab] = useState<TabId>("book");
   const [barberId, setBarberId] = useState<string | null>(null);
   const [serviceId, setServiceId] = useState<string | null>(null);
-  const [appt, setAppt] = useState<Appt | null>(null);
-  const [moved, setMoved] = useState(false);
+  const [appts, setAppts] = useState<Appt[]>([]);
   const [reminder, setReminderState] = useState(false);
   const [news, setNews] = useState(true);
+  const nextId = useRef(1);
 
-  const apptRef = useRef(appt);
-  apptRef.current = appt;
+  const apptsRef = useRef(appts);
+  apptsRef.current = appts;
 
-  const shop = useMemo<Shop>(
-    () => ({
+  const shop = useMemo<Shop>(() => {
+    const clipsLeft = CLIPS - CLIPS_USED - appts.filter((a) => a.clip).length;
+    const quote = (s: Service) =>
+      clipsLeft > 0 && s.covered > 0
+        ? { price: s.price - s.covered, clip: true }
+        : { price: s.price, clip: false };
+    return {
       days,
+      today,
       barberId,
       serviceId,
       choose: (next) => {
         if (next.barberId !== undefined) setBarberId(next.barberId);
         if (next.serviceId !== undefined) setServiceId(next.serviceId);
       },
-      appt,
-      setAppt,
-      moved,
-      setMoved,
+      appts,
+      book: (a) => {
+        const id = nextId.current++;
+        const appt: Appt = { ...a, ...quote(a.service), id, moved: false };
+        setAppts((list) => [...list, appt].sort((x, y) => when(x) - when(y)));
+        return id;
+      },
+      move: (id, day, slot) =>
+        setAppts((list) =>
+          list
+            .map((a) => (a.id === id ? { ...a, day, slot, moved: true } : a))
+            .sort((x, y) => when(x) - when(y)),
+        ),
+      cancel: (id) => setAppts((list) => list.filter((a) => a.id !== id)),
+      clipsLeft,
+      saved: SAVED + appts.reduce((sum, a) => sum + (a.clip ? a.service.covered : 0), 0),
+      quote,
       reminder,
       setReminder: (on) => {
         setReminderState(on);
         if (!on) return;
         after(1500, () => {
-          const a = apptRef.current;
+          const a = apptsRef.current[0];
           if (!a) return;
           notify({
             title: `Om en time: ${a.service.name}`,
@@ -1094,9 +1238,8 @@ function App() {
       setNews,
       tab,
       setTab,
-    }),
-    [after, appt, barberId, days, moved, news, notify, reminder, serviceId, tab],
-  );
+    };
+  }, [after, appts, barberId, days, news, notify, reminder, serviceId, tab, today]);
 
   const pane = (id: TabId, node: ReactNode) => (
     <div className="cc-pane" hidden={tab !== id} data-on={tab === id ? "true" : "false"}>
@@ -1119,7 +1262,12 @@ function App() {
         onChange={setTab}
         items={[
           { id: "book", label: "Book", icon: CutIcon },
-          { id: "visits", label: "Tider", icon: EventIcon, badge: appt ? 1 : undefined },
+          {
+            id: "visits",
+            label: "Tider",
+            icon: EventIcon,
+            badge: appts.length || undefined,
+          },
           { id: "club", label: "Klub", icon: ClubIcon },
           { id: "profile", label: "Profil", icon: PersonIcon },
         ]}

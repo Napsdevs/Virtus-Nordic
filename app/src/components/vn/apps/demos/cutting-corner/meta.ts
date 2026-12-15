@@ -26,6 +26,7 @@ export const meta: DemoMeta = {
     "--app-accent-2": "#3d2c22",
     "--app-accent-3": "#e8d5bc",
     "--app-radius": "4px",
+    "--app-icon": 'url("/apps/cutting-corner/img/icon.svg") center / cover',
     "--app-line": "rgba(184, 115, 51, 0.22)",
     "--app-font-display": '"Cormorant Garamond", Georgia, serif',
     "--app-font-ui": '"Jost", "Segoe UI", sans-serif',

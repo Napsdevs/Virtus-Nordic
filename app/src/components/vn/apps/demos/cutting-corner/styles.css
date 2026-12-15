@@ -825,9 +825,22 @@
   color: rgba(42, 28, 19, 0.62);
 }
 .demo-cutting-corner .cc-ticket__price {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  font-variant-numeric: tabular-nums;
+}
+.demo-cutting-corner .cc-ticket__price b {
   font-size: 16px;
   font-weight: 500;
-  font-variant-numeric: tabular-nums;
+}
+.demo-cutting-corner .cc-ticket__price small {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: #9a5a28;
 }
 .demo-cutting-corner .cc-ticket__where {
   display: flex;
@@ -1062,13 +1075,13 @@
 /* ─────────────────────────────────── Klub ──────────────────────────────── */
 
 .demo-cutting-corner .cc-club {
-  padding-bottom: 24px;
+  padding-bottom: 28px;
 }
 .demo-cutting-corner .cc-cardzone {
   position: relative;
   display: grid;
   place-items: center;
-  height: 292px;
+  height: 284px;
   perspective: 900px;
   touch-action: none;
 }
@@ -1080,15 +1093,15 @@
   height: 180px;
   margin: -90px 0 0 -150px;
   border-radius: 30px;
-  background: rgba(0, 0, 0, 0.75);
-  filter: blur(26px);
+  background: radial-gradient(closest-side, rgba(184, 115, 51, 0.34), rgba(0, 0, 0, 0.8));
+  filter: blur(28px);
 }
 .demo-cutting-corner .cc-card {
   --mx: 0.5;
   --my: 0.5;
   position: relative;
-  width: 338px;
-  height: 212px;
+  width: 342px;
+  height: 214px;
   transform-style: preserve-3d;
   will-change: transform;
 }
@@ -1096,114 +1109,104 @@
   position: absolute;
   inset: 0;
   z-index: 5;
-  border-radius: 18px;
+  border-radius: 16px;
   transform: translateZ(2px);
 }
+/* Brushed copper. The face is one piece of metal: a warm base, a streak
+   texture stretched along the grain, and two wide bands (one of light, one of
+   shade) that travel across it with the tilt. Type is cut into it. */
 .demo-cutting-corner .cc-card__face {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  border-radius: 18px;
+  border-radius: 16px;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  background:
-    radial-gradient(120% 90% at 0% 0%, #3a2a20 0%, rgba(58, 42, 32, 0) 60%),
-    linear-gradient(150deg, #241a14, #120d0a 70%);
+  background: #b56c40;
   box-shadow:
-    inset 0 1px 0 rgba(255, 226, 190, 0.16),
-    inset 0 0 0 1px rgba(0, 0, 0, 0.6);
-  color: var(--cc-cream);
+    inset 0 1px 0 rgba(255, 238, 214, 0.7),
+    inset 0 -1px 0 rgba(58, 24, 6, 0.6),
+    inset 0 0 0 1px rgba(96, 48, 18, 0.5);
+  color: #2f170a;
 }
 .demo-cutting-corner .cc-card__back {
   transform: rotateY(180deg);
   padding: 26px 28px;
 }
-.demo-cutting-corner .cc-card__grain {
+.demo-cutting-corner .cc-card__metal {
   position: absolute;
   inset: 0;
-  background: var(--cc-grain);
-  opacity: 0.16;
-  mix-blend-mode: overlay;
+  background:
+    linear-gradient(
+      102deg,
+      rgba(255, 240, 218, 0) calc(var(--mx) * 150% - 68%),
+      rgba(255, 228, 200, 0.6) calc(var(--mx) * 150% - 25%),
+      rgba(255, 240, 218, 0) calc(var(--mx) * 150% + 12%)
+    ),
+    linear-gradient(
+      102deg,
+      rgba(52, 20, 4, 0) calc(160% - var(--mx) * 150% - 62%),
+      rgba(52, 20, 4, 0.42) calc(160% - var(--mx) * 150% - 20%),
+      rgba(52, 20, 4, 0) calc(160% - var(--mx) * 150% + 22%)
+    ),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='342' height='214'%3E%3Cfilter id='b' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.003 1.1' numOctaves='4' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 1.3 0 0 0 -.32'/%3E%3C/filter%3E%3Crect width='342' height='214' filter='url(%23b)'/%3E%3C/svg%3E"),
+    linear-gradient(172deg, #d9976c 0%, #bf7446 36%, #a45a30 70%, #874421 100%);
+  background-size:
+    auto,
+    auto,
+    100% 100%,
+    auto;
+  background-blend-mode: screen, multiply, overlay, normal;
 }
-/* Copper foil: one long gradient, far larger than the type it fills, slid by
-   the tilt. Bright bands pass through the letters as the card turns. */
-.demo-cutting-corner .cc-foil,
-.demo-cutting-corner .cc-foil-line,
-.demo-cutting-corner .cc-foil-ring {
-  background-image: linear-gradient(
-    112deg,
-    #6f3f1b 0%,
-    #b87333 14%,
-    #f3c592 24%,
-    #fff3dc 29%,
-    #d99a5b 36%,
-    #8a5124 50%,
-    #c9854a 62%,
-    #ffe6c2 71%,
-    #b87333 80%,
-    #6f3f1b 100%
-  );
-  background-size: 320% 320%;
-  background-position: calc(var(--mx) * 100%) calc(var(--my) * 100%);
+.demo-cutting-corner .cc-card__back .cc-card__metal {
+  scale: -1 1;
 }
-.demo-cutting-corner .cc-foil {
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
+.demo-cutting-corner .cc-cut {
+  color: #2f170a;
+  text-shadow: 0 1px 0 rgba(255, 232, 204, 0.42);
 }
-.demo-cutting-corner .cc-foil-line {
+.demo-cutting-corner .cc-card__frame {
   position: absolute;
-  inset: 11px;
-  padding: 1px;
-  border-radius: 10px;
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0) content-box exclude,
-    linear-gradient(#000 0 0);
-  opacity: 0.75;
+  inset: 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(64, 28, 8, 0.5);
+  box-shadow:
+    0 1px 0 rgba(255, 232, 204, 0.35),
+    inset 0 1px 0 rgba(255, 232, 204, 0.18);
 }
 .demo-cutting-corner .cc-card__glare {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(
-      55% 70% at calc(var(--mx) * 100%) calc(var(--my) * 100%),
-      rgba(255, 214, 160, 0.3),
-      rgba(255, 214, 160, 0) 70%
-    ),
-    linear-gradient(
-      105deg,
-      rgba(255, 255, 255, 0) calc(var(--mx) * 100% - 26%),
-      rgba(255, 236, 210, 0.13) calc(var(--mx) * 100%),
-      rgba(255, 255, 255, 0) calc(var(--mx) * 100% + 26%)
-    );
-  mix-blend-mode: screen;
+  background: radial-gradient(
+    60% 80% at calc(var(--mx) * 100%) calc(var(--my) * 100%),
+    rgba(255, 244, 226, 0.34),
+    rgba(255, 244, 226, 0) 70%
+  );
+  mix-blend-mode: soft-light;
   pointer-events: none;
 }
 .demo-cutting-corner .cc-card__mono {
   position: absolute;
-  right: 14px;
-  top: 12px;
+  right: 8px;
+  top: 14px;
   font-family: var(--cc-display);
-  font-size: 178px;
+  font-size: 184px;
   font-style: italic;
   font-weight: 500;
-  line-height: 178px;
+  line-height: 184px;
   letter-spacing: -14px;
-  opacity: 0.13;
+  color: rgba(70, 30, 8, 0.17);
+  text-shadow: 0 1px 0 rgba(255, 232, 204, 0.2);
 }
 .demo-cutting-corner .cc-card__brand {
   position: absolute;
   left: 28px;
-  top: 27px;
+  top: 26px;
   font-family: var(--cc-display);
-  font-size: 30px;
+  font-size: 31px;
   font-weight: 600;
   line-height: 32px;
+  letter-spacing: -0.2px;
 }
 .demo-cutting-corner .cc-card__brand i {
   font-weight: 500;
@@ -1211,40 +1214,42 @@
 .demo-cutting-corner .cc-card__tier {
   position: absolute;
   left: 29px;
-  top: 64px;
+  top: 63px;
   font-size: 10.5px;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 4.2px;
   text-transform: uppercase;
-  color: rgba(242, 231, 216, 0.6);
+  opacity: 0.78;
 }
 .demo-cutting-corner .cc-card__name {
   position: absolute;
   left: 28px;
-  bottom: 26px;
+  bottom: 25px;
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 .demo-cutting-corner .cc-card__name b {
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 2.4px;
   text-transform: uppercase;
 }
 .demo-cutting-corner .cc-card__name small {
   font-size: 11.5px;
-  color: rgba(242, 231, 216, 0.5);
+  font-weight: 500;
   letter-spacing: 0.4px;
+  opacity: 0.72;
 }
 .demo-cutting-corner .cc-card__no {
   position: absolute;
   right: 28px;
-  bottom: 26px;
+  bottom: 24px;
   font-family: var(--cc-display);
-  font-size: 19px;
-  font-weight: 600;
+  font-size: 20px;
+  font-weight: 700;
   letter-spacing: 1px;
+  font-variant-numeric: lining-nums;
 }
 .demo-cutting-corner .cc-card__cuts {
   position: relative;
@@ -1259,16 +1264,20 @@
 }
 .demo-cutting-corner .cc-card__cuts small {
   font-size: 10.5px;
+  font-weight: 600;
   letter-spacing: 3px;
   text-transform: uppercase;
-  color: rgba(242, 231, 216, 0.55);
+  opacity: 0.74;
 }
 .demo-cutting-corner .cc-card__cuts b {
   font-family: var(--cc-display);
   font-size: 27px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 32px;
+  font-variant-numeric: lining-nums;
 }
+/* A cut still to use is a ring engraved in the metal; a used one is punched
+   clean through, so the dark of the screen shows in the hole. */
 .demo-cutting-corner .cc-card__cuts i {
   flex: none;
   display: grid;
@@ -1276,28 +1285,31 @@
   width: 38px;
   height: 38px;
   border-radius: 50%;
-}
-.demo-cutting-corner .cc-card__cuts i[data-used="true"] {
-  box-shadow: inset 0 0 0 1.5px rgba(242, 231, 216, 0.2);
-  color: rgba(242, 231, 216, 0.34);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(52, 22, 6, 0.75),
+    0 1px 0 rgba(255, 232, 204, 0.4);
+  transition:
+    background 0.3s,
+    box-shadow 0.3s;
 }
 .demo-cutting-corner .cc-card__cuts i svg {
   width: 19px;
   height: 19px;
+  transition: opacity 0.2s;
 }
-.demo-cutting-corner .cc-foil-ring {
-  padding: 2px;
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0) content-box exclude,
-    linear-gradient(#000 0 0);
+.demo-cutting-corner .cc-card__cuts i[data-used="true"] {
+  background: #15100c;
+  box-shadow:
+    inset 0 3px 4px rgba(0, 0, 0, 0.9),
+    inset 0 0 0 1px rgba(52, 22, 6, 0.9),
+    0 1px 0 rgba(255, 232, 204, 0.5);
+}
+.demo-cutting-corner .cc-card__cuts i[data-used="true"] svg {
+  opacity: 0;
 }
 .demo-cutting-corner .cc-card__back ul {
   position: relative;
-  margin-top: 14px;
+  margin-top: 13px;
   list-style: none;
 }
 .demo-cutting-corner .cc-card__back li {
@@ -1305,23 +1317,24 @@
   align-items: center;
   gap: 10px;
   font-size: 14px;
+  font-weight: 500;
   line-height: 23px;
-  color: rgba(242, 231, 216, 0.86);
 }
 .demo-cutting-corner .cc-card__back li::before {
   content: "";
   width: 5px;
   height: 5px;
   rotate: 45deg;
-  background: var(--cc-copper-hi);
+  background: #2f170a;
 }
 .demo-cutting-corner .cc-card__renew {
   position: absolute;
   left: 28px;
-  bottom: 24px;
+  bottom: 23px;
   font-size: 11.5px;
+  font-weight: 500;
   letter-spacing: 0.4px;
-  color: rgba(242, 231, 216, 0.5);
+  opacity: 0.86;
 }
 
 .demo-cutting-corner .cc-usage {
@@ -1345,6 +1358,8 @@
   color: var(--app-ink-soft);
 }
 .demo-cutting-corner .cc-usage b {
+  display: flex;
+  gap: 0.22em;
   font-family: var(--cc-display);
   font-size: 30px;
   font-weight: 500;
@@ -1363,12 +1378,13 @@
   height: 100%;
   border-radius: inherit;
   background: var(--cc-copper-hi);
+  transition: width 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .demo-cutting-corner .cc-perk {
   display: flex;
   align-items: center;
   gap: 14px;
-  margin: 10px 16px 0;
+  margin: 0 16px;
   padding: 10px 14px 10px 10px;
   border-radius: 16px;
   background: var(--app-surface);
@@ -1391,6 +1407,57 @@
 .demo-cutting-corner .cc-perk small {
   font-size: 13.5px;
   color: var(--app-ink-soft);
+}
+.demo-cutting-corner .cc-code {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin: 18px 20px 2px;
+  padding: 18px 16px 16px;
+  border-radius: 16px;
+  border: 1px dashed rgba(220, 162, 106, 0.5);
+  background: rgba(220, 162, 106, 0.06);
+}
+.demo-cutting-corner .cc-code small {
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 1.7px;
+  text-transform: uppercase;
+  color: var(--app-ink-soft);
+}
+.demo-cutting-corner .cc-code b {
+  font-family: var(--cc-display);
+  font-size: 36px;
+  font-weight: 600;
+  line-height: 40px;
+  letter-spacing: 3px;
+  color: var(--cc-copper-hi);
+  font-variant-numeric: lining-nums;
+  user-select: all;
+}
+
+/* Prices: a club cut strikes the list price and shows what is left to pay. */
+.demo-cutting-corner .cc-price {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.demo-cutting-corner .cc-price s {
+  font-size: 13px;
+  color: var(--app-ink-soft);
+  text-decoration-thickness: 1px;
+}
+.demo-cutting-corner .cc-price b {
+  font-weight: 500;
+}
+.demo-cutting-corner .cc-price[data-club="true"] b {
+  color: var(--cc-copper-hi);
+}
+
+.demo-cutting-corner .cc-upcoming + .cc-upcoming {
+  margin-top: 22px;
 }
 
 /* ────────────────────────────────── Profil ─────────────────────────────── */
@@ -1454,4 +1521,16 @@
   font-style: normal;
   color: var(--app-ink-soft);
   font-variant-numeric: tabular-nums;
+}
+.demo-cutting-corner button.cc-list__row {
+  width: 100%;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  text-align: left;
+}
+.demo-cutting-corner .cc-list__row svg {
+  width: 22px;
+  height: 22px;
+  color: var(--app-ink-soft);
 }
