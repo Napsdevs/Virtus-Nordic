@@ -574,7 +574,9 @@
   stroke: currentColor;
   stroke-width: 12;
   stroke-linecap: round;
-  transition: stroke-dashoffset 0.3s linear, stroke 0.3s;
+  transition:
+    stroke-dashoffset 0.3s linear,
+    stroke 0.3s;
 }
 .demo-fysioterapi .ft-ring__in {
   position: absolute;
@@ -1657,4 +1659,8 @@
 .demo-fysioterapi .ft-compose__send svg {
   width: 24px;
   height: 24px;
+}
+.demo-fysioterapi .ft-delta[data-worse="true"] {
+  background: var(--ft-sand);
+  color: var(--app-ink);
 }

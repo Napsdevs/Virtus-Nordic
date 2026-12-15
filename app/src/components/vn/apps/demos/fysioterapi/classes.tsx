@@ -12,6 +12,8 @@ import { useStore } from "./store";
 const spotsLabel = (s: ClassSlot) =>
   s.spots === 0 ? "Fuldt" : s.spots === 1 ? "1 plads tilbage" : `${s.spots} pladser tilbage`;
 
+const mineLabel = (s: ClassSlot) => (s.spots === 0 ? "På ventelisten" : "Du er tilmeldt");
+
 const endTime = (s: ClassSlot) => {
   const [h, m] = s.time.split(":").map(Number);
   const t = h * 60 + m + s.kind.minutes;
@@ -58,7 +60,7 @@ export function ClassesScreen() {
     close();
     after(700, () =>
       notify({
-        title: "Din plads er bekræftet",
+        title: slot.spots === 0 ? "Du står på ventelisten" : "Din plads er bekræftet",
         body: `${slot.kind.name} ${d.label} kl. ${slot.time} i ${slot.kind.room}.`,
       }),
     );
@@ -143,11 +145,15 @@ export function ClassesScreen() {
                     <span>
                       {s.kind.coach} · {s.kind.room}
                     </span>
-                    <em data-state={booked ? "booked" : s.spots === 0 ? "full" : s.spots <= 3 ? "few" : "open"}>
+                    <em
+                      data-state={
+                        booked ? "booked" : s.spots === 0 ? "full" : s.spots <= 3 ? "few" : "open"
+                      }
+                    >
                       {booked ? (
                         <>
                           <CheckIcon />
-                          Du er tilmeldt
+                          {mineLabel(s)}
                         </>
                       ) : (
                         spotsLabel(s)
@@ -170,10 +176,12 @@ export function ClassesScreen() {
                   <circle cx="60" cy="60" r="54" pathLength={1} />
                   <path d="M38 62 L54 78 L84 45" pathLength={1} />
                 </svg>
-                <h3>Du er tilmeldt</h3>
+                <h3>{slot.spots === 0 ? "Du står på ventelisten" : "Du er tilmeldt"}</h3>
                 <p>
-                  {slot.kind.name} {day(slot.offset).label} kl. {slot.time}. Vi sender en påmindelse
-                  to timer før.
+                  {slot.kind.name} {day(slot.offset).label} kl. {slot.time}.{" "}
+                  {slot.spots === 0
+                    ? "Du får besked med det samme, hvis der bliver en plads."
+                    : "Vi sender en påmindelse to timer før."}
                 </p>
                 <Pressable tour="book-close" className="ft-btn ft-btn--main" onPress={finish}>
                   Færdig
@@ -189,7 +197,8 @@ export function ClassesScreen() {
                     <ClockIcon />
                     <span>
                       <b>
-                        {cap(day(slot.offset).label)} {day(slot.offset).date}. {day(slot.offset).month}
+                        {cap(day(slot.offset).label)} {day(slot.offset).date}.{" "}
+                        {day(slot.offset).month}
                       </b>
                       Kl. {slot.time} – {endTime(slot)}
                     </span>
@@ -205,12 +214,16 @@ export function ClassesScreen() {
                     <PersonIcon />
                     <span>
                       <b>{slot.kind.coach}</b>
-                      {isMine ? "Du er tilmeldt" : spotsLabel(slot)} · hold på {slot.size}
+                      {isMine ? mineLabel(slot) : spotsLabel(slot)} · hold på {slot.size}
                     </span>
                   </li>
                 </ul>
                 {isMine ? (
-                  <Pressable tour="unbook" className="ft-btn ft-btn--soft ft-btn--wide" onPress={cancel}>
+                  <Pressable
+                    tour="unbook"
+                    className="ft-btn ft-btn--soft ft-btn--wide"
+                    onPress={cancel}
+                  >
                     Meld afbud
                   </Pressable>
                 ) : slot.spots === 0 ? (

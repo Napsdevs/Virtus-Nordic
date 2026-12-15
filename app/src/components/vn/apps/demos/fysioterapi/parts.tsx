@@ -35,7 +35,13 @@ export function Ring({
   return (
     <span className="ft-mini-ring" style={{ width: size, height: size }}>
       <svg viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
-        <circle cx={size / 2} cy={size / 2} r={r} strokeWidth={stroke} className="ft-mini-ring__t" />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          strokeWidth={stroke}
+          className="ft-mini-ring__t"
+        />
         <circle
           cx={size / 2}
           cy={size / 2}

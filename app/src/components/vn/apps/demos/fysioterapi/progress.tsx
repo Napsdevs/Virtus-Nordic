@@ -34,7 +34,9 @@ function Chart({ metric, values }: { metric: Metric; values: number[] }) {
   const x = (i: number) => X0 + (i * (X1 - X0)) / (WEEKS_TOTAL - 1);
   const y = (v: number) => Y1 - ((v - lo) / (hi - lo)) * (Y1 - Y0);
   const pts = values.map((v, i) => [x(i), y(v)] as const);
-  const line = pts.map(([px, py], i) => `${i ? "L" : "M"}${px.toFixed(1)} ${py.toFixed(1)}`).join(" ");
+  const line = pts
+    .map(([px, py], i) => `${i ? "L" : "M"}${px.toFixed(1)} ${py.toFixed(1)}`)
+    .join(" ");
   const area = `${line} L${pts[pts.length - 1][0].toFixed(1)} ${Y1} L${pts[0][0]} ${Y1} Z`;
   const unit = metric === "pain" ? " / 10" : "°";
   const p = Math.min(picked, values.length - 1);
@@ -128,8 +130,7 @@ export function ProgressScreen() {
   const painNow = store.checkin?.pain ?? PAIN_DEFAULT;
   const pain = [...PAIN_HISTORY, painNow];
   const values = metric === "pain" ? pain : MOBILITY;
-  const delta =
-    metric === "pain" ? pain[0] - painNow : MOBILITY[MOBILITY.length - 1] - MOBILITY[0];
+  const delta = metric === "pain" ? pain[0] - painNow : MOBILITY[MOBILITY.length - 1] - MOBILITY[0];
   const programmeDone = store.done.length >= 4;
 
   return (
@@ -167,10 +168,12 @@ export function ProgressScreen() {
                   <i>{metric === "pain" ? " / 10" : "°"}</i>
                 </b>
               </span>
-              <em className="ft-delta">
-                {metric === "pain" ? <DownIcon /> : <UpIcon />}
-                {metric === "pain" ? `${Math.abs(delta)} point` : `${delta}°`} siden uge 1
-              </em>
+              {delta !== 0 && (
+                <em className="ft-delta" data-worse={metric === "pain" && delta < 0}>
+                  {metric === "pain" && delta > 0 ? <DownIcon /> : <UpIcon />}
+                  {metric === "pain" ? `${Math.abs(delta)} point` : `${delta}°`} siden uge 1
+                </em>
+              )}
             </div>
             <Chart key={metric} metric={metric} values={values} />
           </section>

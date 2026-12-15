@@ -159,10 +159,10 @@ export function PlayerScreen({ params }: { params: string }) {
           {resting ? (
             <div className="ft-ring__in">
               <span className="ft-ring__label">Pause</span>
-              <b className="ft-ring__num">
-                0:{String(rest).padStart(2, "0")}
-              </b>
-              <span className="ft-ring__sub">{rest > 0 ? "Ryst armen let" : "Klar, når du er"}</span>
+              <b className="ft-ring__num">0:{String(rest).padStart(2, "0")}</b>
+              <span className="ft-ring__sub">
+                {rest > 0 ? "Ryst armen let" : "Klar, når du er"}
+              </span>
             </div>
           ) : (
             <div className="ft-ring__in">

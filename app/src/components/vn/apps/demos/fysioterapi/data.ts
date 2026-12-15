@@ -133,7 +133,7 @@ export function day(offset: number) {
 /** Days until the next Monday (1..7), for the standing appointment. */
 export const nextMonday = () => {
   const w = new Date().getDay();
-  return ((8 - w) % 7) || 7;
+  return (8 - w) % 7 || 7;
 };
 
 /* ─────────────────────────────── classes ───────────────────────────────── */
