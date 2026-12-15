@@ -912,3 +912,60 @@
     transform: translateY(16px);
   }
 }
+
+/* ───────────────────────── the phone as a 3D model ────────────────────────
+   device/LiveShell3D.tsx draws the real model on a canvas over the phone, with
+   a hole where the screen is. The CSS phone stays underneath: it is the
+   fallback, its shadow is the model's shadow, and its glass is what shows
+   through the hole. .ax-tilt is the wrapper LiveShell3D turns with the model. */
+
+.ax-tilt {
+  position: relative;
+}
+.ax-shell3d {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  translate: -50% -50%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.ax-device[data-shell="3d"] .ax-shell3d {
+  opacity: 1;
+}
+/* Something dark behind the hole while one app's glass fades into the next. */
+.ax-device[data-shell="3d"]::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--ax-gw) - 8px);
+  height: calc(var(--ax-gw) * 2.1641 - 8px);
+  translate: -50% -50%;
+  border-radius: calc(var(--ax-gw) * 0.1);
+  background: #05070a;
+}
+.ax-device__slot {
+  position: relative;
+}
+
+/* The still, lingering over the live app just after an arrival. */
+.ax-handover {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--ax-gw);
+  height: calc(var(--ax-gw) * 2.1641);
+  max-width: none;
+  translate: -50% -50%;
+  border-radius: calc(var(--ax-gw) * 0.108);
+  pointer-events: none;
+  animation: axHandover 0.5s ease 0.12s both;
+}
+@keyframes axHandover {
+  to {
+    opacity: 0;
+  }
+}

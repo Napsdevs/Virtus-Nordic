@@ -1,4 +1,6 @@
 import {
+  Suspense,
+  lazy,
   memo,
   useCallback,
   useEffect,
@@ -19,6 +21,7 @@ import { DEMOS, DEMO_LOADERS, findDemo } from "../../../lib/app-demos";
 import { APP_STORIES, STAGE_COPY, demoIdFromSlug, demoSlug } from "../../../lib/app-stories";
 import { CHASSIS_RATIO, claimArrival, livePhoneWidth, type Arrival } from "../../../lib/handoff";
 import { plateUrl } from "./screens/plate";
+import { canRunOrbit } from "./can-run-orbit";
 import { Reveal } from "../visuals";
 import { useBooking } from "../BookingModal";
 import {
@@ -43,6 +46,37 @@ import {
  * user journey and the technical list. The tour is the journey now, and the
  * other two explained instead of showed.
  */
+
+/**
+ * The phone around the live app, as the real 3D model (device/LiveShell3D).
+ * Fetched on its own, after the page is up: three.js is not part of this
+ * page's first load, and where it is not wanted it is never fetched at all.
+ */
+const LiveShell3D = lazy(() =>
+  import("./device/LiveShell3D").then((m) => ({ default: m.LiveShell3D })),
+);
+
+/**
+ * Whether this visit gets the 3D phone. It needs a fine pointer to be worth
+ * anything (the tilt is the point), a wide stage and working WebGL, and it is
+ * a nicety, so not on a metered line. `?phone=css` and `?phone=3d` force it
+ * either way for the session, for comparing.
+ */
+function wants3dShell() {
+  const asked = new URLSearchParams(window.location.search).get("phone");
+  let choice: string | null = asked === "css" || asked === "3d" ? asked : null;
+  try {
+    if (choice) window.sessionStorage.setItem("vn-phone", choice);
+    else choice = window.sessionStorage.getItem("vn-phone");
+  } catch {
+    /* ignore */
+  }
+  if (choice === "css") return false;
+  const conn = (navigator as { connection?: { saveData?: boolean } }).connection;
+  if (conn?.saveData && choice !== "3d") return false;
+  if (!window.matchMedia("(pointer: fine) and (min-width: 1024px)").matches) return false;
+  return canRunOrbit();
+}
 
 /* ───────────────────────────── tour state store ─────────────────────────────
    The device reports every step of the tour. Keeping that in React state on
@@ -175,6 +209,36 @@ export function Showcase({ appId }: { appId?: string }) {
     setArriving("hold");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // The 3D phone: asked for once the page has settled, shown once it has
+  // drawn. Until then, and wherever it is not wanted, the CSS phone is it.
+  const [shell, setShell] = useState<"css" | "wanted" | "3d">("css");
+  const [host, setHost] = useState<HTMLDivElement | null>(null);
+  const reduced = useMemo(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    [],
+  );
+  useEffect(() => {
+    if (arriving || shell !== "css" || !wants3dShell()) return;
+    const t = window.setTimeout(() => setShell("wanted"), 700);
+    return () => window.clearTimeout(t);
+  }, [arriving, shell]);
+
+  // When the live app takes over from the still after an arrival, the still
+  // lingers over it for a moment and dissolves, so an app that opens with an
+  // animation of its own does not blink.
+  const [veilFor, setVeilFor] = useState<string | null>(null);
+  const wasArriving = useRef(false);
+  useEffect(() => {
+    if (arriving) wasArriving.current = true;
+    else if (wasArriving.current) {
+      wasArriving.current = false;
+      setVeilFor(selectedId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [arriving]);
+
   useEffect(() => {
     if (!arrival) return;
     let live = true;
@@ -381,16 +445,27 @@ export function Showcase({ appId }: { appId?: string }) {
             </p>
 
             <div
-              ref={deviceRef}
+              ref={(el) => {
+                deviceRef.current = el;
+                setHost(el);
+              }}
               className="ax-device"
-              style={{ height: Math.round(width * CHASSIS_RATIO) }}
+              data-shell={shell === "3d" ? "3d" : "css"}
+              style={
+                {
+                  height: Math.round(width * CHASSIS_RATIO),
+                  "--ax-gw": `${width}px`,
+                } as CSSProperties
+              }
             >
               <AnimatePresence mode="wait" custom={dir} initial={false}>
                 <motion.div
                   key={meta.id}
                   className="ax-device__slot"
                   custom={dir}
-                  variants={PHONE_VARIANTS}
+                  // One body, five apps: with the 3D phone the body stays put
+                  // and only what is on the glass changes.
+                  variants={shell === "3d" ? GLASS_VARIANTS : PHONE_VARIANTS}
                   initial="enter"
                   animate="rest"
                   exit="exit"
@@ -400,6 +475,7 @@ export function Showcase({ appId }: { appId?: string }) {
                       the heaviest thing this page does, and it must not land
                       in the middle of the arrival. The app's first screen is
                       that same picture, so the swap is not seen. */}
+                  <div className="ax-tilt">
                   {mod && !arriving ? (
                     <Phone
                       meta={meta}
@@ -425,8 +501,27 @@ export function Showcase({ appId }: { appId?: string }) {
                       </div>
                     </div>
                   )}
+                  {veilFor === meta.id && (
+                    <img
+                      className="ax-handover"
+                      src={plateUrl(meta.id)}
+                      alt=""
+                      onAnimationEnd={() => setVeilFor(null)}
+                    />
+                  )}
+                  </div>
                 </motion.div>
               </AnimatePresence>
+              {shell !== "css" && host && (
+                <Suspense fallback={null}>
+                  <LiveShell3D
+                    glassW={width}
+                    host={host}
+                    still={!!arriving || reduced}
+                    onReady={() => setShell("3d")}
+                  />
+                </Suspense>
+              )}
             </div>
 
             <Controls store={store} device={device} ready={!!mod && !arriving} />
@@ -522,6 +617,12 @@ const PHONE_VARIANTS = {
     scale: 0.96,
     transition: { duration: 0.28, ease: [0.4, 0, 1, 1] as const },
   }),
+};
+
+const GLASS_VARIANTS = {
+  enter: { opacity: 0 },
+  rest: { opacity: 1, transition: { duration: 0.32, ease: [0.4, 0, 0.2, 1] as const } },
+  exit: { opacity: 0, transition: { duration: 0.2, ease: [0.4, 0, 1, 1] as const } },
 };
 
 /* ──────────────────────────────── the phone ─────────────────────────────── */
