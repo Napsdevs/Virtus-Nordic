@@ -1,5 +1,5 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
-import { DONE_AT_START } from "./data";
+import { DONE_AT_START, KLIP_AT_START } from "./data";
 
 export type TabId = "today" | "progress" | "classes" | "messages";
 export type Checkin = { pain: number; effort: string };
@@ -17,6 +17,8 @@ type Store = {
   booked: string[];
   book: (id: string) => void;
   unbook: (id: string) => void;
+  klip: number;
+  addKlip: (n: number) => void;
   messages: Message[];
   addMessage: (m: Omit<Message, "id">) => void;
   unread: number;
@@ -35,7 +37,7 @@ const FIRST_MESSAGES: Message[] = [
   {
     id: 1,
     from: "me",
-    text: "Hej Mette. Skulderen var lidt øm efter i går, er det normalt?",
+    text: "Hej Jakob. Skulderen var lidt øm efter i går, er det normalt?",
     time: "I går 18:12",
   },
   {
@@ -60,6 +62,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [booked, setBooked] = useState<string[]>([]);
   const [messages, setMessages] = useState<Message[]>(FIRST_MESSAGES);
   const [unread, setUnread] = useState(1);
+  const [klip, setKlip] = useState(KLIP_AT_START);
 
   const value = useMemo<Store>(
     () => ({
@@ -74,12 +77,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       booked,
       book: (id) => setBooked((b) => (b.includes(id) ? b : [...b, id])),
       unbook: (id) => setBooked((b) => b.filter((x) => x !== id)),
+      klip,
+      addKlip: (n) => setKlip((k) => Math.max(0, k + n)),
       messages,
       addMessage: (m) => setMessages((list) => [...list, { ...m, id: list.length + 1 }]),
       unread,
       clearUnread: () => setUnread(0),
     }),
-    [tab, done, checkin, checkinOpen, booked, messages, unread],
+    [tab, done, checkin, checkinOpen, booked, messages, unread, klip],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

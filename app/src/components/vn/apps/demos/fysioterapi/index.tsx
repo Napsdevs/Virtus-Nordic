@@ -21,8 +21,18 @@ import {
   type TourStep,
 } from "../../kit";
 import { ClassesScreen } from "./classes";
-import { ASSET, EXERCISES, THERAPIST, WEEK_NOW, WEEKS_TOTAL, cap, day, nextMonday } from "./data";
-import { Photo, Ring } from "./parts";
+import {
+  ASSET,
+  CLINIC,
+  EXERCISES,
+  THERAPIST,
+  WEEK_NOW,
+  WEEKS_TOTAL,
+  cap,
+  day,
+  nextMonday,
+} from "./data";
+import { Avatar, Photo, Ring } from "./parts";
 import { PlayerScreen } from "./player";
 import { ProgressScreen } from "./progress";
 import { StoreProvider, useStore } from "./store";
@@ -40,121 +50,175 @@ function TodayScreen() {
   const minutes = left.reduce((n, e) => n + e.minutes, 0);
   const today = day(0);
   const appt = day(nextMonday());
+  const [visit, setVisit] = useState(false);
 
   return (
-    <Scroll>
-      <div className="ft-hello">
-        <p>
-          {cap(today.long)} {today.date}. {today.month}
-        </p>
-        <h1>Godmorgen, Karen</h1>
-      </div>
-
-      <div className="ft-pad">
-        <section className="ft-hero" data-done={!next}>
-          <Ring value={done / total} size={84} stroke={8}>
-            {next ? (
-              <b>
-                {done}
-                <i>/{total}</i>
-              </b>
-            ) : (
-              <CheckIcon />
-            )}
-          </Ring>
-          <div className="ft-hero__text">
-            <small>
-              Skulder · uge {WEEK_NOW} af {WEEKS_TOTAL}
-            </small>
-            <b>{next ? "Dagens program" : "Programmet er klaret"}</b>
-            <span>
-              {next
-                ? `${left.length} ${left.length === 1 ? "øvelse" : "øvelser"} · ca. ${minutes} min`
-                : "Vi ses igen i morgen"}
-            </span>
-          </div>
-          {next && (
-            <Pressable
-              tour="continue"
-              className="ft-hero__go"
-              sound="pop"
-              onPress={() => nav.push("player", next.id)}
-              aria-label="Fortsæt programmet"
-            >
-              <PlayIcon />
-            </Pressable>
-          )}
-        </section>
-
-        <p className="ft-label">Øvelser</p>
-        <div className="ft-list">
-          {EXERCISES.map((e) => {
-            const isDone = store.done.includes(e.id);
-            return (
-              <Pressable
-                key={e.id}
-                tour={`ex-${e.id}`}
-                className="ft-ex"
-                feedback="dim"
-                data-done={isDone}
-                onPress={() => nav.push("player", e.id)}
-              >
-                <Photo src={e.image} className="ft-ex__img" />
-                <span className="ft-ex__text">
-                  <b>{e.name}</b>
-                  {e.sets} × {e.reps} · {e.minutes} min
-                </span>
-                {isDone ? (
-                  <i className="ft-tick">
-                    <CheckIcon />
-                  </i>
-                ) : (
-                  <i className="ft-go">Start</i>
-                )}
-              </Pressable>
-            );
-          })}
+    <>
+      <Scroll>
+        <div className="ft-brand">
+          <b>{CLINIC.name}</b>
+          <small>{CLINIC.line}</small>
+        </div>
+        <div className="ft-hello">
+          <p>
+            {cap(today.long)} {today.date}. {today.month}
+          </p>
+          <h1>Godmorgen, Karen</h1>
         </div>
 
-        {store.checkin ? (
-          <section className="ft-card ft-checkin" data-done data-tour="checkin-sent">
-            <i className="ft-tick">
-              <CheckIcon />
-            </i>
-            <span>
-              <b>Check-in sendt til {THERAPIST.first}</b>
-              Smerte {store.checkin.pain} af 10 · {store.checkin.effort.toLowerCase()}
-            </span>
+        <div className="ft-pad">
+          <section className="ft-hero" data-done={!next}>
+            <Ring value={done / total} size={84} stroke={8}>
+              {next ? (
+                <b>
+                  {done}
+                  <i>/{total}</i>
+                </b>
+              ) : (
+                <CheckIcon />
+              )}
+            </Ring>
+            <div className="ft-hero__text">
+              <small>
+                Skulder · uge {WEEK_NOW} af {WEEKS_TOTAL}
+              </small>
+              <b>{next ? "Dagens program" : "Programmet er klaret"}</b>
+              <span>
+                {next
+                  ? `${left.length} ${left.length === 1 ? "øvelse" : "øvelser"} · ca. ${minutes} min`
+                  : "Vi ses igen i morgen"}
+              </span>
+            </div>
+            {next && (
+              <Pressable
+                tour="continue"
+                className="ft-hero__go"
+                sound="pop"
+                onPress={() => nav.push("player", next.id)}
+                aria-label="Fortsæt programmet"
+              >
+                <PlayIcon />
+              </Pressable>
+            )}
           </section>
-        ) : (
-          <Pressable
-            tour="checkin"
-            className="ft-card ft-checkin"
-            onPress={() => store.setCheckinOpen(true)}
-          >
-            <Photo src={THERAPIST.image} className="ft-avatar" />
-            <span>
-              <b>Dagens check-in</b>
-              Fortæl {THERAPIST.first}, hvordan skulderen har det
+
+          <p className="ft-label">Øvelser</p>
+          <div className="ft-list">
+            {EXERCISES.map((e) => {
+              const isDone = store.done.includes(e.id);
+              return (
+                <Pressable
+                  key={e.id}
+                  tour={`ex-${e.id}`}
+                  className="ft-ex"
+                  feedback="dim"
+                  data-done={isDone}
+                  onPress={() => nav.push("player", e.id)}
+                >
+                  <Photo src={e.image} className="ft-ex__img" />
+                  <span className="ft-ex__text">
+                    <b>{e.name}</b>
+                    {e.sets} × {e.reps} · {e.minutes} min
+                  </span>
+                  {isDone ? (
+                    <i className="ft-tick">
+                      <CheckIcon />
+                    </i>
+                  ) : (
+                    <i className="ft-go">Start</i>
+                  )}
+                </Pressable>
+              );
+            })}
+          </div>
+
+          {store.checkin ? (
+            <section className="ft-card ft-checkin" data-done data-tour="checkin-sent">
+              <i className="ft-tick">
+                <CheckIcon />
+              </i>
+              <span>
+                <b>Check-in sendt til {THERAPIST.first}</b>
+                Smerte {store.checkin.pain} af 10 · {store.checkin.effort.toLowerCase()}
+              </span>
+            </section>
+          ) : (
+            <Pressable
+              tour="checkin"
+              className="ft-card ft-checkin"
+              onPress={() => store.setCheckinOpen(true)}
+            >
+              <Avatar initial={THERAPIST.initial} />
+              <span>
+                <b>Dagens check-in</b>
+                Fortæl {THERAPIST.first}, hvordan skulderen har det
+              </span>
+              <ChevronIcon className="ft-chev" />
+            </Pressable>
+          )}
+
+          <p className="ft-label">Næste tid</p>
+          <Pressable tour="appointment" className="ft-card ft-appt" onPress={() => setVisit(true)}>
+            <span className="ft-appt__date">
+              <small>{appt.short}</small>
+              <b>{appt.date}</b>
+            </span>
+            <span className="ft-appt__text">
+              <b>Opfølgende behandling</b>
+              Kl. 10.00 · {THERAPIST.name}
             </span>
             <ChevronIcon className="ft-chev" />
           </Pressable>
-        )}
-
-        <p className="ft-label">Næste tid</p>
-        <section className="ft-card ft-appt" data-tour="appointment">
-          <span className="ft-appt__date">
-            <small>{appt.short}</small>
-            <b>{appt.date}</b>
-          </span>
-          <span className="ft-appt__text">
-            <b>Behandling kl. 10:00</b>
-            {THERAPIST.name} · Vesterbro 62
-          </span>
-          <Photo src={THERAPIST.image} className="ft-avatar" />
-        </section>
-      </div>
-    </Scroll>
+        </div>
+      </Scroll>
+      <Sheet open={visit} onClose={() => setVisit(false)}>
+        <div className="ft-sheet ft-visit">
+          <h3>Opfølgende behandling</h3>
+          <p className="ft-sheet__sub">
+            {cap(appt.long)} {appt.date}. {appt.month} kl. 10.00 · {THERAPIST.name},{" "}
+            {THERAPIST.role.toLowerCase()}
+          </p>
+          <dl className="ft-info">
+            <div>
+              <dt>Adresse</dt>
+              <dd>
+                {CLINIC.address}
+                <br />
+                {CLINIC.city}
+              </dd>
+            </div>
+            <div>
+              <dt>Parkering</dt>
+              <dd>{CLINIC.parking}</dd>
+            </div>
+            <div>
+              <dt>Åbent</dt>
+              <dd>
+                {CLINIC.hours.map(([d, h]) => (
+                  <span key={d}>
+                    {d} <i>{h}</i>
+                  </span>
+                ))}
+              </dd>
+            </div>
+            <div>
+              <dt>Telefon</dt>
+              <dd>{CLINIC.phone}</dd>
+            </div>
+          </dl>
+          <p className="ft-remember">
+            {CLINIC.bring} {CLINIC.cancel}
+          </p>
+          <Pressable
+            tour="visit-close"
+            className="ft-btn ft-btn--main"
+            onPress={() => setVisit(false)}
+          >
+            Luk
+          </Pressable>
+        </div>
+      </Sheet>
+    </>
   );
 }
 
@@ -278,7 +342,7 @@ function CheckinSheet() {
               <path d="M38 62 L54 78 L84 45" pathLength={1} />
             </svg>
             <h3>Sendt til {THERAPIST.first}</h3>
-            <p>Hun ser dit svar inden jeres næste tid.</p>
+            <p>Dit svar er klar til jeres næste tid.</p>
           </div>
         ) : (
           <>
@@ -361,10 +425,10 @@ function MessagesScreen() {
   return (
     <>
       <div className="ft-chat-head">
-        <Photo src={THERAPIST.image} className="ft-avatar ft-avatar--lg" />
+        <Avatar initial={THERAPIST.initial} className="ft-avatar--lg" />
         <span>
           <b>{THERAPIST.name}</b>
-          {THERAPIST.role} · svarer typisk inden for et par timer
+          {THERAPIST.role} · {CLINIC.name}
         </span>
       </div>
       <Scroll>
@@ -460,7 +524,7 @@ function App() {
   // Decode the photographs up front so no screen arrives with an empty plate.
   useEffect(() => {
     for (const e of EXERCISES) new Image().src = e.image;
-    for (const n of ["mette", "class-skulder", "class-ryg", "class-balance", "class-pilates"]) {
+    for (const n of ["class-reformer", "class-ryg", "class-trx", "class-bassin"]) {
       new Image().src = `${ASSET}/${n}.jpg`;
     }
   }, []);
@@ -517,15 +581,17 @@ const tour: TourStep[] = [
   { do: "chapter", id: "class" },
   { do: "tap", target: "tab-classes" },
   { do: "wait", ms: 1100 },
-  { do: "tap", target: "day-2" },
+  { do: "tap", target: "day-4" },
   { do: "wait", ms: 800 },
-  { do: "tap", target: "class-2-skulder" },
+  { do: "tap", target: "class-4-1600-reformer" },
   { do: "wait", ms: 1500 },
   { do: "tap", target: "book" },
   { do: "waitFor", target: "book-close" },
   { do: "wait", ms: 1300 },
   { do: "tap", target: "book-close" },
-  { do: "wait", ms: 6500 },
+  { do: "wait", ms: 900 },
+  { do: "scroll", target: "klip", align: "start" },
+  { do: "wait", ms: 5000 },
 ];
 
 export const demo: DemoModule = {

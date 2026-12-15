@@ -14,7 +14,7 @@ import {
   WEEK_NOW,
   day,
 } from "./data";
-import { Photo } from "./parts";
+import { Avatar } from "./parts";
 import { useStore } from "./store";
 
 type Metric = "pain" | "mobility";
@@ -209,11 +209,11 @@ export function ProgressScreen() {
           </div>
 
           <section className="ft-card ft-note" data-tour="note">
-            <Photo src={THERAPIST.image} className="ft-avatar ft-avatar--lg" />
+            <Avatar initial={THERAPIST.initial} className="ft-avatar--lg" />
             <div>
               <p>
-                Du løfter armen 47° højere end ved første besøg. Fra mandag skifter vi til den røde
-                elastik.
+                Du løfter armen 47° højere end ved første konsultation. Næste gang skifter vi til
+                den røde elastik.
               </p>
               <small>
                 {THERAPIST.name} · {THERAPIST.role.toLowerCase()}
