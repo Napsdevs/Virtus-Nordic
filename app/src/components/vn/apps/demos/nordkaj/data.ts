@@ -63,8 +63,7 @@ export function poseAt(m: Measured, dist: number): Pose {
   };
 }
 
-const line = (pts: readonly Pt[]) =>
-  pts.map((p, i) => `${i ? "L" : "M"}${p[0]} ${p[1]}`).join("");
+const line = (pts: readonly Pt[]) => pts.map((p, i) => `${i ? "L" : "M"}${p[0]} ${p[1]}`).join("");
 
 /* ───────────────────────────────── the city ────────────────────────────── */
 
@@ -77,33 +76,259 @@ type Road = { id: string; pts: Pt[]; w: number };
 
 export const ROADS: Road[] = [
   // Aalborg, south of the fjord
-  { id: "vesterbro", w: 13, pts: [[282, 1420], [296, 1100], [310, 860], [322, 656], [326, 572]] },
-  { id: "nyhavnsgade", w: 12, pts: [[326, 572], [400, 560], [470, 550], [580, 524], [700, 498], [1040, 466]] },
-  { id: "borgergade", w: 12, pts: [[-240, 680], [160, 664], [322, 656], [432, 646], [560, 632], [640, 622], [1040, 580]] },
-  { id: "osteraagade", w: 11, pts: [[470, 550], [452, 600], [432, 646]] },
-  { id: "boulevarden", w: 12, pts: [[432, 646], [438, 760], [444, 872]] },
-  { id: "jyllandsgade", w: 12, pts: [[308, 884], [444, 872], [600, 860], [650, 856], [1040, 830]] },
-  { id: "osterbro", w: 12, pts: [[596, 520], [640, 622], [650, 856], [662, 1100], [676, 1420]] },
-  { id: "kastetvej", w: 9, pts: [[-240, 602], [170, 588], [324, 604]] },
-  { id: "s1", w: 8, pts: [[160, 664], [150, 900], [132, 1420]] },
-  { id: "s2", w: 8, pts: [[-240, 1040], [140, 1012], [302, 1000], [450, 990], [656, 978], [1040, 950]] },
-  { id: "s3", w: 8, pts: [[560, 632], [570, 860], [578, 984]] },
-  { id: "s4", w: 8, pts: [[444, 872], [450, 990], [462, 1420]] },
-  { id: "s5", w: 8, pts: [[-240, 800], [154, 790], [314, 780]] },
-  { id: "s6", w: 8, pts: [[800, 604], [812, 848], [830, 1420]] },
-  { id: "s7", w: 8, pts: [[20, 596], [10, 1030]] },
-  { id: "s8", w: 8, pts: [[-240, 1240], [290, 1210], [668, 1190], [1040, 1170]] },
+  {
+    id: "vesterbro",
+    w: 13,
+    pts: [
+      [282, 1420],
+      [296, 1100],
+      [310, 860],
+      [322, 656],
+      [326, 572],
+    ],
+  },
+  {
+    id: "nyhavnsgade",
+    w: 12,
+    pts: [
+      [326, 572],
+      [400, 560],
+      [470, 550],
+      [580, 524],
+      [700, 498],
+      [1040, 466],
+    ],
+  },
+  {
+    id: "borgergade",
+    w: 12,
+    pts: [
+      [-240, 680],
+      [160, 664],
+      [322, 656],
+      [432, 646],
+      [560, 632],
+      [640, 622],
+      [1040, 580],
+    ],
+  },
+  {
+    id: "osteraagade",
+    w: 11,
+    pts: [
+      [470, 550],
+      [452, 600],
+      [432, 646],
+    ],
+  },
+  {
+    id: "boulevarden",
+    w: 12,
+    pts: [
+      [432, 646],
+      [438, 760],
+      [444, 872],
+    ],
+  },
+  {
+    id: "jyllandsgade",
+    w: 12,
+    pts: [
+      [308, 884],
+      [444, 872],
+      [600, 860],
+      [650, 856],
+      [1040, 830],
+    ],
+  },
+  {
+    id: "osterbro",
+    w: 12,
+    pts: [
+      [596, 520],
+      [640, 622],
+      [650, 856],
+      [662, 1100],
+      [676, 1420],
+    ],
+  },
+  {
+    id: "kastetvej",
+    w: 9,
+    pts: [
+      [-240, 602],
+      [170, 588],
+      [324, 604],
+    ],
+  },
+  {
+    id: "s1",
+    w: 8,
+    pts: [
+      [160, 664],
+      [150, 900],
+      [132, 1420],
+    ],
+  },
+  {
+    id: "s2",
+    w: 8,
+    pts: [
+      [-240, 1040],
+      [140, 1012],
+      [302, 1000],
+      [450, 990],
+      [656, 978],
+      [1040, 950],
+    ],
+  },
+  {
+    id: "s3",
+    w: 8,
+    pts: [
+      [560, 632],
+      [570, 860],
+      [578, 984],
+    ],
+  },
+  {
+    id: "s4",
+    w: 8,
+    pts: [
+      [444, 872],
+      [450, 990],
+      [462, 1420],
+    ],
+  },
+  {
+    id: "s5",
+    w: 8,
+    pts: [
+      [-240, 800],
+      [154, 790],
+      [314, 780],
+    ],
+  },
+  {
+    id: "s6",
+    w: 8,
+    pts: [
+      [800, 604],
+      [812, 848],
+      [830, 1420],
+    ],
+  },
+  {
+    id: "s7",
+    w: 8,
+    pts: [
+      [20, 596],
+      [10, 1030],
+    ],
+  },
+  {
+    id: "s8",
+    w: 8,
+    pts: [
+      [-240, 1240],
+      [290, 1210],
+      [668, 1190],
+      [1040, 1170],
+    ],
+  },
   // Nørresundby, north of it
-  { id: "nmain", w: 13, pts: [[348, 408], [362, 330], [372, 200], [384, -340]] },
-  { id: "skansevej", w: 12, pts: [[362, 330], [470, 300], [566, 268], [700, 250], [1040, 232]] },
-  { id: "lindholm", w: 9, pts: [[-240, 392], [180, 372], [355, 368]] },
-  { id: "n2", w: 8, pts: [[372, 200], [560, 170], [1040, 130]] },
-  { id: "n3", w: 8, pts: [[566, 268], [560, 170], [548, -340]] },
-  { id: "n4", w: 8, pts: [[-240, 236], [160, 220], [372, 200]] },
-  { id: "n5", w: 8, pts: [[180, 372], [160, 220], [140, -340]] },
-  { id: "n6", w: 8, pts: [[760, 246], [748, 150], [730, -340]] },
-  { id: "n7", w: 8, pts: [[-240, 40], [376, 20], [1040, -20]] },
-  { id: "n8", w: 8, pts: [[700, 250], [716, 340]] },
+  {
+    id: "nmain",
+    w: 13,
+    pts: [
+      [348, 408],
+      [362, 330],
+      [372, 200],
+      [384, -340],
+    ],
+  },
+  {
+    id: "skansevej",
+    w: 12,
+    pts: [
+      [362, 330],
+      [470, 300],
+      [566, 268],
+      [700, 250],
+      [1040, 232],
+    ],
+  },
+  {
+    id: "lindholm",
+    w: 9,
+    pts: [
+      [-240, 392],
+      [180, 372],
+      [355, 368],
+    ],
+  },
+  {
+    id: "n2",
+    w: 8,
+    pts: [
+      [372, 200],
+      [560, 170],
+      [1040, 130],
+    ],
+  },
+  {
+    id: "n3",
+    w: 8,
+    pts: [
+      [566, 268],
+      [560, 170],
+      [548, -340],
+    ],
+  },
+  {
+    id: "n4",
+    w: 8,
+    pts: [
+      [-240, 236],
+      [160, 220],
+      [372, 200],
+    ],
+  },
+  {
+    id: "n5",
+    w: 8,
+    pts: [
+      [180, 372],
+      [160, 220],
+      [140, -340],
+    ],
+  },
+  {
+    id: "n6",
+    w: 8,
+    pts: [
+      [760, 246],
+      [748, 150],
+      [730, -340],
+    ],
+  },
+  {
+    id: "n7",
+    w: 8,
+    pts: [
+      [-240, 40],
+      [376, 20],
+      [1040, -20],
+    ],
+  },
+  {
+    id: "n8",
+    w: 8,
+    pts: [
+      [700, 250],
+      [716, 340],
+    ],
+  },
 ].map((r) => ({ ...r, pts: r.pts as unknown as Pt[] }));
 
 export const ROADS_MINOR_D = ROADS.filter((r) => r.w < 11)
@@ -255,32 +480,64 @@ const place = (
 };
 
 export const PLACES: Place[] = [
-  place("skansevej", "Restaurant Fjordlys", "Skansevej 24", "9400 Nørresundby", "Jonas Holm", "57.0612° N, 9.9248° Ø", [
-    [432, 646],
-    [322, 656],
-    [326, 572],
-    [348, 408],
-    [362, 330],
-    [470, 300],
-    [566, 268],
-  ]),
-  place("osterbro", "Galleri Østre", "Østerbro 41", "9000 Aalborg", "Signe Bach", "57.0466° N, 9.9361° Ø", [
-    [432, 646],
-    [560, 632],
-    [640, 622],
-    [645, 740],
-  ]),
-  place("jyllandsgade", "Tegnestuen Nord", "Jyllandsgade 18", "9000 Aalborg", "Emil Krogh", "57.0421° N, 9.9302° Ø", [
-    [438, 760],
-    [444, 872],
-    [600, 860],
-  ]),
-  place("kastetvej", "Café Vestre", "Kastetvej 62", "9000 Aalborg", "Maja Lund", "57.0519° N, 9.9004° Ø", [
-    [432, 646],
-    [322, 656],
-    [324.5, 604],
-    [170, 588],
-  ]),
+  place(
+    "skansevej",
+    "Restaurant Fjordlys",
+    "Skansevej 24",
+    "9400 Nørresundby",
+    "Jonas Holm",
+    "57.0612° N, 9.9248° Ø",
+    [
+      [432, 646],
+      [322, 656],
+      [326, 572],
+      [348, 408],
+      [362, 330],
+      [470, 300],
+      [566, 268],
+    ],
+  ),
+  place(
+    "osterbro",
+    "Galleri Østre",
+    "Østerbro 41",
+    "9000 Aalborg",
+    "Signe Bach",
+    "57.0466° N, 9.9361° Ø",
+    [
+      [432, 646],
+      [560, 632],
+      [640, 622],
+      [645, 740],
+    ],
+  ),
+  place(
+    "jyllandsgade",
+    "Tegnestuen Nord",
+    "Jyllandsgade 18",
+    "9000 Aalborg",
+    "Emil Krogh",
+    "57.0421° N, 9.9302° Ø",
+    [
+      [438, 760],
+      [444, 872],
+      [600, 860],
+    ],
+  ),
+  place(
+    "kastetvej",
+    "Café Vestre",
+    "Kastetvej 62",
+    "9000 Aalborg",
+    "Maja Lund",
+    "57.0519° N, 9.9004° Ø",
+    [
+      [432, 646],
+      [322, 656],
+      [324.5, 604],
+      [170, 588],
+    ],
+  ),
 ];
 
 /** From the terminal on the east harbour to the pickup door. */
@@ -295,9 +552,38 @@ export const APPROACH = measure([
 
 /** Loops the idle vans on the home map drive. */
 export const AMBIENT: Measured[] = [
-  measure([[432, 646], [560, 632], [570, 860], [444, 872], [432, 646]], 10),
-  measure([[322, 656], [432, 646], [452, 600], [470, 550], [400, 560], [326, 572], [322, 656]], 10),
-  measure([[640, 622], [650, 856], [570, 860], [560, 632], [640, 622]], 10),
+  measure(
+    [
+      [432, 646],
+      [560, 632],
+      [570, 860],
+      [444, 872],
+      [432, 646],
+    ],
+    10,
+  ),
+  measure(
+    [
+      [322, 656],
+      [432, 646],
+      [452, 600],
+      [470, 550],
+      [400, 560],
+      [326, 572],
+      [322, 656],
+    ],
+    10,
+  ),
+  measure(
+    [
+      [640, 622],
+      [650, 856],
+      [570, 860],
+      [560, 632],
+      [640, 622],
+    ],
+    10,
+  ),
 ];
 
 /* ─────────────────────────── sizes, windows, price ─────────────────────── */
@@ -394,7 +680,10 @@ export function vanFor(o: Order, now: number): { pose: Pose | null; travelled: n
     case "atPickup":
       return { pose: poseAt(APPROACH, APPROACH.len), travelled: 0 };
     case "toDrop":
-      return { pose: poseAt(o.place.route, o.place.route.len * p), travelled: o.place.route.len * p };
+      return {
+        pose: poseAt(o.place.route, o.place.route.len * p),
+        travelled: o.place.route.len * p,
+      };
     case "delivered":
       return { pose: poseAt(o.place.route, o.place.route.len), travelled: o.place.route.len };
     default:
@@ -463,7 +752,13 @@ export const HISTORY: Shipment[] = [
   past(
     "NK-48102",
     "Fredag",
-    { name: "Hotel Kajen", street: "Strandvejen 6", city: "9000 Aalborg", contact: "Receptionen", km: 1.4 },
+    {
+      name: "Hotel Kajen",
+      street: "Strandvejen 6",
+      city: "9000 Aalborg",
+      contact: "Receptionen",
+      km: 1.4,
+    },
     "xs",
     "express",
     ["10:31", "10:44", "10:52"],
@@ -475,7 +770,13 @@ export const HISTORY: Shipment[] = [
   past(
     "NK-47981",
     "Onsdag",
-    { name: "Bogtrykker Madsen", street: "Hasserisgade 30", city: "9000 Aalborg", contact: "Ole Madsen", km: 2.8 },
+    {
+      name: "Bogtrykker Madsen",
+      street: "Hasserisgade 30",
+      city: "9000 Aalborg",
+      contact: "Ole Madsen",
+      km: 2.8,
+    },
     "l",
     "today",
     ["08:47", "12:15", "12:36"],

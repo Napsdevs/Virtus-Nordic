@@ -136,7 +136,13 @@ function useStoreValue(): Store {
   const [minute, setMinute] = useState(PLACED_MIN);
   const [prefs, setPrefs] = useState<Prefs>({ onway: true, delivered: true, mail: false });
 
-  const live = useRef<{ id: string | null; n: number; order: Order | null; draft: Draft; minute: number }>({
+  const live = useRef<{
+    id: string | null;
+    n: number;
+    order: Order | null;
+    draft: Draft;
+    minute: number;
+  }>({
     id: null,
     n: 48217,
     order: null,
@@ -239,7 +245,14 @@ const Wordmark = () => (
   <span className="nk-word">
     <svg viewBox="0 0 22 22" aria-hidden="true">
       <rect width="22" height="22" rx="6" fill="currentColor" />
-      <path d="M6.500 15.500v-9l9 9v-9" fill="none" stroke="#fff" strokeWidth="2.400" strokeLinejoin="round" strokeLinecap="round" />
+      <path
+        d="M6.500 15.500v-9l9 9v-9"
+        fill="none"
+        stroke="#fff"
+        strokeWidth="2.400"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
     </svg>
     nordkaj
   </span>
@@ -338,7 +351,12 @@ function Home() {
         <CityMap frame={frame} pad={HOME_PAD} pickup={{ pt: PICKUP.pt, pulse: true }} vans={3} />
         <div className="nk-home__bar">
           <Wordmark />
-          <Pressable tour="avatar" className="nk-avatar" onPress={() => s.setTab("account")} aria-label="Konto">
+          <Pressable
+            tour="avatar"
+            className="nk-avatar"
+            onPress={() => s.setTab("account")}
+            aria-label="Konto"
+          >
             SH
           </Pressable>
         </div>
@@ -357,7 +375,9 @@ function Home() {
             className="nk-live"
             data-phase={order.phase}
             onPress={() =>
-              order.phase === "delivered" ? nav.push("pod", { id: order.id }) : nav.push("flow", { track: true })
+              order.phase === "delivered"
+                ? nav.push("pod", { id: order.id })
+                : nav.push("flow", { track: true })
             }
           >
             <span className="nk-live__top">
@@ -385,7 +405,12 @@ function Home() {
               </b>
             </span>
           </div>
-          <Pressable tour="new-dest" className="nk-stop nk-stop--to" feedback="dim" onPress={() => start(null)}>
+          <Pressable
+            tour="new-dest"
+            className="nk-stop nk-stop--to"
+            feedback="dim"
+            onPress={() => start(null)}
+          >
             <i data-k="to" />
             <span>
               <small>Til</small>
@@ -398,7 +423,13 @@ function Home() {
         <h2 className="nk-h2">Send igen</h2>
         <div className="nk-card nk-again">
           {PLACES.slice(0, 3).map((p) => (
-            <Pressable key={p.id} tour={`again-${p.id}`} className="nk-again__row" feedback="dim" onPress={() => start(p)}>
+            <Pressable
+              key={p.id}
+              tour={`again-${p.id}`}
+              className="nk-again__row"
+              feedback="dim"
+              onPress={() => start(p)}
+            >
               <span className="nk-mono">{p.name.replace(/[^A-ZÆØÅ]/g, "").slice(0, 2)}</span>
               <span className="nk-again__text">
                 <b>{p.name}</b>
@@ -453,7 +484,9 @@ function Flow({ params }: { params?: { track?: boolean; search?: boolean } }) {
     const { order: o, place: p, overview: wide } = view.current;
     if (!o) {
       return {
-        view: p ? fit(p.route.pts, STAGE, PAD_COMPOSE, 1.05, 34) : { cx: PICKUP.pt[0], cy: PICKUP.pt[1], scale: 1 },
+        view: p
+          ? fit(p.route.pts, STAGE, PAD_COMPOSE, 1.05, 34)
+          : { cx: PICKUP.pt[0], cy: PICKUP.pt[1], scale: 1 },
         vans: [null],
       };
     }
@@ -576,7 +609,12 @@ function Flow({ params }: { params?: { track?: boolean; search?: boolean } }) {
       />
       <span className="nk-flow__shade" />
 
-      <Pressable tour="flow-back" className="nk-fab nk-fab--back" onPress={nav.pop} aria-label="Tilbage">
+      <Pressable
+        tour="flow-back"
+        className="nk-fab nk-fab--back"
+        onPress={nav.pop}
+        aria-label="Tilbage"
+      >
         <BackIcon />
       </Pressable>
       {order && order.phase !== "scheduled" && order.phase !== "searching" && (
@@ -611,7 +649,12 @@ function Flow({ params }: { params?: { track?: boolean; search?: boolean } }) {
                 </b>
               </span>
             </div>
-            <Pressable tour="dest" className="nk-stop nk-stop--to" feedback="dim" onPress={openSearch}>
+            <Pressable
+              tour="dest"
+              className="nk-stop nk-stop--to"
+              feedback="dim"
+              onPress={openSearch}
+            >
               <i data-k="to" />
               <span>
                 <small>Til</small>
@@ -667,8 +710,12 @@ function Flow({ params }: { params?: { track?: boolean; search?: boolean } }) {
                       <>
                         <Roll value={priceFor(s.draft.size, w.id, place.km)} /> kr
                       </>
+                    ) : w.add > 0 ? (
+                      `+${w.add} kr`
+                    ) : w.add < 0 ? (
+                      `−${-w.add} kr`
                     ) : (
-                      (w.add > 0 ? `+${w.add} kr` : w.add < 0 ? `−${-w.add} kr` : "")
+                      ""
                     )}
                   </em>
                 </Pressable>
@@ -677,7 +724,12 @@ function Flow({ params }: { params?: { track?: boolean; search?: boolean } }) {
           </div>
         </Scroll>
         <div className="nk-panel__cta">
-          <Pressable tour="continue" className="nk-btn" disabled={!place} onPress={() => setConfirming(true)}>
+          <Pressable
+            tour="continue"
+            className="nk-btn"
+            disabled={!place}
+            onPress={() => setConfirming(true)}
+          >
             {place ? (
               <>
                 Fortsæt
@@ -753,7 +805,7 @@ function Flow({ params }: { params?: { track?: boolean; search?: boolean } }) {
 
             {order.phase !== "searching" && order.phase !== "scheduled" && (
               <div className="nk-driver">
-                <span className="nk-driver__face" />
+                <span className="nk-driver__face">MR</span>
                 <span className="nk-driver__text">
                   <b>{DRIVER.name}</b>
                   <small>
@@ -765,7 +817,12 @@ function Flow({ params }: { params?: { track?: boolean; search?: boolean } }) {
                     <CheckIcon />
                   </span>
                 ) : (
-                  <Pressable tour="msg" className="nk-round" onPress={() => setChat(true)} aria-label="Skriv til chaufføren">
+                  <Pressable
+                    tour="msg"
+                    className="nk-round"
+                    onPress={() => setChat(true)}
+                    aria-label="Skriv til chaufføren"
+                  >
                     <ChatIcon />
                     {reply && <i />}
                   </Pressable>
@@ -791,7 +848,11 @@ function Flow({ params }: { params?: { track?: boolean; search?: boolean } }) {
             )}
 
             {order.phase === "delivered" && (
-              <Pressable tour="pod-open" className="nk-btn nk-btn--in" onPress={() => nav.push("pod", { id: order.id })}>
+              <Pressable
+                tour="pod-open"
+                className="nk-btn nk-btn--in"
+                onPress={() => nav.push("pod", { id: order.id })}
+              >
                 Se leveringsbevis
               </Pressable>
             )}
@@ -809,7 +870,12 @@ function Flow({ params }: { params?: { track?: boolean; search?: boolean } }) {
       <Sheet open={search} onClose={() => setSearch(false)} detent="large" className="nk-sheet">
         <div className="nk-sheet__head">
           <h3>Modtager</h3>
-          <Pressable tour="search-close" className="nk-x" onPress={() => setSearch(false)} aria-label="Luk">
+          <Pressable
+            tour="search-close"
+            className="nk-x"
+            onPress={() => setSearch(false)}
+            aria-label="Luk"
+          >
             <CloseIcon />
           </Pressable>
         </div>
@@ -827,7 +893,12 @@ function Flow({ params }: { params?: { track?: boolean; search?: boolean } }) {
             aria-label="Søg modtager"
           />
           {query && (
-            <Pressable className="nk-field__clear" sound={false} onPress={() => setQuery("")} aria-label="Ryd">
+            <Pressable
+              className="nk-field__clear"
+              sound={false}
+              onPress={() => setQuery("")}
+              aria-label="Ryd"
+            >
               <CloseIcon />
             </Pressable>
           )}
@@ -910,7 +981,12 @@ function Flow({ params }: { params?: { track?: boolean; search?: boolean } }) {
                 <dd>{kr(price * 1.25)} kr</dd>
               </div>
             </dl>
-            <Pressable tour="confirm" className="nk-btn nk-btn--in" disabled={busy} onPress={submit}>
+            <Pressable
+              tour="confirm"
+              className="nk-btn nk-btn--in"
+              disabled={busy}
+              onPress={submit}
+            >
               {busy ? <i className="nk-spin" /> : "Bestil afhentning"}
             </Pressable>
           </div>
@@ -922,7 +998,12 @@ function Flow({ params }: { params?: { track?: boolean; search?: boolean } }) {
         <div className="nk-chat">
           <div className="nk-sheet__head">
             <h3>Besked til {DRIVER.first}</h3>
-            <Pressable tour="chat-close" className="nk-x" onPress={() => setChat(false)} aria-label="Luk">
+            <Pressable
+              tour="chat-close"
+              className="nk-x"
+              onPress={() => setChat(false)}
+              aria-label="Luk"
+            >
               <CloseIcon />
             </Pressable>
           </div>
@@ -942,7 +1023,14 @@ function Flow({ params }: { params?: { track?: boolean; search?: boolean } }) {
           ) : (
             <div className="nk-quick">
               {QUICK.map((q, i) => (
-                <Pressable key={q} tour={`quick-${i}`} className="nk-quick__row" feedback="dim" sound={false} onPress={() => send(q)}>
+                <Pressable
+                  key={q}
+                  tour={`quick-${i}`}
+                  className="nk-quick__row"
+                  feedback="dim"
+                  sound={false}
+                  onPress={() => send(q)}
+                >
                   {q}
                   <ChevronIcon />
                 </Pressable>
@@ -994,9 +1082,30 @@ function Pod({ params }: { params: { id: string } }) {
   return (
     <div className="nk-pod">
       <div className="nk-pod__nav">
-        <NavBar title="Leveringsbevis" large={false} back="Tilbage" trailing={<span className="nk-pod__share"><ShareIcon /></span>} />
-        <Pressable tour="pod-back" className="nk-hit nk-hit--left" feedback="none" onPress={nav.pop} aria-label="Tilbage" />
-        <Pressable tour="pod-share" className="nk-hit nk-hit--right" feedback="none" onPress={() => setShare(true)} aria-label="Del" />
+        <NavBar
+          title="Leveringsbevis"
+          large={false}
+          back="Tilbage"
+          trailing={
+            <span className="nk-pod__share">
+              <ShareIcon />
+            </span>
+          }
+        />
+        <Pressable
+          tour="pod-back"
+          className="nk-hit nk-hit--left"
+          feedback="none"
+          onPress={nav.pop}
+          aria-label="Tilbage"
+        />
+        <Pressable
+          tour="pod-share"
+          className="nk-hit nk-hit--right"
+          feedback="none"
+          onPress={() => setShare(true)}
+          aria-label="Del"
+        />
       </div>
 
       <Scroll className="nk-pod__scroll">
@@ -1035,7 +1144,9 @@ function Pod({ params }: { params: { id: string } }) {
         <div className="nk-card nk-rate">
           <p>
             <b>Hvordan gik leveringen?</b>
-            <small>{stars ? `Tak. ${DRIVER.first} får din vurdering.` : `${DRIVER.name} kørte for dig`}</small>
+            <small>
+              {stars ? `Tak. ${DRIVER.first} får din vurdering.` : `${DRIVER.name} kørte for dig`}
+            </small>
           </p>
           <div className="nk-stars">
             {[1, 2, 3, 4, 5].map((n) => (
@@ -1126,13 +1237,24 @@ function Pod({ params }: { params: { id: string } }) {
         <div className="nk-share">
           <div className="nk-sheet__head">
             <h3>Del leveringsbevis</h3>
-            <Pressable tour="share-close" className="nk-x" onPress={() => setShare(false)} aria-label="Luk">
+            <Pressable
+              tour="share-close"
+              className="nk-x"
+              onPress={() => setShare(false)}
+              aria-label="Luk"
+            >
               <CloseIcon />
             </Pressable>
           </div>
           <div className="nk-quick">
             {SHARE.map(({ id, label, icon: Icon, done }) => (
-              <Pressable key={id} tour={`share-${id}`} className="nk-quick__row" feedback="dim" onPress={() => shared(done)}>
+              <Pressable
+                key={id}
+                tour={`share-${id}`}
+                className="nk-quick__row"
+                feedback="dim"
+                onPress={() => shared(done)}
+              >
                 <span>
                   <Icon />
                   {label}
@@ -1163,7 +1285,11 @@ function Shipments() {
   const [filter, setFilter] = useState<Filter>("all");
 
   const list = s.shipments.filter((x) =>
-    filter === "all" ? true : filter === "done" ? x.status === "delivered" : x.status !== "delivered",
+    filter === "all"
+      ? true
+      : filter === "done"
+        ? x.status === "delivered"
+        : x.status !== "delivered",
   );
   const days = [...new Set(list.map((x) => x.day))];
   const extra = s.shipments.length - HISTORY.length;
@@ -1204,7 +1330,10 @@ function Shipments() {
             </span>
             <span className="nk-month__bars" aria-hidden="true">
               {WEEKS.map((h, i) => (
-                <i key={i} style={{ height: `${(i === 3 ? Math.min(1, h + extra * 0.05) : h) * 100}%` }} />
+                <i
+                  key={i}
+                  style={{ height: `${(i === 3 ? Math.min(1, h + extra * 0.05) : h) * 100}%` }}
+                />
               ))}
             </span>
           </div>
@@ -1224,11 +1353,19 @@ function Shipments() {
                     feedback="dim"
                     data-status={x.status}
                     onPress={() =>
-                      x.status === "delivered" ? nav.push("pod", { id: x.id }) : nav.push("flow", { track: true })
+                      x.status === "delivered"
+                        ? nav.push("pod", { id: x.id })
+                        : nav.push("flow", { track: true })
                     }
                   >
                     <span className="nk-item__icon">
-                      {x.status === "delivered" ? <CheckIcon /> : x.status === "live" ? <VanIcon /> : <ClockIcon />}
+                      {x.status === "delivered" ? (
+                        <CheckIcon />
+                      ) : x.status === "live" ? (
+                        <VanIcon />
+                      ) : (
+                        <ClockIcon />
+                      )}
                     </span>
                     <span className="nk-item__text">
                       <b>{x.name}</b>
@@ -1393,7 +1530,7 @@ const tour: TourStep[] = [
   { do: "waitFor", target: "pod-open", timeout: 40000 },
 
   { do: "chapter", id: "delivered" },
-  { do: "wait", ms: 3200 },
+  { do: "wait", ms: 3800 },
   { do: "tap", target: "pod-open" },
   { do: "wait", ms: 3600 },
   { do: "tap", target: "star-5" },
@@ -1403,7 +1540,7 @@ const tour: TourStep[] = [
   { do: "tap", target: "pod-done" },
   { do: "wait", ms: 650 },
   { do: "tap", target: "tab-ship" },
-  { do: "wait", ms: 5600 },
+  { do: "wait", ms: 5000 },
 ];
 
 export const demo: DemoModule = {
