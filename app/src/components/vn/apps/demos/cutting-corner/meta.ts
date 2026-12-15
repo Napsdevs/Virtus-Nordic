@@ -31,6 +31,9 @@ export const meta: DemoMeta = {
     "--app-font-ui": '"Jost", "Segoe UI", sans-serif',
   } as CSSProperties,
   world: { base: "#120d0a", ink: "#f2e7d8", accent: "#c98a4b", tone: "dark" },
-  backdrop: { poster: "/apps/cutting-corner/backdrop.jpg" },
+  backdrop: {
+    poster: "/apps/cutting-corner/backdrop.jpg",
+    video: "/apps/cutting-corner/backdrop.mp4",
+  },
   statusBar: "light",
 };
