@@ -145,7 +145,10 @@ type Day = {
   open: number;
 };
 
-const isClosed = (d: Date) => d.getDay() === 0 || d.getDay() === 6;
+/** Month-day pairs the shop is taken to be closed on: Christmas and New Year. */
+const HOLIDAYS = ["12-24", "12-25", "12-26", "12-31", "1-1"];
+const isClosed = (d: Date) =>
+  d.getDay() === 0 || d.getDay() === 6 || HOLIDAYS.includes(`${d.getMonth() + 1}-${d.getDate()}`);
 
 function buildDays(): Day[] {
   const base = new Date();
@@ -797,6 +800,8 @@ function VisitsScreen() {
     ].map((v) => {
       const date = new Date(base);
       date.setDate(base.getDate() - v.ago);
+      // A visit can only have happened on a day the shop was open.
+      while (isClosed(date)) date.setDate(date.getDate() - 1);
       return { ...v, date };
     });
   }, [days]);
@@ -1404,7 +1409,9 @@ const tour: TourStep[] = [
   { do: "wait", ms: 1300 },
   { do: "tap", target: "move" },
   { do: "wait", ms: 1000 },
-  { do: "tap", target: "mday-3" },
+  // Any seven days hold at least three open ones, even over Christmas and New
+  // Year, so the script only ever asks for open days 0 to 2.
+  { do: "tap", target: "mday-2" },
   { do: "wait", ms: 700 },
   { do: "tap", target: "mslot-1115" },
   { do: "waitFor", target: "moved" },
