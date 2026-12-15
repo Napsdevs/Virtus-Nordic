@@ -35,10 +35,10 @@ function scoopPlaces(container: Container, n: number): Place[] {
   const base = CUP.h - 62;
   if (n === 1) return [{ x: 0, y: base, w: 150, r: -2 }];
   const pair: Place[] = [
-    { x: -36, y: base, w: 138, r: -6 },
-    { x: 36, y: base + 4, w: 138, r: 7 },
+    { x: -31, y: base, w: 132, r: -6 },
+    { x: 31, y: base + 4, w: 132, r: 7 },
   ];
-  return n === 2 ? pair : [...pair, { x: 2, y: base + 74, w: 138, r: -2 }];
+  return n === 2 ? pair : [...pair, { x: 2, y: base + 72, w: 136, r: -2 }];
 }
 
 export function layoutOf(build: Build) {
@@ -50,7 +50,6 @@ export function layoutOf(build: Build) {
   if (n > 0) {
     const top = scoops[n - 1];
     surface = top.y + top.w * ASPECT;
-    if (container === "baeger" && n === 2) surface -= 26;
   }
   const lean = n > 0 ? scoops[n - 1].x : 0;
   let top = surface;
@@ -68,24 +67,18 @@ export function layoutOf(build: Build) {
 
 /* Sprinkles: a fixed scatter over a dome, so they look the same every time. */
 const SPRINKLE_COLOURS = ["#e0457b", "#f6c531", "#8bc34a", "#fff7ec", "#59b7e8", "#7a4a2b"];
-const SPRINKLES = (() => {
-  let seed = 7;
-  const rnd = () => {
-    seed = (seed * 16807) % 2147483647;
-    return seed / 2147483647;
+const SPRINKLES = Array.from({ length: 32 }, (_, i) => {
+  // Golden-ratio steps spread them evenly without a visible pattern.
+  const x = (((i + 1) * 0.618034) % 1) * 2 - 1;
+  const depth = ((i + 1) * 0.381966 * 1.7) % 1;
+  return {
+    x: 50 + x * 43,
+    y: 8 + x * x * 44 + depth * 40,
+    rot: (i * 67) % 180,
+    colour: SPRINKLE_COLOURS[i % SPRINKLE_COLOURS.length],
+    delay: (i * 53) % 240,
   };
-  return Array.from({ length: 26 }, (_, i) => {
-    const x = (rnd() - 0.5) * 2; // -1..1
-    const depth = rnd();
-    return {
-      x: 50 + x * 44,
-      y: 10 + x * x * 46 + depth * 34,
-      rot: Math.round(rnd() * 180),
-      colour: SPRINKLE_COLOURS[i % SPRINKLE_COLOURS.length],
-      delay: Math.round(rnd() * 220),
-    };
-  });
-})();
+});
 
 function Krymmel() {
   return (

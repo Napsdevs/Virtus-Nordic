@@ -52,7 +52,7 @@ function App() {
 const tour: TourStep[] = [
   { do: "chapter", id: "flavours" },
   { do: "wait", ms: 1700 },
-  { do: "scroll", target: "filter-sorbet", align: "start" },
+  { do: "scroll", target: "filter-sorbet", align: "center" },
   { do: "wait", ms: 500 },
   { do: "tap", target: "filter-sorbet" },
   { do: "wait", ms: 1200 },
@@ -86,9 +86,9 @@ const tour: TourStep[] = [
   { do: "chapter", id: "order" },
   { do: "tap", target: "pay-confirm" },
   { do: "waitFor", target: "ticket-ready", timeout: 12000 },
-  { do: "wait", ms: 2600 },
+  { do: "wait", ms: 2000 },
   { do: "waitFor", target: "see-stamp", timeout: 9000 },
-  { do: "wait", ms: 1500 },
+  { do: "wait", ms: 1700 },
 
   { do: "chapter", id: "club" },
   { do: "tap", target: "see-stamp" },

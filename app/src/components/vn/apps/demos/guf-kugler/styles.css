@@ -2068,3 +2068,16 @@
   height: 17px;
   fill: currentColor;
 }
+
+/* Content fades out under the status bar instead of being cut by it. */
+.demo-guf-kugler .gf-pane::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  height: 16px;
+  background: linear-gradient(var(--app-bg), transparent);
+  pointer-events: none;
+}

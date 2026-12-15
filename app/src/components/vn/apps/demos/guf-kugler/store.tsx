@@ -68,18 +68,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setStamps(0);
         setShown(0);
       }
+      // Kept short on purpose: the device hands the app back to the tour after
+      // nine untouched seconds, and a visitor's own order should finish first.
       const step = (status: OrderStatus) =>
         setOrder((o) => (o && o.no === no ? { ...o, status } : o));
-      after(2300, () => {
+      after(1600, () => {
         step(1);
         play("pop", { volume: 0.5 });
       });
-      after(5400, () => {
+      after(3600, () => {
         step(2);
         play("ready");
         notify({ title: "Din is er klar", body: `Ordre ${no} står klar ved lugen i Bispensgade.` });
       });
-      after(9200, () => {
+      after(6000, () => {
         step(3);
         play("crunch", { volume: 0.7 });
         setStamps((n) => Math.min(CARD_SIZE, n + 1));

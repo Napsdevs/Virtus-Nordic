@@ -61,10 +61,10 @@ export function CheckoutScreen({ params }: { params: Params }) {
   const confirm = () => {
     if (pay !== "idle") return;
     setPay("busy");
-    after(1150, () => {
+    after(900, () => {
       setPay("done");
       play("success");
-      after(850, () => {
+      after(700, () => {
         setSheet(false);
         placeOrder({ build, total: price.total, slot: slotLabel, free });
         nav.push("ticket", { fresh: true });
