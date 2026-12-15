@@ -2,6 +2,7 @@
 @import "./styles/applications.css";
 @import "./styles/ios-kit.css";
 @import "./styles/demos.css";
+@import "./styles/demo-kit.css";
 @source "../src";
 
 @theme {

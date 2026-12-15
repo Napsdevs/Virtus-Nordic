@@ -1,0 +1,295 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   LIVE DEMO KIT
+
+   Styles for components/vn/apps/kit: the interactive phone and the primitives
+   every live demo shares. Scoped under .vn-live (the device) and .k-root (the
+   390 x 844 stage), so nothing here reaches the site's own chrome or the
+   static concept screens.
+
+   Each demo's own look lives beside its code in demos/<id>/styles.css, scoped
+   under .demo-<id>.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.vn-live .vn-screen {
+  /* The stage is an app, not a picture: no text selection, no tap highlight,
+     no double-tap zoom. */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: opacity 0.22s ease;
+}
+
+/* While the tour fast-forwards to a chapter the stage is hidden and all CSS
+   motion is collapsed, so the app arrives in its final state in one frame. */
+.vn-live[data-instant="true"] .vn-screen {
+  opacity: 0;
+  transition: none;
+}
+.vn-live[data-instant="true"] .k-root *,
+.vn-live[data-instant="true"] .k-root *::before,
+.vn-live[data-instant="true"] .k-root *::after {
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+  scroll-behavior: auto !important;
+}
+
+.k-root {
+  position: relative;
+}
+.k-root button {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.k-root input,
+.k-root textarea {
+  font: inherit;
+  color: inherit;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.k-app {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.k-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  overflow: hidden;
+}
+.k-overlay > * {
+  pointer-events: auto;
+}
+
+/* ───────────────────────────── press feedback ──────────────────────────── */
+
+.k-press {
+  transition:
+    transform 0.16s cubic-bezier(0.3, 0.7, 0.3, 1),
+    opacity 0.16s ease;
+}
+.k-press[data-feedback="scale"]:active,
+.k-press[data-feedback="scale"][data-pressed="true"] {
+  transform: scale(0.965);
+  transition-duration: 0.06s;
+}
+.k-press[data-feedback="dim"]:active,
+.k-press[data-feedback="dim"][data-pressed="true"] {
+  opacity: 0.55;
+  transition-duration: 0.04s;
+}
+.k-press:disabled {
+  cursor: default;
+}
+.k-press:focus-visible {
+  outline: 2px solid var(--app-accent);
+  outline-offset: 2px;
+}
+
+/* ───────────────────────────── the touch point ─────────────────────────── */
+
+.k-pointer {
+  position: absolute;
+  top: -22px;
+  left: -22px;
+  z-index: 60;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: rgba(96, 102, 116, 0.3);
+  box-shadow:
+    0 0 0 1px rgba(20, 24, 30, 0.14),
+    0 6px 16px -4px rgba(20, 24, 30, 0.3),
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.7);
+  backdrop-filter: saturate(140%) blur(1.5px);
+  -webkit-backdrop-filter: saturate(140%) blur(1.5px);
+  transition-property: transform, opacity, scale;
+  transition-timing-function: cubic-bezier(0.45, 0.05, 0.2, 1), ease, ease;
+  transition-duration: 0.5s, 0.25s, 0.12s;
+  will-change: transform;
+}
+.k-pointer[data-show="true"] {
+  opacity: 1;
+}
+.k-pointer[data-down="true"] {
+  scale: 0.78;
+}
+
+/* ─────────────────────────────── navigation ────────────────────────────── */
+
+.k-stack {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.k-stack__screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--app-bg);
+  box-shadow: -1px 0 0 rgba(0, 0, 0, 0.06);
+  will-change: transform;
+}
+.k-stack__dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.12);
+  pointer-events: none;
+}
+
+.k-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.k-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.k-tabs .ios-tab {
+  position: relative;
+  height: 100%;
+  justify-content: flex-start;
+}
+.k-tabs__badge {
+  position: absolute;
+  top: -3px;
+  left: calc(50% + 6px);
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #ff3b30;
+  color: #fff;
+  font-style: normal;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* ───────────────────────────────── sheet ───────────────────────────────── */
+
+.k-sheet__scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.38);
+}
+.k-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: calc(100% - 54px);
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 34px;
+  border-radius: 22px 22px 0 0;
+  background: var(--app-surface, #fff);
+  color: var(--app-ink);
+  box-shadow: 0 -12px 40px -12px rgba(0, 0, 0, 0.3);
+  touch-action: none;
+}
+/* Extends the sheet's colour below the glass so the spring overshoot never
+   shows the screen behind it. */
+.k-sheet::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 200px;
+  background: inherit;
+}
+.k-sheet[data-detent="large"] {
+  height: calc(100% - 54px);
+}
+.k-sheet__grabber {
+  flex: none;
+  align-self: center;
+  width: 36px;
+  height: 5px;
+  margin: 6px 0 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--app-ink) 22%, transparent);
+}
+
+/* ─────────────────────────── notification banner ───────────────────────── */
+
+.k-banner {
+  position: absolute;
+  top: 48px;
+  left: 8px;
+  right: 8px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 24px;
+  background: rgba(245, 245, 247, 0.82);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  box-shadow: 0 10px 34px -8px rgba(0, 0, 0, 0.32);
+  color: #111;
+  font-family: var(--ios-font);
+  cursor: pointer;
+}
+.k-banner__icon {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  background: var(--app-icon, var(--app-accent));
+  background-size: cover;
+}
+.k-banner__text {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  font-size: 15px;
+  line-height: 20px;
+}
+.k-banner__text b {
+  font-weight: 600;
+}
+.k-banner__app {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  line-height: 16px;
+  color: rgba(60, 60, 67, 0.6);
+}
+.k-banner__app i {
+  font-style: normal;
+}
+
+/* The tour never moves by itself for someone who asked for less motion, but a
+   visitor can still drive the app; keep its own transitions short. */
+@media (prefers-reduced-motion: reduce) {
+  .k-pointer {
+    display: none;
+  }
+}

@@ -1,0 +1,179 @@
+/* Kit reference app. Scoped under .demo-_reference; every demo scopes its
+   styles the same way, under its own .demo-<id>. */
+.demo-_reference .rf-tab {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.demo-_reference .rf-tab[hidden] {
+  display: none;
+}
+.demo-_reference .rf-list {
+  margin: 8px 16px;
+  border-radius: 14px;
+  background: var(--app-surface);
+  overflow: hidden;
+}
+.demo-_reference .rf-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 0.5px solid var(--app-line);
+  font-size: 17px;
+}
+.demo-_reference .rf-row span {
+  display: flex;
+  flex-direction: column;
+}
+.demo-_reference .rf-row b {
+  font-weight: 600;
+}
+.demo-_reference .rf-row small {
+  font-size: 13px;
+  color: var(--app-ink-soft);
+}
+.demo-_reference .rf-row em {
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  color: var(--app-accent);
+  font-weight: 600;
+}
+.demo-_reference .rf-back {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 110px;
+  height: 44px;
+  z-index: 2;
+}
+.demo-_reference .rf-hero {
+  display: grid;
+  place-items: center;
+  height: 280px;
+}
+.demo-_reference .rf-cup {
+  width: 96px;
+  height: 110px;
+  border-radius: 10px 10px 34px 34px;
+  background: linear-gradient(160deg, #fff, #eadfd3);
+  box-shadow: 0 24px 40px -18px rgba(42, 33, 27, 0.45);
+  transition: scale 0.45s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.demo-_reference .rf-cup[data-size="1"] {
+  scale: 1.18;
+}
+.demo-_reference .rf-cup[data-size="2"] {
+  scale: 1.36;
+}
+.demo-_reference .rf-sizes {
+  display: flex;
+  gap: 4px;
+  margin: 0 16px;
+  padding: 3px;
+  border-radius: 11px;
+  background: rgba(42, 33, 27, 0.08);
+}
+.demo-_reference .rf-size {
+  flex: 1;
+  padding: 8px 0;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 500;
+  transition: background 0.2s;
+}
+.demo-_reference .rf-size[data-on="true"] {
+  background: var(--app-surface);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+.demo-_reference .rf-cta {
+  flex: none;
+  display: grid;
+  place-items: center;
+  margin: 12px 16px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--app-accent);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 600;
+  text-align: center;
+}
+.demo-_reference .rf-sheet {
+  padding: 8px 4px 0;
+}
+.demo-_reference .rf-sheet h3 {
+  margin: 0 16px 12px;
+  font-size: 22px;
+  font-weight: 700;
+}
+.demo-_reference .rf-sheet p {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 16px 8px;
+  font-size: 17px;
+}
+.demo-_reference .rf-sheet .rf-cta {
+  width: calc(100% - 32px);
+}
+.demo-_reference .rf-spin {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  animation: rf-spin 0.7s linear infinite;
+}
+@keyframes rf-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+.demo-_reference .rf-done {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+}
+.demo-_reference .rf-done h2 {
+  margin: 14px 0 0;
+  font-size: 24px;
+  font-weight: 700;
+}
+.demo-_reference .rf-done p {
+  margin: 0;
+  color: var(--app-ink-soft);
+}
+.demo-_reference .rf-check {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--app-accent)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E")
+    center / 40px no-repeat;
+  animation: rf-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+@keyframes rf-pop {
+  from {
+    scale: 0.4;
+    opacity: 0;
+  }
+}
+.demo-_reference .rf-link {
+  margin-top: 18px;
+  color: var(--app-accent);
+  font-size: 17px;
+  font-weight: 500;
+}
+.demo-_reference .rf-empty {
+  margin: 120px 0 0;
+  text-align: center;
+  color: var(--app-ink-soft);
+}

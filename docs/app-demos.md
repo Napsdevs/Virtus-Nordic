@@ -1,0 +1,92 @@
+# Live app demos
+
+The Applications page shows each concept as a running app inside the phone, not
+a picture of one. A visitor can use it; left alone, a tour uses it for them.
+
+## Where things live
+
+| Path | What |
+| --- | --- |
+| `app/src/components/vn/apps/kit/` | The shared kit: `LiveDevice`, tour engine, sound, `Stack`, `Sheet`, `Tabs`, `Pressable`, `Scroll` |
+| `app/src/styles/demo-kit.css` | Kit styles |
+| `app/src/components/vn/apps/demos/<id>/meta.ts` | Page-facing data for one demo. No component imports |
+| `app/src/components/vn/apps/demos/<id>/index.tsx` | The app, its tour and its sounds. Loaded on demand |
+| `app/src/components/vn/apps/demos/<id>/styles.css` | The demo's look, scoped under `.demo-<id>` |
+| `app/public/apps/<id>/` | Backdrop, imagery and `sfx/` for one demo |
+| `app/src/lib/app-demos.ts` | Registry: `DEMOS` (metas) and `DEMO_LOADERS` |
+| `app/src/components/vn/apps/demos/_reference/` | A small app that uses every kit feature once. Read it first |
+| `/lab/demo?app=<id>` | The bench: one demo with play, pause, restart, chapter and sound controls |
+
+Demo ids: `guf-kugler`, `cutting-corner`, `nordkaj`, `el-service`, `fysioterapi`.
+
+## Rules for a demo
+
+1. **It is an app.** Real navigation (`Stack`), real state, every visible
+   control does something. Nothing in the glass explains the concept, the
+   design or the technology: the only text is text a shipped app would show.
+   In-app copy is Danish.
+2. **Authored at 390 x 844** in px, on the iOS metrics in `ios-kit.css`
+   (`StatusBar`, `NavBar`, `HomeIndicator` from `apps/ios`). The device scales
+   the stage; never use viewport units or media queries inside a demo.
+3. **Everything tappable is a `Pressable`** (or a real `<button>`/`<input>`)
+   with a `tour="name"` when the tour needs it.
+4. **No `setTimeout`/`setInterval`.** Use `useDemo().after(ms, fn)` or
+   `useAfter`. Jumping to a chapter replays the script with time collapsed,
+   and only kit timers collapse. Purely decorative motion (CSS, `motion`,
+   `requestAnimationFrame`) is exempt.
+5. **Scroll with `Scroll`**, so the tour can scroll it and the page does not
+   scroll when the app hits an end.
+6. **Sheets and anything above the tab bar** go through `Sheet`, which portals
+   into the device overlay.
+7. **Sound** through `useDemo().play(name)`. Built in: `tap`, `tick`, `pop`,
+   `swoosh`, `sheet`, `success`, `error`, `notify`. Register samples in the
+   module's `sounds` (`{ name: "/apps/<id>/sfx/file.mp3" }`); a sample named
+   like a built-in replaces it for that demo. Keep each file small (mono,
+   under about 40 KB) and the set under about 250 KB.
+8. **Scope every style** under `.demo-<id>` with a short class prefix. Use the
+   `--app-*` properties from the meta's `theme` for colour and type.
+9. **Stay in your folder.** A demo only edits `demos/<id>/` and
+   `public/apps/<id>/`. Kit changes go through the integration branch owner.
+10. **No real brands** other than the business the concept is for: no payment
+    marks, map provider tiles, or third-party logos. Draw maps and pay sheets.
+
+## The tour
+
+`tour` is a flat list of steps acting on `data-tour` targets:
+
+```ts
+{ do: "chapter", id: "build" }            // must match a chapter id in meta.ts
+{ do: "tap", target: "flavour-pistacie" }
+{ do: "wait", ms: 1200 }
+{ do: "waitFor", target: "order-ready" }  // something that arrives after a delay
+{ do: "type", target: "address", text: "Vesterbro 44" }
+{ do: "scroll", target: "club-card" }
+{ do: "set", target: "pain", from: 0.2, to: 0.6, over: 900 }  // see useTourValue
+```
+
+- Aim for 35 to 50 seconds, four or five chapters, ending on a screen worth
+  resting on (the loop restarts after a short pause).
+- The script must be deterministic: the same taps always produce the same
+  screens, at real speed and collapsed. Test every chapter button on the bench.
+- When a visitor touches the glass the tour stops; after nine quiet seconds it
+  restarts from the top of the chapter it was in, on a fresh app.
+
+## Using a demo on a page
+
+```tsx
+const meta = findDemo(id);                      // static, SSR-safe
+const { demo } = await DEMO_LOADERS[id]();      // lazy
+<LiveDevice key={meta.id} ref={handle} meta={meta} module={demo} width={320}
+            label={meta.name} onState={setTourState} />
+// handle: play(), pause(), restart(), goTo(chapterId)
+// tourState: { status, chapter, progress }
+```
+
+`meta.world` gives the page its colours for that demo, `meta.backdrop` the
+poster (and optional video loop). `useSoundMuted()` backs the sound toggle.
+
+## Checking work
+
+From `app/`: `bun install`, `npx tsc --noEmit`, `npx vite build`, then
+`npx vite preview` and open `/lab/demo?app=<id>`. Useful bench params:
+`?chapter=<id>` (start there), `?auto=0`, `?w=<px>`, `?bare=1`.

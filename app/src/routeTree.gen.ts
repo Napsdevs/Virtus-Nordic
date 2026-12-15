@@ -9,51 +9,32 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as YdelserRouteImport } from './routes/ydelser'
-import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
-import { Route as OmRouteImport } from './routes/om'
-import { Route as KontaktRouteImport } from './routes/kontakt'
-import { Route as ApplikationerRouteImport } from './routes/applikationer'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as UnruledIndexRouteImport } from './routes/unruled/index'
-import { Route as EnIndexRouteImport } from './routes/en/index'
-import { Route as UnruledTermsRouteImport } from './routes/unruled/terms'
-import { Route as UnruledPrivacyRouteImport } from './routes/unruled/privacy'
-import { Route as LabOrbitRouteImport } from './routes/lab/orbit'
-import { Route as EnServicesRouteImport } from './routes/en/services'
-import { Route as EnContactRouteImport } from './routes/en/contact'
-import { Route as EnApplicationsRouteImport } from './routes/en/applications'
-import { Route as EnAboutRouteImport } from './routes/en/about'
-import { Route as DemoVaekstRouteImport } from './routes/demo/vaekst'
-import { Route as DemoFlowRouteImport } from './routes/demo/flow'
-import { Route as DemoAgentRouteImport } from './routes/demo/agent'
-import { Route as ApiHitRouteImport } from './routes/api/hit'
+import { Route as ApplikationerRouteImport } from './routes/applikationer'
+import { Route as KontaktRouteImport } from './routes/kontakt'
+import { Route as OmRouteImport } from './routes/om'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as YdelserRouteImport } from './routes/ydelser'
 import { Route as ApiBookRouteImport } from './routes/api/book'
+import { Route as ApiHitRouteImport } from './routes/api/hit'
+import { Route as DemoAgentRouteImport } from './routes/demo/agent'
+import { Route as DemoFlowRouteImport } from './routes/demo/flow'
+import { Route as DemoVaekstRouteImport } from './routes/demo/vaekst'
+import { Route as EnIndexRouteImport } from './routes/en/index'
+import { Route as EnAboutRouteImport } from './routes/en/about'
+import { Route as EnApplicationsRouteImport } from './routes/en/applications'
+import { Route as EnContactRouteImport } from './routes/en/contact'
+import { Route as EnServicesRouteImport } from './routes/en/services'
+import { Route as LabDemoRouteImport } from './routes/lab/demo'
+import { Route as LabOrbitRouteImport } from './routes/lab/orbit'
+import { Route as UnruledIndexRouteImport } from './routes/unruled/index'
+import { Route as UnruledPrivacyRouteImport } from './routes/unruled/privacy'
+import { Route as UnruledTermsRouteImport } from './routes/unruled/terms'
 
-const YdelserRoute = YdelserRouteImport.update({
-  id: '/ydelser',
-  path: '/ydelser',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
-  id: '/sitemap.xml',
-  path: '/sitemap.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
-  id: '/robots.txt',
-  path: '/robots.txt',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OmRoute = OmRouteImport.update({
-  id: '/om',
-  path: '/om',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const KontaktRoute = KontaktRouteImport.update({
-  id: '/kontakt',
-  path: '/kontakt',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApplikationerRoute = ApplikationerRouteImport.update({
@@ -61,69 +42,34 @@ const ApplikationerRoute = ApplikationerRouteImport.update({
   path: '/applikationer',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const KontaktRoute = KontaktRouteImport.update({
+  id: '/kontakt',
+  path: '/kontakt',
   getParentRoute: () => rootRouteImport,
 } as any)
-const UnruledIndexRoute = UnruledIndexRouteImport.update({
-  id: '/unruled/',
-  path: '/unruled/',
+const OmRoute = OmRouteImport.update({
+  id: '/om',
+  path: '/om',
   getParentRoute: () => rootRouteImport,
 } as any)
-const EnIndexRoute = EnIndexRouteImport.update({
-  id: '/en/',
-  path: '/en/',
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
-const UnruledTermsRoute = UnruledTermsRouteImport.update({
-  id: '/unruled/terms',
-  path: '/unruled/terms',
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
-const UnruledPrivacyRoute = UnruledPrivacyRouteImport.update({
-  id: '/unruled/privacy',
-  path: '/unruled/privacy',
+const YdelserRoute = YdelserRouteImport.update({
+  id: '/ydelser',
+  path: '/ydelser',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LabOrbitRoute = LabOrbitRouteImport.update({
-  id: '/lab/orbit',
-  path: '/lab/orbit',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EnServicesRoute = EnServicesRouteImport.update({
-  id: '/en/services',
-  path: '/en/services',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EnContactRoute = EnContactRouteImport.update({
-  id: '/en/contact',
-  path: '/en/contact',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EnApplicationsRoute = EnApplicationsRouteImport.update({
-  id: '/en/applications',
-  path: '/en/applications',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EnAboutRoute = EnAboutRouteImport.update({
-  id: '/en/about',
-  path: '/en/about',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DemoVaekstRoute = DemoVaekstRouteImport.update({
-  id: '/demo/vaekst',
-  path: '/demo/vaekst',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DemoFlowRoute = DemoFlowRouteImport.update({
-  id: '/demo/flow',
-  path: '/demo/flow',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DemoAgentRoute = DemoAgentRouteImport.update({
-  id: '/demo/agent',
-  path: '/demo/agent',
+const ApiBookRoute = ApiBookRouteImport.update({
+  id: '/api/book',
+  path: '/api/book',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiHitRoute = ApiHitRouteImport.update({
@@ -131,9 +77,69 @@ const ApiHitRoute = ApiHitRouteImport.update({
   path: '/api/hit',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiBookRoute = ApiBookRouteImport.update({
-  id: '/api/book',
-  path: '/api/book',
+const DemoAgentRoute = DemoAgentRouteImport.update({
+  id: '/demo/agent',
+  path: '/demo/agent',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoFlowRoute = DemoFlowRouteImport.update({
+  id: '/demo/flow',
+  path: '/demo/flow',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoVaekstRoute = DemoVaekstRouteImport.update({
+  id: '/demo/vaekst',
+  path: '/demo/vaekst',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnIndexRoute = EnIndexRouteImport.update({
+  id: '/en/',
+  path: '/en/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnAboutRoute = EnAboutRouteImport.update({
+  id: '/en/about',
+  path: '/en/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnApplicationsRoute = EnApplicationsRouteImport.update({
+  id: '/en/applications',
+  path: '/en/applications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnContactRoute = EnContactRouteImport.update({
+  id: '/en/contact',
+  path: '/en/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnServicesRoute = EnServicesRouteImport.update({
+  id: '/en/services',
+  path: '/en/services',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LabDemoRoute = LabDemoRouteImport.update({
+  id: '/lab/demo',
+  path: '/lab/demo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LabOrbitRoute = LabOrbitRouteImport.update({
+  id: '/lab/orbit',
+  path: '/lab/orbit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UnruledIndexRoute = UnruledIndexRouteImport.update({
+  id: '/unruled/',
+  path: '/unruled/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UnruledPrivacyRoute = UnruledPrivacyRouteImport.update({
+  id: '/unruled/privacy',
+  path: '/unruled/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UnruledTermsRoute = UnruledTermsRouteImport.update({
+  id: '/unruled/terms',
+  path: '/unruled/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -154,6 +160,7 @@ export interface FileRoutesByFullPath {
   '/en/applications': typeof EnApplicationsRoute
   '/en/contact': typeof EnContactRoute
   '/en/services': typeof EnServicesRoute
+  '/lab/demo': typeof LabDemoRoute
   '/lab/orbit': typeof LabOrbitRoute
   '/unruled/privacy': typeof UnruledPrivacyRoute
   '/unruled/terms': typeof UnruledTermsRoute
@@ -177,6 +184,7 @@ export interface FileRoutesByTo {
   '/en/applications': typeof EnApplicationsRoute
   '/en/contact': typeof EnContactRoute
   '/en/services': typeof EnServicesRoute
+  '/lab/demo': typeof LabDemoRoute
   '/lab/orbit': typeof LabOrbitRoute
   '/unruled/privacy': typeof UnruledPrivacyRoute
   '/unruled/terms': typeof UnruledTermsRoute
@@ -201,6 +209,7 @@ export interface FileRoutesById {
   '/en/applications': typeof EnApplicationsRoute
   '/en/contact': typeof EnContactRoute
   '/en/services': typeof EnServicesRoute
+  '/lab/demo': typeof LabDemoRoute
   '/lab/orbit': typeof LabOrbitRoute
   '/unruled/privacy': typeof UnruledPrivacyRoute
   '/unruled/terms': typeof UnruledTermsRoute
@@ -226,6 +235,7 @@ export interface FileRouteTypes {
     | '/en/applications'
     | '/en/contact'
     | '/en/services'
+    | '/lab/demo'
     | '/lab/orbit'
     | '/unruled/privacy'
     | '/unruled/terms'
@@ -249,6 +259,7 @@ export interface FileRouteTypes {
     | '/en/applications'
     | '/en/contact'
     | '/en/services'
+    | '/lab/demo'
     | '/lab/orbit'
     | '/unruled/privacy'
     | '/unruled/terms'
@@ -272,6 +283,7 @@ export interface FileRouteTypes {
     | '/en/applications'
     | '/en/contact'
     | '/en/services'
+    | '/lab/demo'
     | '/lab/orbit'
     | '/unruled/privacy'
     | '/unruled/terms'
@@ -296,6 +308,7 @@ export interface RootRouteChildren {
   EnApplicationsRoute: typeof EnApplicationsRoute
   EnContactRoute: typeof EnContactRoute
   EnServicesRoute: typeof EnServicesRoute
+  LabDemoRoute: typeof LabDemoRoute
   LabOrbitRoute: typeof LabOrbitRoute
   UnruledPrivacyRoute: typeof UnruledPrivacyRoute
   UnruledTermsRoute: typeof UnruledTermsRoute
@@ -305,39 +318,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/ydelser': {
-      id: '/ydelser'
-      path: '/ydelser'
-      fullPath: '/ydelser'
-      preLoaderRoute: typeof YdelserRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sitemap.xml': {
-      id: '/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/robots.txt': {
-      id: '/robots.txt'
-      path: '/robots.txt'
-      fullPath: '/robots.txt'
-      preLoaderRoute: typeof RobotsDottxtRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/om': {
-      id: '/om'
-      path: '/om'
-      fullPath: '/om'
-      preLoaderRoute: typeof OmRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/kontakt': {
-      id: '/kontakt'
-      path: '/kontakt'
-      fullPath: '/kontakt'
-      preLoaderRoute: typeof KontaktRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/applikationer': {
@@ -347,95 +332,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApplikationerRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/kontakt': {
+      id: '/kontakt'
+      path: '/kontakt'
+      fullPath: '/kontakt'
+      preLoaderRoute: typeof KontaktRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/unruled/': {
-      id: '/unruled/'
-      path: '/unruled'
-      fullPath: '/unruled/'
-      preLoaderRoute: typeof UnruledIndexRouteImport
+    '/om': {
+      id: '/om'
+      path: '/om'
+      fullPath: '/om'
+      preLoaderRoute: typeof OmRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/en/': {
-      id: '/en/'
-      path: '/en'
-      fullPath: '/en/'
-      preLoaderRoute: typeof EnIndexRouteImport
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/unruled/terms': {
-      id: '/unruled/terms'
-      path: '/unruled/terms'
-      fullPath: '/unruled/terms'
-      preLoaderRoute: typeof UnruledTermsRouteImport
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/unruled/privacy': {
-      id: '/unruled/privacy'
-      path: '/unruled/privacy'
-      fullPath: '/unruled/privacy'
-      preLoaderRoute: typeof UnruledPrivacyRouteImport
+    '/ydelser': {
+      id: '/ydelser'
+      path: '/ydelser'
+      fullPath: '/ydelser'
+      preLoaderRoute: typeof YdelserRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/lab/orbit': {
-      id: '/lab/orbit'
-      path: '/lab/orbit'
-      fullPath: '/lab/orbit'
-      preLoaderRoute: typeof LabOrbitRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/en/services': {
-      id: '/en/services'
-      path: '/en/services'
-      fullPath: '/en/services'
-      preLoaderRoute: typeof EnServicesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/en/contact': {
-      id: '/en/contact'
-      path: '/en/contact'
-      fullPath: '/en/contact'
-      preLoaderRoute: typeof EnContactRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/en/applications': {
-      id: '/en/applications'
-      path: '/en/applications'
-      fullPath: '/en/applications'
-      preLoaderRoute: typeof EnApplicationsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/en/about': {
-      id: '/en/about'
-      path: '/en/about'
-      fullPath: '/en/about'
-      preLoaderRoute: typeof EnAboutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/demo/vaekst': {
-      id: '/demo/vaekst'
-      path: '/demo/vaekst'
-      fullPath: '/demo/vaekst'
-      preLoaderRoute: typeof DemoVaekstRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/demo/flow': {
-      id: '/demo/flow'
-      path: '/demo/flow'
-      fullPath: '/demo/flow'
-      preLoaderRoute: typeof DemoFlowRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/demo/agent': {
-      id: '/demo/agent'
-      path: '/demo/agent'
-      fullPath: '/demo/agent'
-      preLoaderRoute: typeof DemoAgentRouteImport
+    '/api/book': {
+      id: '/api/book'
+      path: '/api/book'
+      fullPath: '/api/book'
+      preLoaderRoute: typeof ApiBookRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/hit': {
@@ -445,11 +381,95 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiHitRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/book': {
-      id: '/api/book'
-      path: '/api/book'
-      fullPath: '/api/book'
-      preLoaderRoute: typeof ApiBookRouteImport
+    '/demo/agent': {
+      id: '/demo/agent'
+      path: '/demo/agent'
+      fullPath: '/demo/agent'
+      preLoaderRoute: typeof DemoAgentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo/flow': {
+      id: '/demo/flow'
+      path: '/demo/flow'
+      fullPath: '/demo/flow'
+      preLoaderRoute: typeof DemoFlowRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo/vaekst': {
+      id: '/demo/vaekst'
+      path: '/demo/vaekst'
+      fullPath: '/demo/vaekst'
+      preLoaderRoute: typeof DemoVaekstRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/': {
+      id: '/en/'
+      path: '/en'
+      fullPath: '/en/'
+      preLoaderRoute: typeof EnIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/about': {
+      id: '/en/about'
+      path: '/en/about'
+      fullPath: '/en/about'
+      preLoaderRoute: typeof EnAboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/applications': {
+      id: '/en/applications'
+      path: '/en/applications'
+      fullPath: '/en/applications'
+      preLoaderRoute: typeof EnApplicationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/contact': {
+      id: '/en/contact'
+      path: '/en/contact'
+      fullPath: '/en/contact'
+      preLoaderRoute: typeof EnContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/services': {
+      id: '/en/services'
+      path: '/en/services'
+      fullPath: '/en/services'
+      preLoaderRoute: typeof EnServicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lab/demo': {
+      id: '/lab/demo'
+      path: '/lab/demo'
+      fullPath: '/lab/demo'
+      preLoaderRoute: typeof LabDemoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lab/orbit': {
+      id: '/lab/orbit'
+      path: '/lab/orbit'
+      fullPath: '/lab/orbit'
+      preLoaderRoute: typeof LabOrbitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/unruled/': {
+      id: '/unruled/'
+      path: '/unruled'
+      fullPath: '/unruled/'
+      preLoaderRoute: typeof UnruledIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/unruled/privacy': {
+      id: '/unruled/privacy'
+      path: '/unruled/privacy'
+      fullPath: '/unruled/privacy'
+      preLoaderRoute: typeof UnruledPrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/unruled/terms': {
+      id: '/unruled/terms'
+      path: '/unruled/terms'
+      fullPath: '/unruled/terms'
+      preLoaderRoute: typeof UnruledTermsRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -472,6 +492,7 @@ const rootRouteChildren: RootRouteChildren = {
   EnApplicationsRoute: EnApplicationsRoute,
   EnContactRoute: EnContactRoute,
   EnServicesRoute: EnServicesRoute,
+  LabDemoRoute: LabDemoRoute,
   LabOrbitRoute: LabOrbitRoute,
   UnruledPrivacyRoute: UnruledPrivacyRoute,
   UnruledTermsRoute: UnruledTermsRoute,
