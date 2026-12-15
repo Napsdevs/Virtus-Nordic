@@ -32,7 +32,7 @@
   background: var(--ax-base);
   /* How strong the veil behind each text column is. A light world needs less:
      dark ink already reads on a pale picture. */
-  --ax-veil: 76%;
+  --ax-veil: 74%;
   transition:
     --ax-base 0.9s ease,
     --ax-ink 0.6s ease,
@@ -93,34 +93,22 @@
   }
 }
 
-/* Three veils in the world's own ground colour: one under the site bar, one
-   behind each column of text. The middle, where the phone stands, is left
-   clear. */
+/* A band in the world's own ground colour under the site bar and one along
+   the foot. The columns of text bring their own ground (see the wide-screen
+   layout); the middle, where the phone stands, is left clear. */
 .ax-scrim {
   position: absolute;
   inset: 0;
   background:
     linear-gradient(
       to bottom,
-      color-mix(in srgb, var(--ax-base) 62%, transparent) 0,
+      color-mix(in srgb, var(--ax-base) 66%, transparent) 0,
       transparent 140px
-    ),
-    radial-gradient(
-      ellipse 44% 58% at 14% 54%,
-      color-mix(in srgb, var(--ax-base) var(--ax-veil), transparent) 0,
-      color-mix(in srgb, var(--ax-base) calc(var(--ax-veil) * 0.6), transparent) 50%,
-      transparent 100%
-    ),
-    radial-gradient(
-      ellipse 36% 50% at 86% 54%,
-      color-mix(in srgb, var(--ax-base) var(--ax-veil), transparent) 0,
-      color-mix(in srgb, var(--ax-base) calc(var(--ax-veil) * 0.6), transparent) 50%,
-      transparent 100%
     ),
     linear-gradient(to top, color-mix(in srgb, var(--ax-base) 45%, transparent) 0, transparent 110px);
 }
 .ax[data-tone="light"] {
-  --ax-veil: 46%;
+  --ax-veil: 66%;
 }
 @media (max-width: 1023px) {
   /* One column: a single veil from the top, behind the names and the line. */
@@ -241,6 +229,12 @@
   letter-spacing: 0.12em;
   opacity: 0.6;
   font-variant-numeric: tabular-nums;
+}
+/* Only the selected name wears its app's own typeface (set inline). The others
+   stay in the site's: an app's fonts arrive with the app, so a name set in
+   them would change face the moment its demo had been opened once. */
+.ax-app:not([aria-selected="true"]) .ax-app__name {
+  font-family: var(--font-body) !important;
 }
 .ax-app__name {
   font-size: 1.02rem;
@@ -537,6 +531,28 @@
   .ax-right {
     justify-self: start;
     max-width: 19rem;
+  }
+
+  /* Each column of text stands on its own patch of frosted ground: the picture
+     behind it is blurred and tinted with the world's colour, and the patch has
+     no edge. A veil alone was enough for the first, calm backdrops; the ones
+     that followed have something going on in every corner. */
+  .ax-left,
+  .ax-right {
+    position: relative;
+  }
+  .ax-left::before,
+  .ax-right::before {
+    content: "";
+    position: absolute;
+    inset: -120px -84px;
+    z-index: -1;
+    pointer-events: none;
+    background: color-mix(in srgb, var(--ax-base) var(--ax-veil), transparent);
+    -webkit-backdrop-filter: blur(26px) saturate(115%);
+    backdrop-filter: blur(26px) saturate(115%);
+    -webkit-mask-image: radial-gradient(closest-side, #000 60%, transparent 100%);
+    mask-image: radial-gradient(closest-side, #000 60%, transparent 100%);
   }
   .ax-blurb {
     display: none;

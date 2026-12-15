@@ -322,7 +322,8 @@ export function Showcase({ appId }: { appId?: string }) {
                           fontFamily: (d.theme as Record<string, string>)["--app-font-display"],
                         }}
                       >
-                        {d.name}
+                        {/* A name with a hyphen breaks as whole words. */}
+                        {d.name.replace(/-/g, "\u2011")}
                       </span>
                       <span className="ax-app__more">
                         <span>
