@@ -37,7 +37,7 @@ const FIRST_MESSAGES: Message[] = [
   {
     id: 1,
     from: "me",
-    text: "Hej Emil. Skulderen var lidt øm efter i går, er det normalt?",
+    text: "Hej Jakob. Skulderen var lidt øm efter i går, er det normalt?",
     time: "I går 18:12",
   },
   {

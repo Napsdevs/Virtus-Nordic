@@ -104,13 +104,14 @@ export const CLINIC = {
   cancel: "Afbud senest kl. 07.00 samme dag.",
 };
 
-/** A physiotherapist from the clinic's own staff page: first name and title
- *  only, shown as an initial. Never a portrait. */
+/** The patient's own physiotherapist. A made-up name that is not on the
+ *  clinic's staff page: invented messages and notes never stand under a real
+ *  person's name. Shown as an initial, never a portrait. */
 export const THERAPIST = {
-  name: "Emil",
-  first: "Emil",
+  name: "Jakob",
+  first: "Jakob",
   role: "Fysioterapeut",
-  initial: "E",
+  initial: "J",
 };
 
 /* ─────────────────────────────── dates ─────────────────────────────────── */
