@@ -1,16 +1,26 @@
-import { createFileRoute, Link, useNavigate, useSearch } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, useRouter, useSearch } from "@tanstack/react-router";
 import {
   Suspense,
   lazy,
   useCallback,
   useEffect,
   useLayoutEffect,
+  useRef,
   useState,
   type CSSProperties,
 } from "react";
 import { useLang } from "../lib/language";
 import { pathFor } from "../lib/site";
 import { demoSlug } from "../lib/app-stories";
+import { DEMO_LOADERS, findDemo } from "../lib/app-demos";
+import {
+  HANDOFF_MODES,
+  handoffLeftHome,
+  readHandoffMode,
+  startHandoff,
+  type HandoffMode,
+  type Origin,
+} from "../lib/handoff";
 import { CONTACT, content } from "../lib/content";
 import { Reveal, InkDivider, SERVICE_ICONS, useSectionProgress } from "../components/vn/visuals";
 import { PhoneField } from "../components/vn/apps/PhoneField";
@@ -46,13 +56,24 @@ export const LOOKS = ["aurora", "dusk", "noir", "gallery"] as const;
 export type Look = (typeof LOOKS)[number];
 export const DEFAULT_LOOK: Look = "aurora";
 
+/** `look` picks a lighting rig; `transition` picks which way a hero phone
+ *  leads into the Applications page (see lib/handoff.ts). Both are for
+ *  comparing, and neither is kept in the address when it is not asked for. */
+export const validateHomeSearch = (
+  search: Record<string, unknown>,
+): { look?: Look; transition?: HandoffMode } => {
+  const look = LOOKS.find((l) => l === search.look);
+  const transition = HANDOFF_MODES.find((m) => m === search.transition);
+  return {
+    ...(look && look !== DEFAULT_LOOK ? { look } : {}),
+    ...(transition ? { transition } : {}),
+  };
+};
+
 export const Route = createFileRoute("/")({
   // The default is stripped from the URL rather than pinned into it, so the
   // canonical homepage stays "/" and never picks up a redundant ?look=aurora.
-  validateSearch: (search: Record<string, unknown>): { look?: Look } => {
-    const look = LOOKS.find((l) => l === search.look);
-    return look && look !== DEFAULT_LOOK ? { look } : {};
-  },
+  validateSearch: validateHomeSearch,
   head: () => ({
     meta: [
       { title: content.da.meta.home.title },
@@ -88,7 +109,17 @@ const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayout
  * REVERSIBLE: delete this component and render <PhoneField> directly to go
  * back to the CSS hero exactly as it was. Nothing else in the hero changed.
  */
-function HeroDevices({ onSelect, look }: { onSelect: (id: string) => void; look: Look }) {
+type Select = (id: string, origin: Origin, keyboard: boolean) => void;
+
+function HeroDevices({
+  onSelect,
+  onIntent,
+  look,
+}: {
+  onSelect: Select;
+  onIntent: (id: string) => void;
+  look: Look;
+}) {
   const [orbit, setOrbit] = useState<"pending" | "true" | "false">("pending");
   useIsoLayoutEffect(() => setOrbit(canRunOrbit() ? "true" : "false"), []);
 
@@ -115,10 +146,10 @@ function HeroDevices({ onSelect, look }: { onSelect: (id: string) => void; look:
     <div className="vn-hero-devices" data-orbit={orbit}>
       {/* Fallback and mobile rail. Kept mounted so it can take over instantly
           if the orbit is not viable. */}
-      <PhoneField onSelect={onSelect} />
+      <PhoneField onSelect={onSelect} onIntent={onIntent} />
       {orbit === "true" && (
         <Suspense fallback={null}>
-          <HeroOrbit onSelect={onSelect} look={look} />
+          <HeroOrbit onSelect={onSelect} onIntent={onIntent} look={look} />
         </Suspense>
       )}
     </div>
@@ -136,12 +167,56 @@ export function Index() {
 
   // Selecting a hero device hands off to the concept page with that concept
   // already open.
-  const openConcept = useCallback(
-    (id: string) => {
-      void navigate({ to: pathFor("apps", lang), search: { app: demoSlug(id) } });
-    },
-    [navigate, lang],
+  //
+  // The way there is lib/handoff.ts: it plays the leaving half over this page,
+  // changes the route under cover and lets the Applications page play the
+  // arriving half. Everything the next page needs starts downloading on the
+  // click, so the animation and the network run side by side.
+  const router = useRouter();
+  const target = useCallback(
+    (id: string) => ({ to: pathFor("apps", lang), search: { app: demoSlug(id) } }),
+    [lang],
   );
+  // Pointing at a phone (or tabbing to it) is the earliest honest sign of
+  // where the visitor is going, so the page, the app and its backdrop start
+  // loading then. Once per app; a repeat is answered from cache.
+  const warmed = useRef(new Map<string, Promise<unknown>>());
+  const warmConcept = useCallback(
+    (id: string) => {
+      let job = warmed.current.get(id);
+      if (!job) {
+        const poster = new Image();
+        poster.src = findDemo(id).backdrop.poster;
+        job = Promise.all([
+          router.preloadRoute(target(id) as never),
+          DEMO_LOADERS[id]?.(),
+          poster.decode?.().catch(() => undefined),
+        ]);
+        warmed.current.set(id, job);
+        job.catch(() => warmed.current.delete(id));
+      }
+      return job;
+    },
+    [router, target],
+  );
+  const openConcept = useCallback<Select>(
+    (id, origin, keyboard) => {
+      void startHandoff({
+        id,
+        origin,
+        keyboard,
+        preload: () => warmConcept(id),
+        go: () => navigate(target(id)),
+      });
+    },
+    [navigate, target, warmConcept],
+  );
+  // `?transition=` is read here so the choice is remembered for the session
+  // even when the visitor comes back through a link that does not carry it.
+  useEffect(() => {
+    readHandoffMode();
+    return handoffLeftHome;
+  }, []);
 
   // The dusk hero needs to restyle the fixed nav, which is rendered outside
   // this route, so the flag goes on <html>. Removed on unmount so other pages
@@ -212,7 +287,7 @@ export function Index() {
             </div>
           </div>
 
-          <HeroDevices onSelect={openConcept} look={look} />
+          <HeroDevices onSelect={openConcept} onIntent={warmConcept} look={look} />
         </section>
         <div className="vn-hero-pin-run" aria-hidden="true" />
       </div>

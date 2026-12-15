@@ -1,7 +1,10 @@
 import {
+  Suspense,
+  lazy,
   memo,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -16,6 +19,9 @@ import { useLang } from "../../../lib/language";
 import { pick } from "../../../lib/applications";
 import { DEMOS, DEMO_LOADERS, findDemo } from "../../../lib/app-demos";
 import { APP_STORIES, STAGE_COPY, demoIdFromSlug, demoSlug } from "../../../lib/app-stories";
+import { CHASSIS_RATIO, claimArrival, livePhoneWidth, type Arrival } from "../../../lib/handoff";
+import { plateUrl } from "./screens/plate";
+import { canRunOrbit } from "./can-run-orbit";
 import { Reveal } from "../visuals";
 import { useBooking } from "../BookingModal";
 import {
@@ -40,6 +46,37 @@ import {
  * user journey and the technical list. The tour is the journey now, and the
  * other two explained instead of showed.
  */
+
+/**
+ * The phone around the live app, as the real 3D model (device/LiveShell3D).
+ * Fetched on its own, after the page is up: three.js is not part of this
+ * page's first load, and where it is not wanted it is never fetched at all.
+ */
+const LiveShell3D = lazy(() =>
+  import("./device/LiveShell3D").then((m) => ({ default: m.LiveShell3D })),
+);
+
+/**
+ * Whether this visit gets the 3D phone. It needs a fine pointer to be worth
+ * anything (the tilt is the point), a wide stage and working WebGL, and it is
+ * a nicety, so not on a metered line. `?phone=css` and `?phone=3d` force it
+ * either way for the session, for comparing.
+ */
+function wants3dShell() {
+  const asked = new URLSearchParams(window.location.search).get("phone");
+  let choice: string | null = asked === "css" || asked === "3d" ? asked : null;
+  try {
+    if (choice) window.sessionStorage.setItem("vn-phone", choice);
+    else choice = window.sessionStorage.getItem("vn-phone");
+  } catch {
+    /* ignore */
+  }
+  if (choice === "css") return false;
+  const conn = (navigator as { connection?: { saveData?: boolean } }).connection;
+  if (conn?.saveData && choice !== "3d") return false;
+  if (!window.matchMedia("(pointer: fine) and (min-width: 1024px)").matches) return false;
+  return canRunOrbit();
+}
 
 /* ───────────────────────────── tour state store ─────────────────────────────
    The device reports every step of the tour. Keeping that in React state on
@@ -67,8 +104,7 @@ function createTourStore() {
 }
 type TourStore = ReturnType<typeof createTourStore>;
 
-const useTour = (store: TourStore) =>
-  useSyncExternalStore(store.subscribe, store.get, () => IDLE);
+const useTour = (store: TourStore) => useSyncExternalStore(store.subscribe, store.get, () => IDLE);
 
 /* ───────────────────────────── chapter mapping ──────────────────────────────
    The page lists the chapters from the meta; the tour marks them in its
@@ -79,7 +115,9 @@ type Marker = { id: string; label: string; tourId: string | null; from: number; 
 
 function buildMarkers(meta: DemoMeta, mod: DemoModule | undefined, lang: "da" | "en"): Marker[] {
   const marks = mod
-    ? mod.tour.flatMap((s, i) => (s.do === "chapter" ? [{ id: s.id, at: i / mod.tour.length }] : []))
+    ? mod.tour.flatMap((s, i) =>
+        s.do === "chapter" ? [{ id: s.id, at: i / mod.tour.length }] : [],
+      )
     : [];
   const byId = meta.chapters.every((c) => marks.some((m) => m.id === c.id));
   return meta.chapters.map((c, i) => {
@@ -97,28 +135,22 @@ function buildMarkers(meta: DemoMeta, mod: DemoModule | undefined, lang: "da" | 
 
 /* ──────────────────────────────── sizing ────────────────────────────────── */
 
-/** Chassis height over screen width: glass 2.1641 plus two 0.031 bezels. */
-const CHASSIS_RATIO = 2.2261;
+const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 function usePhoneWidth(stage: RefObject<HTMLElement | null>) {
   const [width, setWidth] = useState(300);
-  useEffect(() => {
+  // Before paint, so the phone never shows at a stand-in size first.
+  useIsoLayoutEffect(() => {
     const el = stage.current;
     if (!el) return;
     const measure = () => {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      let w: number;
-      if (vw >= 1024) {
-        // Nav, stage padding and the control bar under the phone.
-        const room = el.clientHeight - 96 - 28 - 14 - 46;
-        w = Math.min(room / CHASSIS_RATIO, 348);
-      } else {
-        // The page scrolls here, so the phone only has to fit on screen by
-        // itself, below the fixed nav.
-        w = Math.min(vw - 72, (vh - 150) / CHASSIS_RATIO, 330);
-      }
-      setWidth(Math.round(Math.max(216, w)));
+      // Wide: nav, stage padding and the control bar under the phone come off
+      // the stage's height. Narrow: the page scrolls, so the phone only has
+      // to fit on screen by itself, below the fixed nav. The sum lives in
+      // lib/handoff.ts because a hero phone aims at the same place.
+      setWidth(livePhoneWidth(vw, vh, el.clientHeight));
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -159,8 +191,73 @@ export function Showcase({ appId }: { appId?: string }) {
   const stageRef = useRef<HTMLElement | null>(null);
   const device = useRef<LiveDeviceHandle>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const deviceRef = useRef<HTMLDivElement | null>(null);
   const store = useMemo(createTourStore, []);
   const width = usePhoneWidth(stageRef);
+
+  // Arriving from a hero phone: lib/handoff.ts is holding a cover over the
+  // page. Claim the arrival before the first paint, play its second half once
+  // the phone has its real size, and only then let the tour begin, so the
+  // visitor sees it from its first step.
+  const [arrival, setArrival] = useState<Arrival | null>(null);
+  const [arriving, setArriving] = useState<"" | "hold" | "pull" | "stay" | "calm">("");
+  useIsoLayoutEffect(() => {
+    const a = claimArrival(selectedId);
+    if (!a) return;
+    setArrival(a);
+    // "hold" until the cover starts to let go: the text around the phone
+    // must not have finished coming in before anyone can see it.
+    setArriving("hold");
+  }, []);
+  // The 3D phone: asked for once the page has settled, shown once it has
+  // drawn. Until then, and wherever it is not wanted, the CSS phone is it.
+  const [shell, setShell] = useState<"css" | "wanted" | "3d">("css");
+  const [host, setHost] = useState<HTMLDivElement | null>(null);
+  const reduced = useMemo(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    [],
+  );
+  useEffect(() => {
+    if (arriving || shell !== "css" || !wants3dShell()) return;
+    const t = window.setTimeout(() => setShell("wanted"), 700);
+    return () => window.clearTimeout(t);
+  }, [arriving, shell]);
+
+  // When the live app takes over from the still after an arrival, the still
+  // lingers over it for a moment and dissolves, so an app that opens with an
+  // animation of its own does not blink.
+  const [veilFor, setVeilFor] = useState<string | null>(null);
+  const wasArriving = useRef(false);
+  useEffect(() => {
+    if (arriving) wasArriving.current = true;
+    else if (wasArriving.current) {
+      wasArriving.current = false;
+      setVeilFor(selectedId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [arriving]);
+
+  useEffect(() => {
+    if (!arrival) return;
+    let live = true;
+    // Two frames: one for the phone's measured width to land, one for layout.
+    const raf = requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        const device = deviceRef.current;
+        const glass = device?.querySelector<HTMLElement>(".vn-phone__glass");
+        const done = () => live && setArriving("");
+        if (!device || !glass) return done();
+        const begin = () => live && setArriving(arrival.calm ? "calm" : arrival.mode);
+        void arrival.run({ device, glass, begin }).then(done, done);
+      }),
+    );
+    return () => {
+      live = false;
+      cancelAnimationFrame(raf);
+    };
+  }, [arrival]);
 
   const select = useCallback(
     (id: string, sync = true) => {
@@ -280,11 +377,12 @@ export function Showcase({ appId }: { appId?: string }) {
       <section
         ref={stageRef}
         className="ax"
+        data-arrive={arriving || undefined}
         data-tone={meta.world.tone}
         style={world}
         aria-label={c.eyebrow}
       >
-        <Backdrop seen={seen} activeId={meta.id} stage={stageRef} />
+        <Backdrop seen={seen} activeId={meta.id} stage={stageRef} still={!!arriving} />
 
         <div className="ax-stage">
           <div className="ax-left">
@@ -338,7 +436,12 @@ export function Showcase({ appId }: { appId?: string }) {
             </div>
           </div>
 
-          <div className="ax-center" role="tabpanel" id="ax-panel" aria-labelledby={`ax-tab-${meta.id}`}>
+          <div
+            className="ax-center"
+            role="tabpanel"
+            id="ax-panel"
+            aria-labelledby={`ax-tab-${meta.id}`}
+          >
             {/* Small screens: the selected app's line sits above the phone,
                 because the list beside it has become a rail. */}
             <p className="ax-blurb" key={meta.id}>
@@ -346,44 +449,87 @@ export function Showcase({ appId }: { appId?: string }) {
               {pick(meta.tagline, lang)}
             </p>
 
-            <div className="ax-device" style={{ height: Math.round(width * CHASSIS_RATIO) }}>
+            <div
+              ref={(el) => {
+                deviceRef.current = el;
+                setHost(el);
+              }}
+              className="ax-device"
+              data-shell={shell === "3d" ? "3d" : "css"}
+              style={
+                {
+                  height: Math.round(width * CHASSIS_RATIO),
+                  "--ax-gw": `${width}px`,
+                } as CSSProperties
+              }
+            >
               <AnimatePresence mode="wait" custom={dir} initial={false}>
                 <motion.div
                   key={meta.id}
                   className="ax-device__slot"
                   custom={dir}
-                  variants={PHONE_VARIANTS}
+                  // One body, five apps: with the 3D phone the body stays put
+                  // and only what is on the glass changes.
+                  variants={shell === "3d" ? GLASS_VARIANTS : PHONE_VARIANTS}
                   initial="enter"
                   animate="rest"
                   exit="exit"
                 >
-                  {mod ? (
-                    <Phone
-                      meta={meta}
-                      mod={mod}
-                      width={width}
-                      store={store}
-                      onEnd={onEnd}
-                      handle={device}
-                    />
-                  ) : (
-                    <div
-                      className="vn-phone ax-shell"
-                      style={{ "--screen-n": width, ...meta.theme } as CSSProperties}
-                      role="img"
-                      aria-label={c.loading}
-                    >
-                      <div className="vn-phone__glass">
-                        <span className="vn-phone__island" />
-                        <span className="vn-phone__gloss" />
+                  {/* While the page is arriving from the hero the phone shows
+                      the still: drawing the live app for the first time is
+                      the heaviest thing this page does, and it must not land
+                      in the middle of the arrival. The app's first screen is
+                      that same picture, so the swap is not seen. */}
+                  <div className="ax-tilt">
+                    {mod && !arriving ? (
+                      <Phone
+                        meta={meta}
+                        mod={mod}
+                        width={width}
+                        store={store}
+                        onEnd={onEnd}
+                        handle={device}
+                      />
+                    ) : (
+                      <div
+                        className="vn-phone ax-shell"
+                        style={{ "--screen-n": width, ...meta.theme } as CSSProperties}
+                        role="img"
+                        aria-label={c.loading}
+                      >
+                        <div className="vn-phone__glass">
+                          {/* The app's first screen as a still, so the phone is
+                            never empty while the app itself is on its way. */}
+                          <img className="ax-shell__plate" src={plateUrl(meta.id)} alt="" />
+                          <span className="vn-phone__island" />
+                          <span className="vn-phone__gloss" />
+                        </div>
                       </div>
-                    </div>
-                  )}
+                    )}
+                    {veilFor === meta.id && (
+                      <img
+                        className="ax-handover"
+                        src={plateUrl(meta.id)}
+                        alt=""
+                        onAnimationEnd={() => setVeilFor(null)}
+                      />
+                    )}
+                  </div>
                 </motion.div>
               </AnimatePresence>
+              {shell !== "css" && host && (
+                <Suspense fallback={null}>
+                  <LiveShell3D
+                    glassW={width}
+                    host={host}
+                    still={!!arriving || reduced}
+                    onReady={() => setShell("3d")}
+                  />
+                </Suspense>
+              )}
             </div>
 
-            <Controls store={store} device={device} ready={!!mod} />
+            <Controls store={store} device={device} ready={!!mod && !arriving} />
           </div>
 
           <div className="ax-right">
@@ -404,7 +550,10 @@ export function Showcase({ appId }: { appId?: string }) {
         </div>
       </section>
 
-      <section id="om-appen" className="ax-story mx-auto max-w-6xl scroll-mt-20 px-5 py-16 md:px-8 md:py-24">
+      <section
+        id="om-appen"
+        className="ax-story mx-auto max-w-6xl scroll-mt-20 px-5 py-16 md:px-8 md:py-24"
+      >
         <div key={meta.id} className="ax-story__in">
           <span className="label-eyebrow">{pick(meta.category, lang)}</span>
           <h2 className="mt-3 font-display text-4xl font-semibold leading-tight text-navy md:text-5xl">
@@ -478,6 +627,12 @@ const PHONE_VARIANTS = {
   }),
 };
 
+const GLASS_VARIANTS = {
+  enter: { opacity: 0 },
+  rest: { opacity: 1, transition: { duration: 0.32, ease: [0.4, 0, 0.2, 1] as const } },
+  exit: { opacity: 0, transition: { duration: 0.2, ease: [0.4, 0, 1, 1] as const } },
+};
+
 /* ──────────────────────────────── the phone ─────────────────────────────── */
 
 const Phone = memo(function Phone({
@@ -516,10 +671,13 @@ function Backdrop({
   seen,
   activeId,
   stage,
+  still,
 }: {
   seen: string[];
   activeId: string;
   stage: RefObject<HTMLElement | null>;
+  /** Hold the video loops back: the page is still arriving from the hero. */
+  still: boolean;
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
 
@@ -549,7 +707,7 @@ function Backdrop({
   return (
     <div ref={ref} className="ax-bg" aria-hidden="true">
       {DEMOS.filter((d) => seen.includes(d.id)).map((d) => (
-        <BackdropLayer key={d.id} meta={d} on={d.id === activeId} />
+        <BackdropLayer key={d.id} meta={d} on={d.id === activeId} still={still} />
       ))}
       <span className="ax-scrim" />
       <span className="ax-grain" />
@@ -557,7 +715,7 @@ function Backdrop({
   );
 }
 
-function BackdropLayer({ meta, on }: { meta: DemoMeta; on: boolean }) {
+function BackdropLayer({ meta, on, still }: { meta: DemoMeta; on: boolean; still: boolean }) {
   const video = useRef<HTMLVideoElement | null>(null);
   const [moving, setMoving] = useState(false);
   const [wantVideo, setWantVideo] = useState(false);
@@ -568,8 +726,8 @@ function BackdropLayer({ meta, on }: { meta: DemoMeta; on: boolean }) {
     const conn = (navigator as { connection?: { saveData?: boolean } }).connection;
     if (conn?.saveData) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (on) setWantVideo(true);
-  }, [meta.backdrop.video, on]);
+    if (on && !still) setWantVideo(true);
+  }, [meta.backdrop.video, on, still]);
 
   useEffect(() => {
     const v = video.current;

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLang } from "../../../lib/language";
 import { APPLICATIONS } from "../../../lib/applications";
+import type { Origin } from "../../../lib/handoff";
 import { PhoneCard } from "./PhoneCard";
 
 /**
@@ -16,7 +17,13 @@ import { PhoneCard } from "./PhoneCard";
  * Mouse parallax is one listener on the hero section, rAF-throttled, writing two
  * custom properties that all five devices read and scale by their own depth.
  */
-export function PhoneField({ onSelect }: { onSelect: (id: string) => void }) {
+export function PhoneField({
+  onSelect,
+  onIntent,
+}: {
+  onSelect: (id: string, origin: Origin, keyboard: boolean) => void;
+  onIntent?: (id: string) => void;
+}) {
   const { lang, t } = useLang();
   const fieldRef = useRef<HTMLDivElement | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -85,7 +92,10 @@ export function PhoneField({ onSelect }: { onSelect: (id: string) => void }) {
             app={app}
             lang={lang}
             active={activeId === app.id}
-            onActivate={setActiveId}
+            onActivate={(id) => {
+              if (id) onIntent?.(id);
+              setActiveId(id);
+            }}
             onSelect={onSelect}
             openLabel={t.apps.openConcept}
           />

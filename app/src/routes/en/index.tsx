@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { content } from "../../lib/content";
-import { Index, LOOKS, DEFAULT_LOOK, type Look } from "../index";
+import { Index, validateHomeSearch } from "../index";
 
 /**
  * /en — the English edition of the front page.
@@ -11,10 +11,7 @@ import { Index, LOOKS, DEFAULT_LOOK, type Look } from "../index";
  * own address so the page can be linked, shared and indexed.
  */
 export const Route = createFileRoute("/en/")({
-  validateSearch: (search: Record<string, unknown>): { look?: Look } => {
-    const look = LOOKS.find((l) => l === search.look);
-    return look && look !== DEFAULT_LOOK ? { look } : {};
-  },
+  validateSearch: validateHomeSearch,
   head: () => ({
     meta: [
       { title: content.en.meta.home.title },
