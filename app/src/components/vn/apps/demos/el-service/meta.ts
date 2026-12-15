@@ -33,6 +33,6 @@ export const meta: DemoMeta = {
     "--app-font-ui": '"Outfit", "Inter", "Segoe UI", sans-serif',
   } as CSSProperties,
   world: { base: "#111d38", ink: "#f2f4f8", accent: "#8fc443", tone: "dark" },
-  backdrop: { poster: "/apps/el-service/backdrop.jpg" },
+  backdrop: { poster: "/apps/el-service/backdrop.jpg", video: "/apps/el-service/backdrop.mp4" },
   statusBar: "dark",
 };
