@@ -189,7 +189,7 @@ function Switch({
 
 const Avatar = ({ size = 48 }: { size?: number }) => (
   <span className="el-avatar" style={{ width: size, height: size, fontSize: size * 0.36 }}>
-    PA
+    MD
   </span>
 );
 
@@ -255,7 +255,7 @@ function activeCopy(job: Job): { eyebrow: string; title: string; side?: ReactNod
     case "onway":
       return {
         eyebrow: "Ankommer ca. 9:54",
-        title: "Per er på vej",
+        title: "Mikkel er på vej",
         side: (
           <>
             {job.eta}
@@ -265,7 +265,7 @@ function activeCopy(job: Job): { eyebrow: string; title: string; side?: ReactNod
       };
     case "arrived":
     case "inspecting":
-      return { eyebrow: "På stedet siden 9:54", title: "Per er hos dig" };
+      return { eyebrow: "På stedet siden 9:54", title: "Mikkel er hos dig" };
     case "quoted":
       return { eyebrow: "Venter på dig", title: "Tilbud klar til godkendelse" };
     case "working":
@@ -850,7 +850,7 @@ function ChatSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
         <header>
           <Avatar size={36} />
           <span>
-            <b>Per Andreasen</b>
+            <b>Mikkel Dahl</b>
             <small>Aut. elinstallatør</small>
           </span>
           <Pressable className="el-iconbtn" data-size="s" onPress={onClose} aria-label="Luk">
@@ -928,16 +928,16 @@ function CaseScreen() {
       case "booked":
         return { title: "Vi finder en elektriker", sub: "Det tager som regel under et minut." };
       case "onway":
-        return { title: "Per er på vej", sub: "Ankommer ca. 9:54" };
+        return { title: "Mikkel er på vej", sub: "Ankommer ca. 9:54" };
       case "arrived":
-        return { title: "Per er ankommet", sub: "Han ringer på om et øjeblik." };
+        return { title: "Mikkel er ankommet", sub: "Han ringer på om et øjeblik." };
       case "inspecting":
         return {
-          title: "Per undersøger fejlen",
+          title: "Mikkel undersøger fejlen",
           sub: "Du får et tilbud, før arbejdet går i gang.",
         };
       case "quoted":
-        return { title: "Tilbud klar", sub: "Per venter på din godkendelse." };
+        return { title: "Tilbud klar", sub: "Mikkel venter på din godkendelse." };
       case "working":
         return { title: "Arbejdet er i gang", sub: "Forventes færdigt ca. 10:50" };
       default:
@@ -949,8 +949,8 @@ function CaseScreen() {
     reached(phase, "done") && ["10:48", "Arbejdet afsluttet"],
     reached(phase, "working") && ["10:06", "Tilbud godkendt"],
     reached(phase, "quoted") && ["10:02", "Tilbud modtaget"],
-    reached(phase, "arrived") && ["9:54", "Per ankom"],
-    reached(phase, "onway") && ["9:42", "Per er kørt mod dig"],
+    reached(phase, "arrived") && ["9:54", "Mikkel ankom"],
+    reached(phase, "onway") && ["9:42", "Mikkel er kørt mod dig"],
     ["9:41", "Tid bekræftet"],
     ["9:41", "Fejl meldt"],
   ].filter(Boolean) as string[][];
@@ -1027,14 +1027,14 @@ function CaseScreen() {
             <div className="el-tech">
               <Avatar />
               <span className="el-tech__text">
-                <b>Per Andreasen</b>
+                <b>Mikkel Dahl</b>
                 <small>Autoriseret elinstallatør</small>
               </span>
               <Pressable
                 className="el-iconbtn"
                 data-tone="soft"
                 onPress={() => setChat(true)}
-                aria-label="Skriv til Per"
+                aria-label="Skriv til Mikkel"
               >
                 <ChatIcon />
               </Pressable>
@@ -1042,7 +1042,7 @@ function CaseScreen() {
                 className="el-iconbtn"
                 data-tone="soft"
                 onPress={() => setCall(true)}
-                aria-label="Ring til Per"
+                aria-label="Ring til Mikkel"
               >
                 <CallIcon />
               </Pressable>
@@ -1075,7 +1075,7 @@ function CaseScreen() {
       <CallSheet
         open={call}
         onClose={() => setCall(false)}
-        name="Per Andreasen"
+        name="Mikkel Dahl"
         sub="Aut. elinstallatør"
         number="25 70 51 45"
         person
@@ -1165,7 +1165,7 @@ function QuoteScreen() {
           <img src={`${IMG}/finding.jpg`} alt="" draggable={false} />
           <span className="el-finding__by">
             <Avatar size={28} />
-            Per Andreasen · kl. 9:58
+            Mikkel Dahl · kl. 9:58
           </span>
         </div>
         <div className="el-findtext">
@@ -1283,7 +1283,7 @@ function ServiceScreen({ params }: { params?: Report }) {
           id: CASE_NO,
           title: "Udskiftning af HPFI-afbryder",
           date: "I dag kl. 10:48",
-          tech: "Per Andreasen",
+          tech: "Mikkel Dahl",
           total: quoteLines(job).total,
           photos: true,
           work: [

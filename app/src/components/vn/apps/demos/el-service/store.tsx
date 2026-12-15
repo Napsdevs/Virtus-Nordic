@@ -153,7 +153,10 @@ export function ElProvider({ children }: { children: ReactNode }) {
       after(2200, () => {
         patch(id, { phase: "onway", ...DRIVE[0] });
         if (run.current === id) {
-          notify({ title: "Per er på vej", body: "Ankommer om ca. 12 min. Følg ham på kortet." });
+          notify({
+            title: "Mikkel er på vej",
+            body: "Ankommer om ca. 12 min. Følg ham på kortet.",
+          });
         }
         const tick = (i: number) =>
           after(DRIVE_TICK, () => {
