@@ -1,14 +1,20 @@
 /* Aalborg El-service. Everything is scoped under .demo-el-service, prefix el-. */
 
+@font-face {
+  font-family: "Outfit";
+  src: url("/apps/el-service/fonts/outfit.woff2") format("woff2");
+  font-weight: 300 800;
+  font-display: swap;
+}
+
 .demo-el-service {
-  --el-green: #0e9f62;
-  --el-green-soft: #e4f6ed;
-  --el-orange: #e2570a;
-  --el-navy: #0b1730;
-  --el-blue-soft: #e9f0ff;
-  --el-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px -12px rgba(15, 23, 42, 0.18);
-  font-feature-settings: "cv11", "ss01";
-  letter-spacing: -0.1px;
+  --el-green: #6c9c30;
+  --el-brand-green: #78aa39;
+  --el-green-soft: #eef5e3;
+  --el-navy: #172749;
+  --el-blue-soft: #e9eef7;
+  --el-shadow: 0 1px 2px rgba(23, 39, 73, 0.05), 0 8px 24px -12px rgba(23, 39, 73, 0.18);
+  letter-spacing: 0;
 }
 .demo-el-service svg {
   fill: currentColor;
@@ -62,7 +68,7 @@
   font-family: var(--app-font-display);
   font-size: 32px;
   line-height: 38px;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: -0.6px;
 }
 
@@ -139,8 +145,8 @@
   gap: 8px;
   width: 100%;
   height: 54px;
-  border-radius: 15px;
-  background: var(--app-accent);
+  border-radius: 12px;
+  background: var(--el-brand-green);
   color: #fff;
   font-size: 17px;
   font-weight: 600;
@@ -159,7 +165,7 @@
   color: #9aa6b6;
 }
 .demo-el-service .el-cta[data-tone="green"] {
-  background: var(--el-green);
+  background: var(--el-brand-green);
 }
 .demo-el-service .el-cta[data-tone="green"]:disabled {
   background: var(--el-green);
@@ -201,7 +207,7 @@
   width: 16px;
   height: 16px;
   border-width: 2px;
-  border-color: rgba(21, 84, 240, 0.25);
+  border-color: rgba(34, 61, 120, 0.25);
   border-top-color: var(--app-accent);
 }
 @keyframes el-spin {
@@ -242,7 +248,7 @@
   place-items: center;
   border-radius: 50%;
   overflow: hidden;
-  background: linear-gradient(140deg, #3b6ff5, #0f3fc2);
+  background: var(--app-accent);
   color: #fff;
   font-weight: 600;
   letter-spacing: 0;
@@ -333,29 +339,23 @@
 }
 .demo-el-service .el-logo {
   display: inline-flex;
-  align-items: center;
-  gap: 9px;
+  flex-direction: column;
   font-family: var(--app-font-display);
-  font-size: 18px;
-  font-weight: 400;
-  letter-spacing: -0.2px;
+  line-height: 1;
 }
 .demo-el-service .el-logo b {
-  font-weight: 500;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
   color: var(--app-accent);
 }
-.demo-el-service .el-logo i {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
-  background: var(--app-accent);
-  color: #fff;
-}
-.demo-el-service .el-logo i svg {
-  width: 20px;
-  height: 20px;
+.demo-el-service .el-logo em {
+  margin-top: 1px;
+  font-style: normal;
+  font-size: 17.5px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: var(--el-brand-green);
 }
 .demo-el-service .el-hello {
   padding: 22px 16px 18px;
@@ -365,7 +365,7 @@
   font-family: var(--app-font-display);
   font-size: 32px;
   line-height: 38px;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: -0.7px;
 }
 .demo-el-service .el-hello p {
@@ -388,16 +388,42 @@
   padding: 22px 20px 20px;
   border-radius: 22px;
   overflow: hidden;
-  background: linear-gradient(135deg, #1d5cf7 0%, #0f41cf 60%, #0b33ad 100%);
+  background: var(--el-navy);
   color: #fff;
-  box-shadow: 0 18px 30px -18px rgba(21, 84, 240, 0.7);
+  box-shadow: 0 18px 30px -18px rgba(23, 39, 73, 0.8);
 }
-.demo-el-service .el-hero__art {
+.demo-el-service .el-hero__img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  fill: none;
+  object-fit: cover;
+  object-position: 70% 50%;
+}
+.demo-el-service .el-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    rgba(23, 39, 73, 0.96) 0%,
+    rgba(23, 39, 73, 0.86) 46%,
+    rgba(23, 39, 73, 0.2) 100%
+  );
+}
+.demo-el-service .el-hero > :not(img) {
+  z-index: 1;
+}
+.demo-el-service .el-hero > small {
+  position: relative;
+  display: block;
+  margin-bottom: 8px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: #a5d466;
 }
 .demo-el-service .el-hero h2 {
   position: relative;
@@ -406,7 +432,7 @@
   font-family: var(--app-font-display);
   font-size: 26px;
   line-height: 30px;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: -0.5px;
 }
 .demo-el-service .el-hero p {
@@ -425,11 +451,11 @@
   height: 48px;
   padding: 0 20px 0 16px;
   border-radius: 14px;
-  background: #fff;
-  color: var(--app-accent);
+  background: var(--el-brand-green);
+  color: #fff;
   font-size: 16px;
   font-weight: 600;
-  box-shadow: 0 6px 16px -6px rgba(4, 20, 80, 0.5);
+  box-shadow: 0 6px 16px -6px rgba(10, 18, 40, 0.5);
 }
 .demo-el-service .el-hero__btn svg {
   width: 22px;
@@ -509,18 +535,19 @@
   color: rgba(255, 255, 255, 0.5);
 }
 .demo-el-service .el-live {
+  --c: #9ccb5c;
   position: relative;
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #4ade80;
+  background: var(--c);
 }
 .demo-el-service .el-live::after {
   content: "";
   position: absolute;
   inset: -5px;
   border-radius: 50%;
-  border: 1.5px solid #4ade80;
+  border: 1.5px solid #9ccb5c;
   animation: el-ping 1.6s ease-out infinite;
 }
 .demo-el-service .el-live[data-done="true"]::after {
@@ -557,7 +584,7 @@
   font-family: var(--app-font-display);
   font-size: 24px;
   line-height: 28px;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: -0.4px;
 }
 .demo-el-service .el-active__eta {
@@ -567,7 +594,7 @@
   font-family: var(--app-font-display);
   font-size: 40px;
   line-height: 34px;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: -1px;
   font-variant-numeric: tabular-nums;
 }
@@ -600,13 +627,13 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: var(--app-accent);
+  background: var(--el-brand-green);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 0.5s cubic-bezier(0.3, 0.8, 0.3, 1);
 }
 .demo-el-service .el-active .el-steps i::after {
-  background: #6f9bff;
+  background: #9ccb5c;
 }
 .demo-el-service .el-steps [data-state="done"] i::after {
   transform: scaleX(1);
@@ -633,7 +660,7 @@
   color: var(--app-ink-soft);
 }
 .demo-el-service .el-steps [data-state="now"] em {
-  color: var(--app-accent);
+  color: var(--el-green);
   font-weight: 600;
 }
 
@@ -710,7 +737,7 @@
 .demo-el-service .el-cat[data-on="true"] {
   background: var(--el-blue-soft);
   box-shadow: inset 0 0 0 1.5px var(--app-accent);
-  color: #0d3ab8;
+  color: #1b3266;
 }
 .demo-el-service .el-cat[data-on="true"] svg {
   color: var(--app-accent);
@@ -738,8 +765,8 @@
   width: 104px;
   height: 104px;
   border-radius: 16px;
-  border: 1.5px dashed #b9c8e6;
-  background: #f7f9fe;
+  border: 1.5px dashed #bcc8de;
+  background: #f6f8fc;
   color: var(--app-accent);
   font-size: 13px;
   font-weight: 600;
@@ -1006,7 +1033,7 @@
   font-family: var(--app-font-display);
   font-size: 24px;
   line-height: 30px;
-  font-weight: 500;
+  font-weight: 600;
 }
 .demo-el-service .el-day em {
   font-style: normal;
@@ -1285,8 +1312,8 @@
   color: #fff;
   box-shadow:
     0 0 0 3px #fff,
-    0 0 0 11px rgba(21, 84, 240, 0.16),
-    0 6px 14px rgba(11, 33, 110, 0.4);
+    0 0 0 11px rgba(34, 61, 120, 0.16),
+    0 6px 14px rgba(23, 39, 73, 0.4);
   offset-rotate: auto;
   opacity: 0;
   scale: 0.4;
@@ -1348,7 +1375,7 @@
   font-family: var(--app-font-display);
   font-size: 26px;
   line-height: 31px;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: -0.5px;
   animation: el-swap 0.4s cubic-bezier(0.2, 0.8, 0.3, 1) both;
 }
@@ -1382,7 +1409,7 @@
   font-family: var(--app-font-display);
   font-size: 28px;
   line-height: 30px;
-  font-weight: 500;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   animation: el-swap 0.3s ease both;
 }
@@ -1405,7 +1432,7 @@
   background: var(--el-green-soft);
 }
 .demo-el-service .el-offer[data-tone="green"] .el-cta {
-  background: var(--el-green);
+  background: var(--app-accent);
 }
 .demo-el-service .el-offer span {
   display: flex;
@@ -1428,7 +1455,7 @@
   font-style: normal;
   font-family: var(--app-font-display);
   font-size: 20px;
-  font-weight: 500;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -1489,7 +1516,7 @@
   position: absolute;
   inset: 1px;
   border-radius: 50%;
-  border: 2px solid rgba(21, 84, 240, 0.22);
+  border: 2px solid rgba(34, 61, 120, 0.22);
   border-top-color: var(--app-accent);
   animation: el-spin 0.8s linear infinite;
 }
@@ -1569,7 +1596,7 @@
 }
 .demo-el-service .el-log li:first-child::before {
   background: var(--app-accent);
-  box-shadow: 0 0 0 4px rgba(21, 84, 240, 0.16);
+  box-shadow: 0 0 0 4px rgba(34, 61, 120, 0.16);
 }
 .demo-el-service .el-log li:not(:last-child)::after {
   content: "";
@@ -1628,7 +1655,7 @@
   font-family: var(--app-font-display);
   font-size: 34px;
   line-height: 38px;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.5px;
   font-variant-numeric: tabular-nums;
 }
@@ -1716,7 +1743,7 @@
 .demo-el-service .el-chip {
   padding: 9px 13px;
   border-radius: 999px;
-  box-shadow: inset 0 0 0 1.5px #c9d7f7;
+  box-shadow: inset 0 0 0 1.5px #c5d0e6;
   color: var(--app-accent);
   font-size: 14px;
   font-weight: 500;
@@ -1799,7 +1826,7 @@
   font-family: var(--app-font-display);
   font-size: 24px;
   line-height: 29px;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: -0.4px;
 }
 .demo-el-service .el-findtext p {
@@ -1886,7 +1913,7 @@
   font-family: var(--app-font-display);
   font-size: 28px;
   line-height: 34px;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: -0.4px;
   animation: el-swap 0.3s ease both;
 }
@@ -1904,7 +1931,7 @@
   height: 36px;
   border-radius: 11px;
   background: var(--el-green-soft);
-  color: #0a7748;
+  color: #4f7a1c;
   font-size: 12.5px;
   font-weight: 600;
   white-space: nowrap;
@@ -1946,7 +1973,7 @@
 .demo-el-service .el-hold__fill {
   position: absolute;
   inset: 0;
-  background: #0a2f9c;
+  background: var(--el-brand-green);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 0.25s ease-out;
@@ -1961,7 +1988,7 @@
   transition: transform 0.95s linear;
 }
 .demo-el-service .el-hold[data-done="true"] {
-  background: var(--el-green);
+  background: var(--el-brand-green);
 }
 .demo-el-service .el-hold[data-done="true"] .el-hold__fill {
   opacity: 0;
@@ -2000,7 +2027,7 @@
   font-family: var(--app-font-display);
   font-size: 25px;
   line-height: 30px;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: -0.5px;
 }
 .demo-el-service .el-done p {
@@ -2169,7 +2196,7 @@
   padding: 13px 14px;
   border-radius: 16px;
   background: var(--el-blue-soft);
-  color: #0d3ab8;
+  color: #1b3266;
 }
 .demo-el-service .el-warranty svg {
   width: 26px;
@@ -2207,7 +2234,7 @@
   font-family: var(--app-font-display);
   font-size: 24px;
   line-height: 30px;
-  font-weight: 500;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 .demo-el-service .el-invoice small {
@@ -2236,7 +2263,7 @@
 }
 .demo-el-service .el-pdf[data-state="done"] {
   background: var(--el-green-soft);
-  color: #0a7748;
+  color: #4f7a1c;
 }
 
 .demo-el-service .el-viewer {

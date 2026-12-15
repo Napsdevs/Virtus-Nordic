@@ -80,14 +80,14 @@ type Report = {
 const PAST: Report[] = [
   {
     id: "4630",
-    title: "Ny stikkontakt i køkken",
+    title: "Ladestander til elbil",
     date: "14. marts 2026",
-    tech: "Sofie Holm",
-    total: 1375,
+    tech: "Aalborg El-service",
+    total: 8750,
     work: [
-      "Dobbelt stikkontakt med jord monteret over bordpladen",
-      "Ny kabelføring fra eksisterende dåse",
-      "Gruppe 4 testet under belastning",
+      "Ladestander monteret på carportens gavl",
+      "Ny gruppe med egen fejlstrømsafbryder i eltavlen",
+      "Opladning afprøvet med din bil",
     ],
     measures: [
       { k: "Isolationsmodstand", v: "> 500 MΩ", ref: "Krav: over 1 MΩ" },
@@ -96,10 +96,10 @@ const PAST: Report[] = [
   },
   {
     id: "4412",
-    title: "Eltjek af bolig",
+    title: "Gennemgang af installationer",
     date: "2. oktober 2025",
-    tech: "Jonas Kjær",
-    total: 995,
+    tech: "Aalborg El-service",
+    total: 1250,
     work: [
       "Eltavle og 6 grupper gennemgået",
       "HPFI-afbryder prøvet med testknap og måling",
@@ -132,36 +132,18 @@ const slotsFor = (day: string): (Slot & { title: string; sub: string })[] =>
     ? [
         {
           id: "now",
-          title: "Hurtigst muligt",
-          sub: "Nærmeste elektriker er 12 min væk",
-          label: "I dag, hurtigst muligt",
-          urgent: true,
-          fee: 395,
+          title: "Første ledige",
+          sub: "En elektriker er ca. 12 min fra dig",
+          label: "I dag, første ledige",
         },
-        {
-          id: "t13",
-          title: "13:00 – 15:00",
-          sub: "I dag",
-          label: "I dag 13:00 – 15:00",
-          urgent: false,
-          fee: 295,
-        },
-        {
-          id: "t15",
-          title: "15:00 – 17:00",
-          sub: "I dag",
-          label: "I dag 15:00 – 17:00",
-          urgent: false,
-          fee: 295,
-        },
+        { id: "t13", title: "13:00 – 15:00", sub: "I dag", label: "I dag 13:00 – 15:00" },
+        { id: "t15", title: "15:00 – 17:00", sub: "I dag", label: "I dag 15:00 – 17:00" },
       ]
     : ["8:00 – 10:00", "10:00 – 12:00", "13:00 – 15:00"].map((t, i) => ({
         id: `${day}-${i}`,
         title: t,
         sub: DAY_NAMES[day],
         label: `${DAY_NAMES[day]} ${t}`,
-        urgent: false,
-        fee: 295,
       }));
 
 /* ─────────────────────────────── small parts ───────────────────────────── */
@@ -207,8 +189,7 @@ function Switch({
 
 const Avatar = ({ size = 48 }: { size?: number }) => (
   <span className="el-avatar" style={{ width: size, height: size, fontSize: size * 0.36 }}>
-    JK
-    <i style={{ backgroundImage: `url(${IMG}/jonas.jpg)` }} />
+    MD
   </span>
 );
 
@@ -274,7 +255,7 @@ function activeCopy(job: Job): { eyebrow: string; title: string; side?: ReactNod
     case "onway":
       return {
         eyebrow: "Ankommer ca. 9:54",
-        title: "Jonas er på vej",
+        title: "Mikkel er på vej",
         side: (
           <>
             {job.eta}
@@ -284,7 +265,7 @@ function activeCopy(job: Job): { eyebrow: string; title: string; side?: ReactNod
       };
     case "arrived":
     case "inspecting":
-      return { eyebrow: "På stedet siden 9:54", title: "Jonas er hos dig" };
+      return { eyebrow: "På stedet siden 9:54", title: "Mikkel er hos dig" };
     case "quoted":
       return { eyebrow: "Venter på dig", title: "Tilbud klar til godkendelse" };
     case "working":
@@ -354,17 +335,13 @@ function HomeTab() {
       <Scroll>
         <header className="el-top">
           <span className="el-logo">
-            <i>
-              <BoltIcon />
-            </i>
-            <span>
-              Aalborg <b>El-service</b>
-            </span>
+            <b>AALBORG</b>
+            <em>el-service</em>
           </span>
           <Pressable
             className="el-iconbtn"
             onPress={() => setCall(true)}
-            aria-label="Ring til døgnvagten"
+            aria-label="Ring til Aalborg El-service"
           >
             <CallIcon />
           </Pressable>
@@ -382,20 +359,8 @@ function HomeTab() {
 
         {(!job || job.phase === "done") && (
           <div className="el-hero">
-            <svg className="el-hero__art" viewBox="0 0 358 190" aria-hidden="true">
-              <g fill="none" stroke="#fff" strokeWidth="1.2" opacity="0.2">
-                <path d="M210 -4V34H262V78H330V132H372" />
-                <path d="M244 -4V16H300V58H372" />
-                <path d="M186 194V150H238V112H296V194" />
-                <path d="M330 132V194" />
-              </g>
-              <g fill="#fff" opacity="0.34">
-                <circle cx="262" cy="78" r="3.5" />
-                <circle cx="300" cy="58" r="3.5" />
-                <circle cx="238" cy="112" r="3.5" />
-                <circle cx="330" cy="132" r="3.5" />
-              </g>
-            </svg>
+            <img className="el-hero__img" src={`${IMG}/hero.jpg`} alt="" draggable={false} />
+            <small>Vi skaber forbindelse</small>
             <h2>Noget galt med strømmen?</h2>
             <p>Tag et billede, så sender vi en elektriker.</p>
             <Pressable tour="new-report" className="el-hero__btn" onPress={() => start(null)}>
@@ -433,9 +398,9 @@ function HomeTab() {
       <CallSheet
         open={call}
         onClose={() => setCall(false)}
-        name="Døgnvagt"
-        sub="Vi svarer hele døgnet, alle ugens dage."
-        number="98 12 40 40"
+        name="Aalborg El-service"
+        sub="Din lokale elektriker i Aalborg og Støvring"
+        number="25 70 51 45"
       />
     </>
   );
@@ -451,7 +416,7 @@ function PastRow({ report }: { report: Report }) {
       <span className="el-row__text">
         <b>{report.title}</b>
         <small>
-          {report.date} · {report.tech}
+          Sag {report.id} · {report.date}
         </small>
       </span>
       <ChevronIcon className="el-row__chev" />
@@ -533,6 +498,27 @@ function AccountTab() {
           <Switch on={mail} onChange={setMail} label="Servicerapport på e-mail" />
         </div>
       </div>
+      <h2 className="el-h">Aalborg El-service</h2>
+      <div className="el-list">
+        <div className="el-row">
+          <span className="el-row__icon" data-tone="blue">
+            <CallIcon />
+          </span>
+          <span className="el-row__text">
+            <b>25 70 51 45</b>
+            <small>mail@aalborg-elservice.dk</small>
+          </span>
+        </div>
+        <div className="el-row">
+          <span className="el-row__icon" data-tone="blue">
+            <PinIcon />
+          </span>
+          <span className="el-row__text">
+            <b>Højdedraget 30, 9530 Støvring</b>
+            <small>Lokale i Aalborg og Støvring</small>
+          </span>
+        </div>
+      </div>
       <div className="el-pad" />
     </Scroll>
   );
@@ -595,7 +581,7 @@ function ReportScreen() {
         <div className="el-photos">
           {draft.photo && (
             <span className="el-photo">
-              <img src={`${IMG}/fault.jpg`} alt="" draggable={false} />
+              <img src={`${IMG}/fault-crop.jpg`} alt="" draggable={false} />
               <Pressable
                 className="el-photo__x"
                 onPress={() => setDraft({ photo: false })}
@@ -794,15 +780,8 @@ function SlotScreen() {
             >
               <span className="el-radio" />
               <span className="el-slot__text">
-                <b>
-                  {s.title}
-                  {s.urgent && <i className="el-tag">Akut</i>}
-                </b>
+                <b>{s.title}</b>
                 <small>{s.sub}</small>
-              </span>
-              <span className="el-slot__fee">
-                {s.fee} kr.
-                <small>udkald</small>
               </span>
             </Pressable>
           ))}
@@ -810,7 +789,7 @@ function SlotScreen() {
 
         <h2 className="el-h">Din fejlmelding</h2>
         <div className="el-summary">
-          {draft.photo && <img src={`${IMG}/fault.jpg`} alt="" draggable={false} />}
+          {draft.photo && <img src={`${IMG}/fault-crop.jpg`} alt="" draggable={false} />}
           <span>
             <b>{catLabel(draft.category ?? "other")}</b>
             <small>{draft.note.trim() || "Ingen beskrivelse"}</small>
@@ -820,7 +799,9 @@ function SlotScreen() {
         <div className="el-pad" />
       </Scroll>
       <div className="el-foot">
-        <p className="el-foot__note">Du betaler først, når arbejdet er udført.</p>
+        <p className="el-foot__note">
+          Du får altid et uforpligtende tilbud, før arbejdet går i gang.
+        </p>
         <Pressable tour="book" className="el-cta" disabled={!pick || busy} onPress={confirm}>
           {busy ? <i className="el-spin" /> : "Bestil elektriker"}
         </Pressable>
@@ -869,8 +850,8 @@ function ChatSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
         <header>
           <Avatar size={36} />
           <span>
-            <b>Jonas Kjær</b>
-            <small>Elektriker · Vogn 3</small>
+            <b>Mikkel Dahl</b>
+            <small>Aut. elinstallatør</small>
           </span>
           <Pressable className="el-iconbtn" data-size="s" onPress={onClose} aria-label="Luk">
             <CloseIcon />
@@ -947,16 +928,16 @@ function CaseScreen() {
       case "booked":
         return { title: "Vi finder en elektriker", sub: "Det tager som regel under et minut." };
       case "onway":
-        return { title: "Jonas er på vej", sub: "Ankommer ca. 9:54" };
+        return { title: "Mikkel er på vej", sub: "Ankommer ca. 9:54" };
       case "arrived":
-        return { title: "Jonas er ankommet", sub: "Han ringer på om et øjeblik." };
+        return { title: "Mikkel er ankommet", sub: "Han ringer på om et øjeblik." };
       case "inspecting":
         return {
-          title: "Jonas undersøger fejlen",
+          title: "Mikkel undersøger fejlen",
           sub: "Du får et tilbud, før arbejdet går i gang.",
         };
       case "quoted":
-        return { title: "Tilbud klar", sub: "Jonas venter på din godkendelse." };
+        return { title: "Tilbud klar", sub: "Mikkel venter på din godkendelse." };
       case "working":
         return { title: "Arbejdet er i gang", sub: "Forventes færdigt ca. 10:50" };
       default:
@@ -968,8 +949,8 @@ function CaseScreen() {
     reached(phase, "done") && ["10:48", "Arbejdet afsluttet"],
     reached(phase, "working") && ["10:06", "Tilbud godkendt"],
     reached(phase, "quoted") && ["10:02", "Tilbud modtaget"],
-    reached(phase, "arrived") && ["9:54", "Jonas ankom"],
-    reached(phase, "onway") && ["9:42", "Jonas kørte fra værkstedet"],
+    reached(phase, "arrived") && ["9:54", "Mikkel ankom"],
+    reached(phase, "onway") && ["9:42", "Mikkel er kørt mod dig"],
     ["9:41", "Tid bekræftet"],
     ["9:41", "Fejl meldt"],
   ].filter(Boolean) as string[][];
@@ -1033,7 +1014,7 @@ function CaseScreen() {
             <div className="el-offer" data-tone="green">
               <span>
                 <small>Servicerapport</small>
-                <b>Fotos, målinger og garanti</b>
+                <b>Fotos, målinger og faktura</b>
               </span>
               <em>{kr(quote.total)}</em>
               <Pressable tour="see-report" className="el-cta" onPress={() => nav.push("service")}>
@@ -1046,16 +1027,14 @@ function CaseScreen() {
             <div className="el-tech">
               <Avatar />
               <span className="el-tech__text">
-                <b>Jonas Kjær</b>
-                <small>
-                  Aut. elinstallatør · <StarIcon /> 4,9
-                </small>
+                <b>Mikkel Dahl</b>
+                <small>Autoriseret elinstallatør</small>
               </span>
               <Pressable
                 className="el-iconbtn"
                 data-tone="soft"
                 onPress={() => setChat(true)}
-                aria-label="Skriv til Jonas"
+                aria-label="Skriv til Mikkel"
               >
                 <ChatIcon />
               </Pressable>
@@ -1063,7 +1042,7 @@ function CaseScreen() {
                 className="el-iconbtn"
                 data-tone="soft"
                 onPress={() => setCall(true)}
-                aria-label="Ring til Jonas"
+                aria-label="Ring til Mikkel"
               >
                 <CallIcon />
               </Pressable>
@@ -1072,7 +1051,7 @@ function CaseScreen() {
 
           <h3 className="el-h">Din fejlmelding</h3>
           <div className="el-summary">
-            {job.photo && <img src={`${IMG}/fault.jpg`} alt="" draggable={false} />}
+            {job.photo && <img src={`${IMG}/fault-crop.jpg`} alt="" draggable={false} />}
             <span>
               <b>{catLabel(job.category)}</b>
               <small>{job.note || "Ingen beskrivelse"}</small>
@@ -1096,9 +1075,9 @@ function CaseScreen() {
       <CallSheet
         open={call}
         onClose={() => setCall(false)}
-        name="Jonas Kjær"
-        sub="Elektriker · Vogn 3"
-        number="28 77 14 03"
+        name="Mikkel Dahl"
+        sub="Aut. elinstallatør"
+        number="25 70 51 45"
         person
       />
     </>
@@ -1183,10 +1162,10 @@ function QuoteScreen() {
       <Bar title={`Tilbud ${CASE_NO}-A`} back="Sag" />
       <Scroll>
         <div className="el-finding">
-          <img src={`${IMG}/fault.jpg`} alt="" draggable={false} />
+          <img src={`${IMG}/finding.jpg`} alt="" draggable={false} />
           <span className="el-finding__by">
             <Avatar size={28} />
-            Jonas Kjær · kl. 9:58
+            Mikkel Dahl · kl. 9:58
           </span>
         </div>
         <div className="el-findtext">
@@ -1235,14 +1214,15 @@ function QuoteScreen() {
         <div className="el-facts">
           <span>
             <CheckIcon />
-            Fast pris
+            Uforpligtende
           </span>
           <span>
             <ClockIcon />
             Ca. 45 min
           </span>
           <span>
-            <ShieldIcon />2 års garanti
+            <ShieldIcon />
+            Testes bagefter
           </span>
         </div>
         <div className="el-pad" />
@@ -1303,7 +1283,7 @@ function ServiceScreen({ params }: { params?: Report }) {
           id: CASE_NO,
           title: "Udskiftning af HPFI-afbryder",
           date: "I dag kl. 10:48",
-          tech: "Jonas Kjær",
+          tech: "Mikkel Dahl",
           total: quoteLines(job).total,
           photos: true,
           work: [
@@ -1348,11 +1328,11 @@ function ServiceScreen({ params }: { params?: Report }) {
         {current.photos && (
           <div className="el-ba">
             <Pressable className="el-ba__tile" onPress={() => setView("before")}>
-              <img src={`${IMG}/fault.jpg`} alt="" draggable={false} />
+              <img src={`${IMG}/fault-crop.jpg`} alt="" draggable={false} />
               <em>Før</em>
             </Pressable>
             <Pressable className="el-ba__tile" onPress={() => setView("after")}>
-              <img src={`${IMG}/after.jpg`} alt="" draggable={false} />
+              <img src={`${IMG}/after-crop.jpg`} alt="" draggable={false} />
               <em data-tone="green">Efter</em>
             </Pressable>
           </div>
@@ -1387,10 +1367,8 @@ function ServiceScreen({ params }: { params?: Report }) {
         <div className="el-warranty">
           <ShieldIcon />
           <span>
-            <b>2 års garanti på arbejdet</b>
-            <small>
-              Gælder til {live ? "15. december 2028" : "samme dato to år efter besøget"}
-            </small>
+            <b>Udført af autoriseret elinstallatør</b>
+            <small>Aalborg El-service ApS · CVR 31066026</small>
           </span>
         </div>
 
