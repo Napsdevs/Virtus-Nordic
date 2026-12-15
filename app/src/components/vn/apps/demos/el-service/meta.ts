@@ -27,6 +27,8 @@ export const meta: DemoMeta = {
     "--app-accent-3": "#dbe3ec",
     "--app-radius": "10px",
     "--app-line": "#e5eaf2",
+    "--app-icon":
+      "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%231554f0'/%3E%3Cpath d='M22.5 7 11.5 22.5h7L16.5 33l12-16.5h-7.5z' fill='%23fff'/%3E%3C/svg%3E\")",
     "--app-font-display": '"Jost", "Segoe UI", sans-serif',
     "--app-font-ui": '"Inter", "Segoe UI", sans-serif',
   } as CSSProperties,
