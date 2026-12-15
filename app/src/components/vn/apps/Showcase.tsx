@@ -15,7 +15,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useLang } from "../../../lib/language";
 import { pick } from "../../../lib/applications";
 import { DEMOS, DEMO_LOADERS, findDemo } from "../../../lib/app-demos";
-import { APP_STORIES, STAGE_COPY } from "../../../lib/app-stories";
+import { APP_STORIES, STAGE_COPY, demoIdFromSlug, demoSlug } from "../../../lib/app-stories";
 import { Reveal } from "../visuals";
 import { useBooking } from "../BookingModal";
 import {
@@ -132,6 +132,13 @@ function usePhoneWidth(stage: RefObject<HTMLElement | null>) {
   return width;
 }
 
+/** How long the glass has to be left alone before the tour picks up again.
+ *  The kit's default of nine seconds turned out to be shorter than reading a
+ *  screen the visitor has just opened. */
+const RESUME_AFTER = 16000;
+
+const demoFor = (app: string | undefined) => findDemo(app ? demoIdFromSlug(app) : undefined);
+
 /* ─────────────────────────────── the page ───────────────────────────────── */
 
 export function Showcase({ appId }: { appId?: string }) {
@@ -140,10 +147,10 @@ export function Showcase({ appId }: { appId?: string }) {
   const booking = useBooking();
   const navigate = useNavigate();
 
-  const [selectedId, setSelectedId] = useState(() => findDemo(appId).id);
+  const [selectedId, setSelectedId] = useState(() => demoFor(appId).id);
   const [dir, setDir] = useState(1);
   const [mods, setMods] = useState<Record<string, DemoModule>>({});
-  const [seen, setSeen] = useState<string[]>(() => [findDemo(appId).id]);
+  const [seen, setSeen] = useState<string[]>(() => [demoFor(appId).id]);
 
   const meta = findDemo(selectedId);
   const mod = mods[meta.id];
@@ -169,7 +176,7 @@ export function Showcase({ appId }: { appId?: string }) {
       if (sync) {
         void navigate({
           to: ".",
-          search: { app: id },
+          search: { app: demoSlug(id) },
           replace: true,
           resetScroll: false,
         } as never);
@@ -181,7 +188,7 @@ export function Showcase({ appId }: { appId?: string }) {
   // A hero phone, the back button or a pasted link changes ?app= without
   // remounting the page, so follow it.
   useEffect(() => {
-    if (appId) select(findDemo(appId).id, false);
+    if (appId) select(demoFor(appId).id, false);
   }, [appId, select]);
 
   // The app itself is loaded on demand; the one after it is warmed up while
@@ -494,6 +501,7 @@ const Phone = memo(function Phone({
       module={mod}
       width={width}
       loop={false}
+      resumeAfter={RESUME_AFTER}
       onState={store.set}
       onEnd={onEnd}
       label={meta.name}

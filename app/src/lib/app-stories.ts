@@ -5,8 +5,16 @@ import type { L10n, ValueItem } from "./applications";
  * The words around the live demos on /applikationer.
  *
  * Deliberately short. The tour inside the phone shows the journey, so the page
- * does not narrate it; what stays is the two lists a buyer actually scans: what
- * the app does, and what that is worth to the business.
+ * does not narrate it; what stays is the two lists a buyer scans: what the app
+ * does, and what that is meant to be worth to the business.
+ *
+ * The five apps are concept studies for real businesses, made to be shown to
+ * them. Two rules follow for everything in this file:
+ *
+ *   1. A statement about how a business works today is only made where the
+ *      business publishes it itself (see each demo's research notes). The rest
+ *      is phrased as what the app does, not as what the business lacks.
+ *   2. No person is named.
  */
 export type AppStory = {
   features: L10n[];
@@ -16,33 +24,33 @@ export type AppStory = {
 export const APP_STORIES: Record<string, AppStory> = {
   "guf-kugler": {
     features: [
-      { da: "Dagens smage, opdateret fra disken", en: "Daily flavours, updated from the counter" },
-      { da: "Byg din egen is, kugle for kugle", en: "Build your own cone, scoop by scoop" },
+      { da: "Dagens smage i isbaren", en: "Today's flavours in the ice bar" },
+      { da: "Byg din is: kræmmerhus eller bæger, guf og drys", en: "Build your own: cone or cup, guf and sprinkles" },
+      { da: "Husets specialiteter til afhentning", en: "The house specialities for pickup" },
       { da: "Betal i appen og hent i et tidsvindue", en: "Pay in the app, collect in a time window" },
-      { da: "Ordren live, fra bestilt til klar", en: "The order live, from placed to ready" },
-      { da: "Klub med point og niveauer", en: "A club with points and tiers" },
-      { da: "Besked når dagens smage er klar", en: "A nudge when today's flavours go live" },
+      { da: "Følg ordren, til den står klar", en: "Follow the order until it is ready" },
+      { da: "Isnyderkortet: et stempel for hvert besøg", en: "The stamp card: one stamp per visit" },
     ],
     value: [
       {
-        label: { da: "Kortere kø i spidsbelastningen", en: "Shorter queues at peak" },
+        label: { da: "To go uden sms", en: "To go without the text message" },
         body: {
-          da: "Forudbetalte ordrer flytter ud af kassekøen og ind i et afhentningsvindue.",
-          en: "Pre-paid orders move out of the till queue and into a collection window.",
+          da: "Bestilling, betaling og afhentningstid samlet ét sted i stedet for i en sms-tråd.",
+          en: "Order, payment and pickup time in one place instead of in a text thread.",
         },
       },
       {
-        label: { da: "Højere gennemsnitsordre", en: "Higher average order" },
+        label: { da: "Kortere kø ved isbaren", en: "A shorter queue at the ice bar" },
         body: {
-          da: "Tilvalg foreslås mens isen bygges, ikke glemt ved disken.",
-          en: "Extras are offered while the cone is built, not forgotten at the counter.",
+          da: "Forudbetalte ordrer hentes i et tidsvindue i stedet for at stå i køen.",
+          en: "Pre-paid orders are collected in a time window instead of waiting in line.",
         },
       },
       {
-        label: { da: "Genkøb der kan måles", en: "Repeat business you can measure" },
+        label: { da: "En grund til at komme igen", en: "A reason to come back" },
         body: {
-          da: "Klubben viser hvem der kommer igen, og hvad der får dem tilbage.",
-          en: "The club shows who returns, and what brings them back.",
+          da: "Stempelkortet gør det næste besøg til en del af det første.",
+          en: "The stamp card makes the next visit part of the first one.",
         },
       },
     ],
@@ -50,33 +58,33 @@ export const APP_STORIES: Record<string, AppStory> = {
 
   "cutting-corner": {
     features: [
-      { da: "Booking med valg af barber og behandling", en: "Booking by barber and service" },
-      { da: "Ledige tider i realtid, dag for dag", en: "Live availability, day by day" },
-      { da: "Digital billet med check-in i salonen", en: "A digital ticket with check-in at the shop" },
-      { da: "Medlemskort med klip og fordele", en: "A membership card with cuts and perks" },
-      { da: "Flyt eller aflys tiden med to tryk", en: "Reschedule or cancel in two taps" },
-      { da: "Påmindelse før tiden", en: "A reminder before the appointment" },
+      { da: "Vælg barber og se priserne med det samme", en: "Choose a barber and see the prices straight away" },
+      { da: "Tilvalg lagt oveni med ét tryk", en: "Add-ons added with one tap" },
+      { da: "Ledige tider, dag for dag", en: "Open slots, day by day" },
+      { da: "Bekræftelse og påmindelse før tiden", en: "Confirmation, and a reminder before the appointment" },
+      { da: "Klippekort med stempler", en: "A stamp card" },
+      { da: "Flyt eller aflys, med afbudsreglen vist", en: "Reschedule or cancel, with the cancellation rule shown" },
     ],
     value: [
       {
-        label: { da: "Færre tomme stole", en: "Fewer empty chairs" },
+        label: { da: "Færre udeblivelser", en: "Fewer no-shows" },
         body: {
-          da: "Kunden flytter selv sin tid i stedet for at blive væk.",
-          en: "Clients move their own slot instead of not showing up.",
+          da: "En påmindelse og to tryk for at flytte tiden gør det nemt at melde fra i tide.",
+          en: "A reminder and two taps to move the slot make it easy to cancel in time.",
         },
       },
       {
-        label: { da: "Forudsigelig omsætning", en: "Predictable revenue" },
+        label: { da: "Flere faste kunder", en: "More regulars" },
         body: {
-          da: "Medlemskaber gør tilfældige besøg til faste træk hver måned.",
-          en: "Memberships turn chance visits into recurring monthly billing.",
+          da: "Klippekortet giver en grund til at booke det næste klip samme sted.",
+          en: "The stamp card is a reason to book the next cut in the same place.",
         },
       },
       {
-        label: { da: "Telefonen ringer mindre", en: "A quieter phone" },
+        label: { da: "Egen plads på telefonen", en: "A place of its own on the phone" },
         body: {
-          da: "Booking, ændringer og afbud klares uden at nogen lægger saksen.",
-          en: "Bookings, changes and cancellations happen without anyone putting the scissors down.",
+          da: "Booking i salonens eget navn og udtryk, ét tryk fra kundens hjemmeskærm.",
+          en: "Booking under the shop's own name and look, one tap from the home screen.",
         },
       },
     ],
@@ -84,33 +92,33 @@ export const APP_STORIES: Record<string, AppStory> = {
 
   nordkaj: {
     features: [
-      { da: "Afhentning bestilt på under et minut", en: "A pickup booked in under a minute" },
-      { da: "Fast pris og tidsvindue før du bekræfter", en: "Fixed price and time window before you confirm" },
-      { da: "Bilen på kortet, hele vejen", en: "The van on the map, all the way" },
-      { da: "Kvittering med navn, tid og foto", en: "Proof of delivery with name, time and photo" },
-      { da: "Forsendelser og fakturaer samlet ét sted", en: "Shipments and invoices in one place" },
-      { da: "Besked når chaufføren er tæt på", en: "A heads-up when the driver is close" },
+      { da: "Book fragt: modtager, gods og antal kolli", en: "Book freight: recipient, goods and number of parcels" },
+      { da: "Fast pris og skriftlig bekræftelse med det samme", en: "A fixed price and written confirmation at once" },
+      { da: "Standard eller næste dag", en: "Standard or next day" },
+      { da: "Følg bilen live, fra forrige stop til døren", en: "Follow the van live, from the previous stop to the door" },
+      { da: "Kvittering med tid, foto og underskrift", en: "Proof of delivery with time, photo and signature" },
+      { da: "Alle forsendelser samlet, klar til bogholderiet", en: "Every shipment in one list, ready for bookkeeping" },
     ],
     value: [
       {
-        label: { da: "Færre opkald til kontoret", en: "Fewer calls to the office" },
+        label: { da: "Booking uden for telefontid", en: "Bookings outside phone hours" },
         body: {
-          da: "“Hvor er min pakke?” besvares af kortet, ikke af en disponent.",
-          en: "“Where is my parcel?” is answered by the map, not by a dispatcher.",
+          da: "Kunden booker, når behovet opstår, også om aftenen.",
+          en: "Customers book when the need arises, in the evening too.",
         },
       },
       {
-        label: { da: "Ordrer uden for kontortid", en: "Orders outside office hours" },
+        label: { da: "Fast pris uden ventetid", en: "A fixed price without the wait" },
         body: {
-          da: "Kunden bestiller når behovet opstår, også klokken 22.",
-          en: "Customers book when the need arises, at 10 pm too.",
+          da: "Prisen står der, før kunden bekræfter, uden et tilbud frem og tilbage.",
+          en: "The price is there before the customer confirms, with no quote going back and forth.",
         },
       },
       {
-        label: { da: "Færre tvister om levering", en: "Fewer delivery disputes" },
+        label: { da: "Færre spørgsmål om leveringen", en: "Fewer questions about the delivery" },
         body: {
-          da: "Hver levering er dokumenteret med tid, navn og foto.",
-          en: "Every delivery is documented with time, name and photo.",
+          da: "Kort, tidspunkt og kvittering ligger hos kunden selv.",
+          en: "Map, time and proof of delivery are already in the customer's hands.",
         },
       },
     ],
@@ -118,33 +126,33 @@ export const APP_STORIES: Record<string, AppStory> = {
 
   "el-service": {
     features: [
-      { da: "Fejlmelding på under et minut", en: "A fault reported in under a minute" },
-      { da: "Billeder af fejlen direkte på sagen", en: "Photos of the fault straight onto the case" },
+      { da: "Meld en fejl med et billede og få ord", en: "Report a fault with a photo and a few words" },
       { da: "Vælg selv et tidsrum", en: "Pick your own time slot" },
       { da: "Følg elektrikeren på vej", en: "Follow the electrician on the way" },
-      { da: "Tilbud godkendt fra telefonen", en: "Quotes approved from the phone" },
-      { da: "Servicerapport gemt på adressen", en: "A service report filed under the address" },
+      { da: "Uforpligtende tilbud, godkendt på telefonen", en: "A no-obligation quote, approved on the phone" },
+      { da: "Servicerapport med målinger og billeder", en: "A service report with readings and photos" },
+      { da: "Tidligere besøg samlet på adressen", en: "Earlier visits kept under the address" },
     ],
     value: [
       {
-        label: { da: "Flere sager pr. dag", en: "More jobs per day" },
+        label: { da: "Forberedt fra første besøg", en: "Prepared from the first visit" },
         body: {
-          da: "Elektrikeren kører ud forberedt, med de rigtige materialer på bilen.",
-          en: "The electrician drives out prepared, with the right materials on the van.",
-        },
-      },
-      {
-        label: { da: "Mindre administration pr. sag", en: "Less admin per job" },
-        body: {
-          da: "Rapport og timer registreres på stedet, ikke på kontoret om aftenen.",
-          en: "Report and hours are logged on site, not at the office in the evening.",
+          da: "Billedet fortæller, hvad der venter, før bilen kører.",
+          en: "The photo says what is waiting before the van leaves.",
         },
       },
       {
         label: { da: "Hurtigere godkendte tilbud", en: "Faster quote approvals" },
         body: {
-          da: "Kunden godkender samme dag som tilbuddet sendes.",
-          en: "The customer approves the same day the quote goes out.",
+          da: "Kunden siger ja på telefonen, mens elektrikeren stadig er på adressen.",
+          en: "The customer says yes on the phone while the electrician is still on site.",
+        },
+      },
+      {
+        label: { da: "Dokumentation uden kontorarbejde", en: "Documentation without the office work" },
+        body: {
+          da: "Rapporten bliver til på stedet og ligger hos kunden med det samme.",
+          en: "The report is written on site and reaches the customer at once.",
         },
       },
     ],
@@ -152,44 +160,60 @@ export const APP_STORIES: Record<string, AppStory> = {
 
   fysioterapi: {
     features: [
-      { da: "Dagens program, lagt af behandleren", en: "Today's programme, set by the therapist" },
-      { da: "Øvelser med tempo og gentagelser", en: "Exercises with tempo and repetitions" },
+      { da: "Dagens træningsprogram fra din fysioterapeut", en: "Today's programme from your physiotherapist" },
+      { da: "Øvelser med video, sæt og gentagelser", en: "Exercises with video, sets and repetitions" },
       { da: "Dagligt check-in på få sekunder", en: "A daily check-in in a few seconds" },
-      { da: "Fremgang over tid, uge for uge", en: "Progress over time, week by week" },
-      { da: "Tider og holdtræning", en: "Appointments and group classes" },
-      { da: "Påmindelser på de dage der glider", en: "Reminders on the days that slip" },
+      { da: "Fremgang, uge for uge", en: "Progress, week by week" },
+      { da: "Book hold med klippekortet", en: "Book classes with the punch card" },
+      { da: "Næste tid med adresse, parkering og afbudsregler", en: "Next appointment with address, parking and cancellation rules" },
     ],
     value: [
       {
         label: { da: "Højere gennemførsel", en: "Better adherence" },
         body: {
-          da: "Programmet ligger i lommen i stedet for på et stykke papir.",
-          en: "The programme lives in a pocket instead of on a sheet of paper.",
+          da: "Programmet ligger i lommen og minder om sig selv.",
+          en: "The programme lives in a pocket and reminds the patient of itself.",
         },
       },
       {
-        label: { da: "Bedre forberedte konsultationer", en: "Better prepared sessions" },
+        label: { da: "Bedre forberedte behandlinger", en: "Better prepared sessions" },
         body: {
-          da: "Behandleren ser hvad der er lavet siden sidst, før klienten sætter sig.",
-          en: "The therapist sees what was done since last time, before the client sits down.",
+          da: "Fysioterapeuten ser, hvad der er lavet siden sidst, før patienten kommer ind.",
+          en: "The physiotherapist sees what was done since last time before the patient walks in.",
         },
       },
       {
-        label: { da: "Færre aflyste tider", en: "Fewer cancelled appointments" },
+        label: { da: "Holdbooking uden telefon og mail", en: "Class booking without phone or e-mail" },
         body: {
-          da: "Tider, hold og venteliste ligger samme sted som programmet.",
-          en: "Appointments, classes and the waiting list sit next to the programme.",
+          da: "Klip købes og hold bookes i appen, også uden for telefontiden.",
+          en: "Punches are bought and classes booked in the app, outside phone hours too.",
         },
       },
     ],
   },
 };
 
-/** Ids the hero and old links still use, mapped to the demo that replaced them. */
-export const DEMO_ALIASES: Record<string, string> = {
+/* ──────────────────────────────── addresses ─────────────────────────────────
+   `?app=` takes a public name per demo. It is the demo's id, except where the
+   id is an internal leftover: the freight demo kept the folder name of the
+   invented firm it replaced. */
+
+const DEMO_SLUGS: Record<string, string> = {
+  nordkaj: "nordjysk-transport",
+};
+
+/** Everything older links may still carry, mapped to a demo id. */
+const DEMO_ALIASES: Record<string, string> = {
+  "nordjysk-transport": "nordkaj",
   "barber-club": "cutting-corner",
   aalborgbox: "nordkaj",
 };
+
+/** The public `?app=` value for a demo id. */
+export const demoSlug = (id: string): string => DEMO_SLUGS[id] ?? id;
+
+/** The demo id behind a `?app=` value, old or new. */
+export const demoIdFromSlug = (value: string): string => DEMO_ALIASES[value] ?? value;
 
 type StageCopy = {
   eyebrow: string;
@@ -226,7 +250,7 @@ export const STAGE_COPY: Record<Lang, StageCopy> = {
     soundOn: "Slå lyd til",
     soundOff: "Slå lyd fra",
     statusPlaying: "Turen kører. Rør telefonen for at overtage.",
-    statusUser: "Du styrer. Turen fortsætter, når du slipper.",
+    statusUser: "Du styrer. Turen venter, til du har sluppet et øjeblik.",
     statusPaused: "På pause. Appen er din.",
     statusIdle: "Appen er din. Start turen, når du vil.",
     resume: "Fortsæt turen",
@@ -235,7 +259,7 @@ export const STAGE_COPY: Record<Lang, StageCopy> = {
     worth: "Det den er værd",
     valueNote: "Effektmål for konceptet, ikke målte resultater fra et kundeforløb.",
     disclaimer:
-      "Konceptstudier bygget af Virtus Nordic. Alt indhold i appsene er opdigtet, og der er ikke et igangværende samarbejde med de viste virksomheder.",
+      "Konceptstudier lavet af Virtus Nordic på eget initiativ. Navne, adresser, ydelser og en del af priserne er virksomhedernes egne offentliggjorte oplysninger. Kunder, ordrer, beskeder og de øvrige priser er eksempler. Virksomhederne har ikke bestilt appsene, og der er ikke et samarbejde mellem dem og Virtus Nordic.",
     loading: "Henter appen",
   },
   en: {
@@ -249,7 +273,7 @@ export const STAGE_COPY: Record<Lang, StageCopy> = {
     soundOn: "Turn sound on",
     soundOff: "Turn sound off",
     statusPlaying: "The tour is running. Touch the phone to take over.",
-    statusUser: "You are in control. The tour picks up when you let go.",
+    statusUser: "You are in control. The tour waits until you have let go for a moment.",
     statusPaused: "Paused. The app is yours.",
     statusIdle: "The app is yours. Start the tour whenever you like.",
     resume: "Resume the tour",
@@ -258,7 +282,7 @@ export const STAGE_COPY: Record<Lang, StageCopy> = {
     worth: "What it is worth",
     valueNote: "Intended effects of the concept, not measured results from a client engagement.",
     disclaimer:
-      "Concept studies built by Virtus Nordic. Everything inside the apps is invented, and there is no ongoing engagement with the businesses shown.",
+      "Concept studies made by Virtus Nordic on its own initiative. Names, addresses, services and some of the prices are the businesses' own published information. Customers, orders, messages and the remaining prices are examples. The businesses have not commissioned the apps, and there is no collaboration between them and Virtus Nordic.",
     loading: "Loading the app",
   },
 };

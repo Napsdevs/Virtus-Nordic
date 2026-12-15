@@ -1,7 +1,7 @@
 import { createFileRoute, useSearch } from "@tanstack/react-router";
 import { content } from "../lib/content";
 import { DEMOS } from "../lib/app-demos";
-import { DEMO_ALIASES } from "../lib/app-stories";
+import { demoIdFromSlug, demoSlug } from "../lib/app-stories";
 import { Showcase } from "../components/vn/apps/Showcase";
 
 /**
@@ -12,13 +12,13 @@ import { Showcase } from "../components/vn/apps/Showcase";
  * always a link to what is on screen.
  */
 
-/** Only ids that exist survive, so a hand-edited URL falls back to the first
- *  demo. Ids from before two concepts were replaced still land on their
- *  successors. */
+/** Only demos that exist survive, so a hand-edited URL falls back to the first
+ *  one. Old ids and names are accepted and come out as the demo's current
+ *  public name, which is what the page keeps in the address bar. */
 export const validateAppSearch = (search: Record<string, unknown>): { app?: string } => {
   const raw = typeof search.app === "string" ? search.app : undefined;
-  const id = raw ? (DEMO_ALIASES[raw] ?? raw) : undefined;
-  return DEMOS.some((d) => d.id === id) ? { app: id } : {};
+  const id = raw ? demoIdFromSlug(raw) : undefined;
+  return id && DEMOS.some((d) => d.id === id) ? { app: demoSlug(id) } : {};
 };
 
 export const Route = createFileRoute("/applikationer")({

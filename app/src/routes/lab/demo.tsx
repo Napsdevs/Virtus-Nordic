@@ -57,8 +57,15 @@ function DemoBench() {
     };
   }, [meta.id]);
 
+  // Not straight from the effect. goTo() remounts the app with flushSync, and
+  // React will not flush synchronously while it is still committing effects:
+  // the tour would start on the old app, which is then replaced under it, and
+  // the fast-forward waits for ever on elements that are gone. One task later
+  // is the same situation a chapter button is pressed in.
   useEffect(() => {
-    if (mod && chapter) device.current?.goTo(chapter);
+    if (!mod || !chapter) return;
+    const t = window.setTimeout(() => device.current?.goTo(chapter), 0);
+    return () => window.clearTimeout(t);
   }, [mod, chapter]);
 
   const dark = meta.world.tone === "dark";
