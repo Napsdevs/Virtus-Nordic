@@ -20,17 +20,24 @@ import LocateIcon from "@material-symbols/svg-400/outlined/my_location.svg?react
 import RouteIcon from "@material-symbols/svg-400/outlined/route.svg?react";
 import ChatIcon from "@material-symbols/svg-400/outlined/chat_bubble.svg?react";
 import CheckIcon from "@material-symbols/svg-400/outlined/check.svg?react";
-import StarIcon from "@material-symbols/svg-400/outlined/star-fill.svg?react";
 import ClockIcon from "@material-symbols/svg-400/outlined/schedule.svg?react";
 import BoltIcon from "@material-symbols/svg-400/outlined/bolt.svg?react";
-import MoonIcon from "@material-symbols/svg-400/outlined/dark_mode.svg?react";
 import VanIcon from "@material-symbols/svg-400/outlined/local_shipping.svg?react";
 import ShareIcon from "@material-symbols/svg-400/outlined/ios_share.svg?react";
 import LinkIcon from "@material-symbols/svg-400/outlined/link.svg?react";
 import MailIcon from "@material-symbols/svg-400/outlined/mail.svg?react";
 import PdfIcon from "@material-symbols/svg-400/outlined/picture_as_pdf.svg?react";
 import PinIcon from "@material-symbols/svg-400/outlined/location_on.svg?react";
-import { HomeIndicator, NavBar, StatusBar } from "../../ios";
+import PhoneIcon from "@material-symbols/svg-400/outlined/call.svg?react";
+import HangIcon from "@material-symbols/svg-400/outlined/call_end.svg?react";
+import PalletIcon from "@material-symbols/svg-400/outlined/pallet.svg?react";
+import RoundsIcon from "@material-symbols/svg-400/outlined/sync_alt.svg?react";
+import MoveIcon from "@material-symbols/svg-400/outlined/door_front.svg?react";
+import BellIcon from "@material-symbols/svg-400/outlined/notifications_active.svg?react";
+import MapIcon from "@material-symbols/svg-400/outlined/map.svg?react";
+import PlusIcon from "@material-symbols/svg-400/outlined/add.svg?react";
+import MinusIcon from "@material-symbols/svg-400/outlined/remove.svg?react";
+import { HomeIndicator, NavBar, StatusBar, type Glyph } from "../../ios";
 import {
   Pressable,
   Scroll,
@@ -44,57 +51,55 @@ import {
   type TourStep,
 } from "../../kit";
 import { CityMap, fit, type Frame, type Insets, type View } from "./CityMap";
+import { AMBIENT, poseAt } from "./data";
 import {
-  AMBIENT,
-  APPROACH,
-  DRIVER,
-  DUR,
+  DROP_MIN,
+  FIRM,
+  GOODS,
   HISTORY,
-  PICKUP,
-  PLACED_MIN,
-  PLACES,
-  SIZES,
-  WINDOWS,
+  LIVE_END,
+  LIVE_MS,
+  LIVE_ROUTE,
+  LIVE_SHIPMENT,
+  LIVE_START,
+  MOVERS,
+  NOW_MIN,
+  RECIPIENTS,
+  SENDER,
+  SPEEDS,
   clock,
-  dropMinute,
-  km,
+  goodsLine,
   kr,
+  kr2,
+  liveProgress,
   minuteFor,
-  phaseProgress,
-  pickMinute,
-  poseAt,
   priceFor,
-  sizeOf,
+  speedOf,
   vanFor,
-  windowOf,
-  type Order,
-  type Phase,
-  type Place,
+  type GoodsId,
+  type Live,
+  type Recipient,
   type Shipment,
-  type SizeId,
-  type WindowId,
-} from "./data";
+  type SpeedId,
+} from "./firm";
 import "./styles.css";
 
 /* ═════════════════════════════════ the store ══════════════════════════════
-   One customer, one live shipment at a time. The shipment's phases are driven
-   from here with kit timers, so the van keeps driving whichever screen is up. */
+   One customer with one delivery on the road today. Its drive is run from here
+   with kit timers, so the van keeps going whichever screen is up. */
 
 type TabId = "home" | "ship" | "account";
-type Draft = { place: Place | null; size: SizeId; window: WindowId };
-type Prefs = { onway: boolean; delivered: boolean; mail: boolean };
+type Prefs = { before: boolean; delivered: boolean; mail: boolean };
+type Draft = { rcp: Recipient; goods: GoodsId; kolli: number; speed: SpeedId; twoMen: boolean };
 
 type Store = {
   tab: TabId;
   setTab: (t: TabId) => void;
   minute: number;
-  draft: Draft;
-  setDraft: (patch: Partial<Draft>) => void;
-  startDraft: (place: Place | null) => void;
-  order: Order | null;
-  confirm: () => void;
+  live: Live;
+  startLive: () => void;
+  book: (d: Draft) => void;
   shipments: Shipment[];
-  rate: (id: string, stars: number) => void;
   prefs: Prefs;
   togglePref: (k: keyof Prefs) => void;
 };
@@ -102,138 +107,80 @@ type Store = {
 const StoreContext = createContext<Store | null>(null);
 const useStore = () => useContext(StoreContext)!;
 
-function asShipment(o: Order, done = o.phase === "delivered", rating?: number): Shipment {
-  const picked = done || o.phase === "toDrop" || o.phase === "atPickup";
-  return {
-    id: o.id,
-    name: o.place.name,
-    street: o.place.street,
-    city: o.place.city,
-    contact: o.place.contact,
-    gps: o.place.gps,
-    size: o.size,
-    window: o.window,
-    price: o.price,
-    km: o.place.km,
-    status: done ? "delivered" : o.phase === "scheduled" ? "scheduled" : "live",
-    day: "I dag",
-    placed: clock(o.t0, true),
-    picked: picked ? clock(pickMinute(o) + 1, true) : undefined,
-    delivered: done ? clock(dropMinute(o), true) : undefined,
-    sig: 0,
-    photo: 0,
-    rating,
-  };
-}
-
 function useStoreValue(): Store {
   const { after, play, notify } = useDemo();
   const [tab, setTab] = useState<TabId>("home");
-  const [draft, setDraftState] = useState<Draft>({ place: null, size: "s", window: "today" });
-  const [order, setOrder] = useState<Order | null>(null);
-  const [archive, setArchive] = useState<Shipment[]>(HISTORY);
-  const [ratings, setRatings] = useState<Record<string, number>>({});
-  const [minute, setMinute] = useState(PLACED_MIN);
-  const [prefs, setPrefs] = useState<Prefs>({ onway: true, delivered: true, mail: false });
+  const [live, setLive] = useState<Live>({ phase: "queued", phaseAt: 0 });
+  const [booked, setBooked] = useState<Shipment[]>([]);
+  const [minute, setMinute] = useState(NOW_MIN);
+  const [prefs, setPrefs] = useState<Prefs>({ before: true, delivered: true, mail: false });
+  const ref = useRef({ live, started: false, n: 48231 });
+  ref.current.live = live;
 
-  const live = useRef<{
-    id: string | null;
-    n: number;
-    order: Order | null;
-    draft: Draft;
-    minute: number;
-  }>({
-    id: null,
-    n: 48217,
-    order: null,
-    draft,
-    minute,
-  });
-  live.current.order = order;
-  live.current.draft = draft;
-  live.current.minute = minute;
-
-  // The clock in the status bar follows the shipment, never backwards.
+  // The clock in the status bar follows the van, never backwards.
   useEffect(() => {
     let raf = 0;
     const tick = () => {
       raf = requestAnimationFrame(tick);
-      const o = live.current.order;
-      if (!o) return;
-      const m = minuteFor(o, performance.now());
+      const m = minuteFor(ref.current.live, performance.now());
       setMinute((prev) => Math.max(prev, m));
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, []);
 
-  const confirm = useCallback(() => {
-    const d = live.current.draft;
-    if (!d.place) return;
-    const place = d.place;
-    const prev = live.current.order;
-    if (prev) setArchive((list) => [asShipment(prev, true, 5), ...list]);
-
-    const id = `NK-${live.current.n++}`;
-    live.current.id = id;
-    const express = d.window === "express";
-    setOrder({
-      id,
-      place,
-      size: d.size,
-      window: d.window,
-      price: priceFor(d.size, d.window, place.km),
-      phase: express ? "searching" : "scheduled",
-      phaseAt: performance.now(),
-      t0: live.current.minute,
-    });
-    if (!express) return;
-
-    const go = (phase: Phase) =>
-      setOrder((o) => (o && o.id === id ? { ...o, phase, phaseAt: performance.now() } : o));
-    const mine = () => live.current.id === id;
-
-    after(DUR.searching, () => {
-      if (!mine()) return;
-      go("toPickup");
-      play("pop");
-      after(DUR.toPickup, () => {
-        if (!mine()) return;
-        go("atPickup");
-        play("door");
-        after(DUR.atPickup, () => {
-          if (!mine()) return;
-          go("toDrop");
-          after(DUR.toDrop, () => {
-            if (!mine()) return;
-            go("delivered");
-            play("success");
-            notify({
-              title: "Pakken er leveret",
-              body: `${place.contact} har kvitteret på ${place.street}.`,
-            });
-          });
-        });
+  const startLive = useCallback(() => {
+    if (ref.current.started) return;
+    ref.current.started = true;
+    setLive({ phase: "toDrop", phaseAt: performance.now() });
+    after(LIVE_MS, () => {
+      setLive({ phase: "delivered", phaseAt: performance.now() });
+      play("success");
+      notify({
+        title: "Leveret ind ad døren",
+        body: `${LIVE_SHIPMENT.contact} har kvitteret på ${LIVE_SHIPMENT.street}.`,
       });
     });
   }, [after, notify, play]);
 
+  const book = useCallback((d: Draft) => {
+    const next = d.speed === "next";
+    const item: Shipment = {
+      id: `NT-${ref.current.n++}`,
+      name: d.rcp.name,
+      street: d.rcp.street,
+      city: `${d.rcp.zip} ${d.rcp.town}`,
+      contact: d.rcp.contact,
+      goods: goodsLine(d.goods, d.kolli),
+      price: priceFor(d.goods, d.kolli, d.speed, d.twoMen, d.rcp.km),
+      km: d.rcp.km,
+      status: "booked",
+      day: "I dag",
+      window: next ? "Hentes 13–16" : "Hentes i morgen",
+      placed: "I dag",
+      gps: "",
+      sig: 0,
+      photo: 0,
+    };
+    setBooked((list) => [item, ...list]);
+  }, []);
+
   const shipments = useMemo(() => {
-    const list = order ? [asShipment(order), ...archive] : archive;
-    return list.map((s) => (ratings[s.id] ? { ...s, rating: ratings[s.id] } : s));
-  }, [archive, order, ratings]);
+    const today: Shipment =
+      live.phase === "delivered"
+        ? { ...LIVE_SHIPMENT, status: "delivered", delivered: clock(DROP_MIN, true) }
+        : LIVE_SHIPMENT;
+    return [...booked, today, ...HISTORY];
+  }, [booked, live.phase]);
 
   return {
     tab,
     setTab,
     minute,
-    draft,
-    setDraft: useCallback((patch) => setDraftState((d) => ({ ...d, ...patch })), []),
-    startDraft: useCallback((place) => setDraftState({ place, size: "s", window: "today" }), []),
-    order,
-    confirm,
+    live,
+    startLive,
+    book,
     shipments,
-    rate: useCallback((id, stars) => setRatings((r) => ({ ...r, [id]: stars })), []),
     prefs,
     togglePref: useCallback((k) => setPrefs((p) => ({ ...p, [k]: !p[k] })), []),
   };
@@ -241,45 +188,61 @@ function useStoreValue(): Store {
 
 /* ═════════════════════════════════ small parts ════════════════════════════ */
 
+/** The name, set in type. */
 const Wordmark = () => (
   <span className="nk-word">
-    <svg viewBox="0 0 22 22" aria-hidden="true">
-      <rect width="22" height="22" rx="6" fill="currentColor" />
-      <path
-        d="M6.500 15.500v-9l9 9v-9"
-        fill="none"
-        stroke="#fff"
-        strokeWidth="2.400"
-        strokeLinejoin="round"
-        strokeLinecap="round"
-      />
-    </svg>
-    nordkaj
+    <b>Nordjysk</b>
+    <i>Transport ApS</i>
   </span>
 );
 
-/** A drawn parcel; `scale` is the size option it stands for. */
-function Parcel({ scale, flat = false }: { scale: number; flat?: boolean }) {
+/** Drawn goods for the four kinds of freight. */
+function Goods({ kind }: { kind: GoodsId }) {
+  const box = (x: number, y: number, s: number, key?: string) => (
+    <g key={key} transform={`translate(${x} ${y}) scale(${s})`}>
+      <path d="M0 -20 22 -10 0 0 -22 -10Z" fill="#ecd0aa" />
+      <path d="M-22 -10 0 0v22l-22 -10Z" fill="#cfa675" />
+      <path d="M22 -10 0 0v22l22 -10Z" fill="#b98c5a" />
+      <path d="M-11 -15 11 -5v8" fill="none" stroke="#1f9a3a" strokeWidth="3.4" />
+    </g>
+  );
+  const pallet = (
+    <>
+      <path d="M28 34 52 44 28 54 4 44Z" fill="#d9b98c" />
+      <path d="M4 44 28 54v4L4 48Z" fill="#a67c4d" />
+      <path d="M52 44 28 54v4l24-10Z" fill="#8f6a40" />
+    </>
+  );
   return (
-    <svg className="nk-parcel" viewBox="0 0 56 56" aria-hidden="true">
-      <g transform={`translate(28 46) scale(${scale}) translate(-28 -46)`}>
-        {flat ? (
-          <>
-            <path d="M28 30 52 40 28 50 4 40Z" fill="#e9c9a0" />
-            <path d="M4 40 28 50v4L4 44Z" fill="#c99e6d" />
-            <path d="M52 40 28 50v4l24-10Z" fill="#b48755" />
-            <path d="M16 35 40 45" stroke="#1f5eff" strokeWidth="3" />
-          </>
-        ) : (
-          <>
-            <path d="M28 8 50 18 28 28 6 18Z" fill="#ecd0aa" />
-            <path d="M6 18 28 28v24L6 42Z" fill="#cfa675" />
-            <path d="M50 18 28 28v24l22-10Z" fill="#b98c5a" />
-            <path d="M17 13 39 23v9" fill="none" stroke="#1f5eff" strokeWidth="3.400" />
-            <path d="M10 33.500l8 3.600v5l-8-3.600Z" fill="#fff" opacity=".8" />
-          </>
-        )}
-      </g>
+    <svg className="nk-parcel" viewBox="0 0 56 60" aria-hidden="true">
+      {kind === "styk" && box(28, 34, 0.86)}
+      {kind === "halv" && (
+        <>
+          {pallet}
+          {box(28, 34, 0.74)}
+        </>
+      )}
+      {kind === "hel" && (
+        <>
+          {pallet}
+          {box(28, 35, 0.8)}
+          {box(28, 18, 0.8, "top")}
+        </>
+      )}
+      {kind === "tung" && (
+        <>
+          <path d="M28 12 52 23 28 34 4 23Z" fill="#8b9299" />
+          <path d="M4 23 28 34v20L4 43Z" fill="#5b6168" />
+          <path d="M52 23 28 34v20l24-11Z" fill="#454a50" />
+          <path
+            d="M10 30.500 22 36v10L10 40.500Z"
+            fill="none"
+            stroke="#c9ced3"
+            strokeWidth="1.600"
+          />
+          <path d="M34 36 46 30.500v10L34 46Z" fill="none" stroke="#7a8087" strokeWidth="1.600" />
+        </>
+      )}
     </svg>
   );
 }
@@ -291,23 +254,52 @@ const Roll = ({ value }: { value: ReactNode }) => (
   </span>
 );
 
-const WINDOW_ICON = { express: BoltIcon, today: ClockIcon, evening: MoonIcon } as const;
+const liveLine = (live: Live, minute: number) =>
+  live.phase === "delivered"
+    ? `Leveret kl. ${clock(DROP_MIN, true)}`
+    : live.phase === "toDrop"
+      ? `Fremme om ${Math.max(1, DROP_MIN - minute)} min`
+      : `Leveres i dag ${LIVE_SHIPMENT.window}`;
 
-function statusLine(o: Order, minute: number) {
-  switch (o.phase) {
-    case "searching":
-      return "Finder en bil";
-    case "toPickup":
-      return `Henter om ${Math.max(1, pickMinute(o) - minute)} min`;
-    case "atPickup":
-      return "Pakken er hentet";
-    case "toDrop":
-      return `Leveres om ${Math.max(1, dropMinute(o) - minute)} min`;
-    case "delivered":
-      return `Leveret kl. ${clock(dropMinute(o), true)}`;
-    case "scheduled":
-      return o.window === "evening" ? "Leveres i aften 17–21" : "Hentes i dag 12–14";
-  }
+/** Express is taken by phone only, so the app dials operations. */
+function CallSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const [calling, setCalling] = useState(false);
+  const close = () => {
+    setCalling(false);
+    onClose();
+  };
+  return (
+    <Sheet open={open} onClose={close} className="nk-sheet">
+      <div className="nk-call" data-on={calling ? "true" : "false"}>
+        <span className="nk-call__icon">
+          <PhoneIcon />
+        </span>
+        <h3>{calling ? "Ringer til drift" : "Ekspres tages på telefon"}</h3>
+        <p>
+          {calling
+            ? FIRM.phone
+            : "I får svar inden for få minutter: kan vi nå det, hvad det koster, og hvornår bilen er hos jer."}
+        </p>
+        {calling ? (
+          <Pressable tour="call-end" className="nk-btn nk-btn--red" onPress={close}>
+            <HangIcon />
+            Læg på
+          </Pressable>
+        ) : (
+          <Pressable
+            tour="call-now"
+            className="nk-btn"
+            sound="pop"
+            onPress={() => setCalling(true)}
+          >
+            <PhoneIcon />
+            Ring nu {FIRM.phone}
+          </Pressable>
+        )}
+        <small>Telefontid {FIRM.hours} · åbent 365 dage om året</small>
+      </div>
+    </Sheet>
+  );
 }
 
 /* ═══════════════════════════════════ home ═════════════════════════════════ */
@@ -315,10 +307,19 @@ function statusLine(o: Order, minute: number) {
 const HOME_VIEW: View = { cx: 452, cy: 628, scale: 0.84 };
 const HOME_PAD: Insets = { top: 40, bottom: 30 };
 
+const PROMISES: { icon: Glyph; title: string; note: string }[] = [
+  { icon: BellIcon, title: "Varsling dagen før", note: "Med et interval på tre timer" },
+  { icon: MapIcon, title: "Opkald og live-tracking", note: "Modtageren følger bilen på kortet" },
+  { icon: MoveIcon, title: "Levering ind ad døren", note: "Ikke til kantstenen" },
+];
+
 function Home() {
   const nav = useNav();
   const s = useStore();
-  const { order } = s;
+  const [sheet, setSheet] = useState<null | "dist" | "move" | "call">(null);
+  const [asked, setAsked] = useState<Record<string, boolean>>({});
+  const [men, setMen] = useState(1);
+  const [hours, setHours] = useState(3);
 
   const frame = useCallback((): Frame => {
     const t = performance.now() / 1000;
@@ -328,27 +329,42 @@ function Home() {
     };
   }, []);
 
-  const start = (place: Place | null) => {
-    s.startDraft(place);
-    nav.push("flow", { search: !place });
-  };
-
-  const progress = !order
-    ? 0
-    : order.phase === "delivered"
+  const progress =
+    s.live.phase === "delivered"
       ? 1
-      : order.phase === "toDrop"
-        ? 0.45 + 0.5 * (1 - (dropMinute(order) - s.minute) / order.place.mins)
-        : order.phase === "atPickup"
-          ? 0.45
-          : order.phase === "toPickup"
-            ? 0.06 + 0.36 * (1 - (pickMinute(order) - s.minute) / 12)
-            : 0.04;
+      : s.live.phase === "toDrop"
+        ? 0.55 + 0.4 * (1 - (DROP_MIN - s.minute) / 17)
+        : 0.5;
+
+  const services: { id: string; icon: Glyph; name: string; note: string; go: () => void }[] = [
+    {
+      id: "fragt",
+      icon: PalletIcon,
+      name: "Fragt",
+      note: "Paller og stykgods",
+      go: () => nav.push("book"),
+    },
+    {
+      id: "dist",
+      icon: RoundsIcon,
+      name: "Distribution",
+      note: "Fast aftale",
+      go: () => setSheet("dist"),
+    },
+    { id: "move", icon: MoveIcon, name: "Flytning", note: "Fast pris", go: () => setSheet("move") },
+    {
+      id: "express",
+      icon: BoltIcon,
+      name: "Ekspres",
+      note: `Ring ${FIRM.phone}`,
+      go: () => setSheet("call"),
+    },
+  ];
 
   return (
     <Scroll className="nk-home">
       <div className="nk-home__map">
-        <CityMap frame={frame} pad={HOME_PAD} pickup={{ pt: PICKUP.pt, pulse: true }} vans={3} />
+        <CityMap frame={frame} pad={HOME_PAD} vans={3} />
         <div className="nk-home__bar">
           <Wordmark />
           <Pressable
@@ -357,516 +373,463 @@ function Home() {
             onPress={() => s.setTab("account")}
             aria-label="Konto"
           >
-            SH
+            LK
           </Pressable>
         </div>
         <span className="nk-chip nk-home__near">
-          <i />3 biler tæt på dig
+          <i />
+          Telefontid {FIRM.hours}
         </span>
       </div>
 
       <div className="nk-home__body">
         <p className="nk-hello">Godmorgen, Clara</p>
-        <h1 className="nk-h1">Hvad skal afsted?</h1>
+        <h1 className="nk-h1">Hvad skal vi køre for jer?</h1>
 
-        {order && (
-          <Pressable
-            tour="live-card"
-            className="nk-live"
-            data-phase={order.phase}
-            onPress={() =>
-              order.phase === "delivered"
-                ? nav.push("pod", { id: order.id })
-                : nav.push("flow", { track: true })
-            }
-          >
-            <span className="nk-live__top">
-              <span>
-                <b>{statusLine(order, s.minute)}</b>
-                <small>
-                  {order.place.name} · {order.place.street}
-                </small>
-              </span>
+        <Pressable
+          tour="live-card"
+          className="nk-live"
+          data-phase={s.live.phase}
+          onPress={() =>
+            s.live.phase === "delivered"
+              ? nav.push("pod", { id: LIVE_SHIPMENT.id })
+              : nav.push("track")
+          }
+        >
+          <span className="nk-live__top">
+            <span>
+              <b>{liveLine(s.live, s.minute)}</b>
+              <small>
+                {LIVE_SHIPMENT.name} · {LIVE_SHIPMENT.goods}
+              </small>
+            </span>
+            <span className="nk-live__go">
+              {s.live.phase === "delivered" ? "Kvittering" : "Følg bilen"}
               <ChevronIcon />
             </span>
-            <span className="nk-live__bar">
-              <i style={{ width: `${Math.round(progress * 100)}%` }} />
-            </span>
-          </Pressable>
-        )}
+          </span>
+          <span className="nk-live__bar">
+            <i style={{ width: `${Math.round(progress * 100)}%` }} />
+          </span>
+        </Pressable>
 
-        <div className="nk-composer">
+        <Pressable tour="book" className="nk-btn" onPress={() => nav.push("book")}>
+          Book transport
+        </Pressable>
+
+        <div className="nk-services">
+          {services.map(({ id, icon: Icon, name, note, go }) => (
+            <Pressable key={id} tour={`svc-${id}`} className="nk-service" onPress={go}>
+              <span>
+                <Icon />
+              </span>
+              <b>{name}</b>
+              <small>{note}</small>
+            </Pressable>
+          ))}
+        </div>
+
+        <div className="nk-promo">
+          <img src="/apps/nordkaj/hands.jpg" alt="" draggable={false} />
+          <p>
+            <b>Fast pris uden efterregning</b>
+            <small>Tallet på tilbuddet er tallet på fakturaen.</small>
+          </p>
+        </div>
+      </div>
+
+      <Sheet open={sheet === "dist"} onClose={() => setSheet(null)} className="nk-sheet">
+        <div className="nk-info">
+          <div className="nk-sheet__head">
+            <h3>Distribution</h3>
+            <Pressable
+              tour="dist-close"
+              className="nk-x"
+              onPress={() => setSheet(null)}
+              aria-label="Luk"
+            >
+              <CloseIcon />
+            </Pressable>
+          </div>
+          <p className="nk-info__lead">Jeres kunder skal ikke sidde og vente.</p>
+          <div className="nk-steps">
+            {PROMISES.map(({ icon: Icon, title, note }) => (
+              <div key={title}>
+                <span>
+                  <Icon />
+                </span>
+                <p>
+                  <b>{title}</b>
+                  <small>{note}</small>
+                </p>
+              </div>
+            ))}
+          </div>
+          <Pressable
+            tour="dist-ask"
+            className="nk-btn nk-btn--in"
+            disabled={asked.dist}
+            onPress={() => setAsked((a) => ({ ...a, dist: true }))}
+          >
+            {asked.dist ? (
+              <>
+                <CheckIcon />
+                Vi vender tilbage med en fast pris
+              </>
+            ) : (
+              "Bed om en fast aftale"
+            )}
+          </Pressable>
+        </div>
+      </Sheet>
+
+      <Sheet open={sheet === "move"} onClose={() => setSheet(null)} className="nk-sheet">
+        <div className="nk-info">
+          <div className="nk-sheet__head">
+            <h3>Erhvervsflytning</h3>
+            <Pressable
+              tour="move-close"
+              className="nk-x"
+              onPress={() => setSheet(null)}
+              aria-label="Luk"
+            >
+              <CloseIcon />
+            </Pressable>
+          </div>
+          <p className="nk-info__lead">Flyttebil med lift. Planlagt efter jeres nedetid.</p>
+          <div className="nk-seg" data-at={men - 1}>
+            <i />
+            {[1, 2, 3].map((n) => (
+              <Pressable
+                key={n}
+                tour={`men-${n}`}
+                feedback="none"
+                sound="tick"
+                data-on={n === men ? "true" : "false"}
+                onPress={() => setMen(n)}
+              >
+                {n} {n === 1 ? "flyttemand" : "flyttemænd"}
+              </Pressable>
+            ))}
+          </div>
+          <div className="nk-stepper">
+            <span>
+              <b>Timer</b>
+              <small>Minimum 3 timer</small>
+            </span>
+            <Pressable
+              tour="hours-minus"
+              sound="tick"
+              disabled={hours <= 3}
+              onPress={() => setHours((h) => h - 1)}
+              aria-label="Færre timer"
+            >
+              <MinusIcon />
+            </Pressable>
+            <em>{hours}</em>
+            <Pressable
+              tour="hours-plus"
+              sound="tick"
+              disabled={hours >= 10}
+              onPress={() => setHours((h) => h + 1)}
+              aria-label="Flere timer"
+            >
+              <PlusIcon />
+            </Pressable>
+          </div>
+          <div className="nk-quote">
+            <span>
+              <small>{kr(MOVERS[men - 1])} kr. pr. time</small>
+              <b>
+                <Roll value={kr(MOVERS[men - 1] * hours)} /> kr.
+              </b>
+            </span>
+            <small>Ekskl. moms, 12 % olietillæg indregnet</small>
+          </div>
+          <Pressable
+            tour="move-ask"
+            className="nk-btn nk-btn--in"
+            disabled={asked.move}
+            onPress={() => setAsked((a) => ({ ...a, move: true }))}
+          >
+            {asked.move ? (
+              <>
+                <CheckIcon />I får en skriftlig bekræftelse
+              </>
+            ) : (
+              "Bed om fast pris"
+            )}
+          </Pressable>
+        </div>
+      </Sheet>
+
+      <CallSheet open={sheet === "call"} onClose={() => setSheet(null)} />
+    </Scroll>
+  );
+}
+
+/* ═════════════════════════════════ book freight ═══════════════════════════ */
+
+function Book() {
+  const nav = useNav();
+  const s = useStore();
+  const { after, play } = useDemo();
+  const [rcp, setRcp] = useState<Recipient | null>(null);
+  const [goods, setGoods] = useState<GoodsId>("styk");
+  const [kolli, setKolli] = useState(1);
+  const [speed, setSpeed] = useState<SpeedId>("standard");
+  const [twoMen, setTwoMen] = useState(false);
+  const [search, setSearch] = useState(false);
+  const [query, setQuery] = useState("");
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+
+  const two = twoMen || goods === "tung";
+  const price = rcp ? priceFor(goods, kolli, speed, two, rcp.km) : 0;
+  const next = speed === "next";
+
+  const matches = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return RECIPIENTS;
+    return RECIPIENTS.filter((p) =>
+      `${p.town} ${p.zip} ${p.name} ${p.street}`.toLowerCase().includes(q),
+    );
+  }, [query]);
+
+  const submit = () => {
+    if (!rcp) return;
+    setBusy(true);
+    after(1000, () => {
+      s.book({ rcp, goods, kolli, speed, twoMen: two });
+      setConfirming(false);
+      setBusy(false);
+      setDone(true);
+      play("success");
+    });
+  };
+
+  if (done && rcp) {
+    const rows: { icon: Glyph; title: string; note: string }[] = [
+      {
+        icon: VanIcon,
+        title: next ? "Afhentning i dag 13–16" : "Afhentning i morgen 8–11",
+        note: `${SENDER.street}, ${SENDER.city}`,
+      },
+      {
+        icon: BellIcon,
+        title: "Modtageren varsles dagen før",
+        note: "Med et interval på tre timer",
+      },
+      { icon: MapIcon, title: "Opkald og live-tracking", note: "Når bilen kører fra forrige stop" },
+      {
+        icon: MoveIcon,
+        title: next ? "Levering i morgen" : "Levering torsdag",
+        note: `Ind ad døren · ${rcp.street}, ${rcp.town}`,
+      },
+    ];
+    return (
+      <div className="nk-pod nk-booked">
+        <Scroll className="nk-pod__scroll">
+          <div className="nk-pod__hero">
+            <svg className="nk-tick" viewBox="0 0 56 56" aria-hidden="true">
+              <circle cx="28" cy="28" r="28" />
+              <path d="M17 29l8 8 15-17" pathLength={1} />
+            </svg>
+            <h2>Transporten er booket</h2>
+            <p>Skriftlig bekræftelse er sendt til clara@limfjordkb.dk</p>
+          </div>
+          <div className="nk-card nk-steps nk-steps--card">
+            {rows.map(({ icon: Icon, title, note }) => (
+              <div key={title}>
+                <span>
+                  <Icon />
+                </span>
+                <p>
+                  <b>{title}</b>
+                  <small>{note}</small>
+                </p>
+              </div>
+            ))}
+          </div>
+          <div className="nk-card nk-quote nk-quote--card">
+            <span>
+              <small>
+                {goodsLine(goods, kolli)} til {rcp.town}
+              </small>
+              <b>{kr(price)} kr.</b>
+            </span>
+            <small>Tallet på tilbuddet er tallet på fakturaen</small>
+          </div>
+        </Scroll>
+        <div className="nk-pod__cta">
+          <Pressable tour="booked-done" className="nk-btn" onPress={nav.popToRoot}>
+            Færdig
+          </Pressable>
+        </div>
+        <HomeIndicator />
+      </div>
+    );
+  }
+
+  return (
+    <div className="nk-pod">
+      <div className="nk-pod__nav">
+        <NavBar title="Book transport" large={false} back="Tilbage" />
+        <Pressable
+          tour="book-back"
+          className="nk-hit nk-hit--left"
+          feedback="none"
+          onPress={nav.pop}
+          aria-label="Tilbage"
+        />
+      </div>
+
+      <Scroll className="nk-pod__scroll nk-book">
+        <h3 className="nk-h3">Rute</h3>
+        <div className="nk-composer nk-composer--flat">
           <div className="nk-stop">
             <i data-k="from" />
             <span>
               <small>Fra</small>
               <b>
-                {PICKUP.name}, {PICKUP.street}
+                {SENDER.name}, {SENDER.city}
               </b>
             </span>
           </div>
           <Pressable
-            tour="new-dest"
+            tour="dest"
             className="nk-stop nk-stop--to"
             feedback="dim"
-            onPress={() => start(null)}
+            onPress={() => {
+              setQuery("");
+              setSearch(true);
+            }}
           >
             <i data-k="to" />
             <span>
               <small>Til</small>
-              <b>Hvor skal pakken hen?</b>
+              <b data-empty={rcp ? "false" : "true"}>
+                {rcp ? `${rcp.name}, ${rcp.zip} ${rcp.town}` : "Vælg modtager"}
+              </b>
             </span>
-            <SearchIcon />
+            {rcp ? <em>{rcp.km} km</em> : <SearchIcon />}
           </Pressable>
         </div>
 
-        <h2 className="nk-h2">Send igen</h2>
-        <div className="nk-card nk-again">
-          {PLACES.slice(0, 3).map((p) => (
+        <h3 className="nk-h3">Gods</h3>
+        <div className="nk-sizes">
+          {GOODS.map((g) => (
             <Pressable
-              key={p.id}
-              tour={`again-${p.id}`}
-              className="nk-again__row"
-              feedback="dim"
-              onPress={() => start(p)}
+              key={g.id}
+              tour={`goods-${g.id}`}
+              className="nk-size"
+              sound="tick"
+              data-on={g.id === goods ? "true" : "false"}
+              onPress={() => setGoods(g.id)}
             >
-              <span className="nk-mono">{p.name.replace(/[^A-ZÆØÅ]/g, "").slice(0, 2)}</span>
-              <span className="nk-again__text">
-                <b>{p.name}</b>
-                <small>
-                  {p.street}, {p.city}
-                </small>
-              </span>
-              <em>{km(p.km)}</em>
+              <Goods kind={g.id} />
+              <b>{g.name}</b>
             </Pressable>
           ))}
         </div>
-      </div>
-    </Scroll>
-  );
-}
-
-/* ══════════════════════════ booking and live tracking ═════════════════════ */
-
-const STAGE = [390, 844] as const;
-const PAD_COMPOSE: Insets = { top: 100, bottom: 500 };
-const PAD_TRACK: Insets = { top: 110, bottom: 292 };
-
-const QUICK = ["Ring på ved receptionen", "Stil den ved bagindgangen", "Ring, når du er fremme"];
-
-function Flow({ params }: { params?: { track?: boolean; search?: boolean } }) {
-  const nav = useNav();
-  const s = useStore();
-  const { after, play } = useDemo();
-  const [tracking, setTracking] = useState(Boolean(params?.track));
-  const [search, setSearch] = useState(false);
-  const [query, setQuery] = useState("");
-  const [confirming, setConfirming] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [overview, setOverview] = useState(false);
-  const [chat, setChat] = useState(false);
-  const [sent, setSent] = useState<string | null>(null);
-  const [reply, setReply] = useState(false);
-  const fill = useRef<HTMLElement>(null);
-
-  useAfter(420, () => {
-    if (params?.search) setSearch(true);
-  });
-
-  const order = tracking ? s.order : null;
-  const place = order ? order.place : s.draft.place;
-  const phase = order?.phase;
-
-  const view = useRef({ order, place, overview });
-  view.current = { order, place, overview };
-
-  const frame = useCallback((): Frame => {
-    const { order: o, place: p, overview: wide } = view.current;
-    if (!o) {
-      return {
-        view: p
-          ? fit(p.route.pts, STAGE, PAD_COMPOSE, 1.05, 34)
-          : { cx: PICKUP.pt[0], cy: PICKUP.pt[1], scale: 1 },
-        vans: [null],
-      };
-    }
-    const now = performance.now();
-    const { pose, travelled } = vanFor(o, now);
-    const here = pose ? ([pose.x, pose.y] as const) : PICKUP.pt;
-    let v: View;
-    if (wide || o.phase === "scheduled") {
-      v = fit([...o.place.route.pts, here], STAGE, PAD_TRACK, 1.05, 56);
-    } else if (o.phase === "searching") {
-      v = { cx: PICKUP.pt[0], cy: PICKUP.pt[1], scale: 1.08 };
-    } else if (o.phase === "toPickup" || o.phase === "atPickup") {
-      v = fit([here, PICKUP.pt], STAGE, PAD_TRACK, 1.12, 84);
-    } else if (o.phase === "toDrop") {
-      v = fit([here, o.place.pt], STAGE, PAD_TRACK, 1.12, 84);
-    } else {
-      v = { cx: o.place.pt[0], cy: o.place.pt[1], scale: 1.12 };
-    }
-
-    // The progress rail under the headline follows the van, not the phase.
-    if (fill.current) {
-      const p = phaseProgress(o, now);
-      const f =
-        o.phase === "toPickup"
-          ? 0.5 * p
-          : o.phase === "atPickup"
-            ? 0.5
-            : o.phase === "toDrop"
-              ? 0.5 + 0.5 * p
-              : o.phase === "delivered"
-                ? 1
-                : 0;
-      fill.current.style.width = `${(f * 100).toFixed(1)}%`;
-    }
-    return { view: v, vans: [pose], travelled };
-  }, []);
-
-  const matches = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return PLACES;
-    return PLACES.filter((p) => `${p.street} ${p.name} ${p.city}`.toLowerCase().includes(q));
-  }, [query]);
-
-  const openSearch = () => {
-    setQuery("");
-    setSearch(true);
-  };
-
-  const submit = () => {
-    setBusy(true);
-    after(1000, () => {
-      s.confirm();
-      setConfirming(false);
-      setBusy(false);
-      setTracking(true);
-      play("pop");
-    });
-  };
-
-  const send = (text: string) => {
-    setSent(text);
-    play("swoosh");
-    after(1700, () => {
-      setReply(true);
-      play("pop");
-    });
-  };
-
-  const price = place ? priceFor(s.draft.size, s.draft.window, place.km) : 0;
-  const size = sizeOf(order?.size ?? s.draft.size);
-  const win = windowOf(order?.window ?? s.draft.window);
-  const picked = phase === "atPickup" || phase === "toDrop" || phase === "delivered";
-
-  let eyebrow = "";
-  let title = "";
-  let sub = "";
-  if (order) {
-    title = statusLine(order, s.minute);
-    switch (order.phase) {
-      case "searching":
-        eyebrow = order.id;
-        sub = "Det tager som regel under et minut";
-        break;
-      case "toPickup":
-        eyebrow = "Afhentning";
-        sub = `${PICKUP.name} · ${PICKUP.street}`;
-        break;
-      case "atPickup":
-        eyebrow = "Afhentet";
-        sub = `Kl. ${clock(pickMinute(order) + 1, true)} · ${PICKUP.street}`;
-        break;
-      case "toDrop":
-        eyebrow = "Undervejs";
-        sub = `Fremme ca. ${clock(dropMinute(order), true)} · ${order.place.street}`;
-        break;
-      case "delivered":
-        eyebrow = "Leveret";
-        sub = `Modtaget af ${order.place.contact}`;
-        break;
-      case "scheduled":
-        eyebrow = "Planlagt";
-        sub = `${order.place.name} · ${order.place.street}`;
-        break;
-    }
-  }
-
-  return (
-    <div className="nk-flow" data-tracking={tracking ? "true" : "false"}>
-      <CityMap
-        frame={frame}
-        pad={tracking ? PAD_TRACK : PAD_COMPOSE}
-        route={place?.route}
-        approach={phase === "toPickup" || phase === "atPickup" ? APPROACH : null}
-        pickup={{
-          pt: PICKUP.pt,
-          pulse: phase === "searching",
-          label: picked ? undefined : PICKUP.name,
-        }}
-        drop={place ? { pt: place.pt, label: place.street } : null}
-      />
-      <span className="nk-flow__shade" />
-
-      <Pressable
-        tour="flow-back"
-        className="nk-fab nk-fab--back"
-        onPress={nav.pop}
-        aria-label="Tilbage"
-      >
-        <BackIcon />
-      </Pressable>
-      {order && order.phase !== "scheduled" && order.phase !== "searching" && (
-        <Pressable
-          tour="recenter"
-          className="nk-fab nk-fab--view"
-          sound="tick"
-          onPress={() => setOverview((v) => !v)}
-          aria-label={overview ? "Følg bilen" : "Vis hele ruten"}
-        >
-          {overview ? <LocateIcon /> : <RouteIcon />}
-        </Pressable>
-      )}
-
-      {/* ── compose ── */}
-      <motion.div
-        className="nk-panel"
-        initial={false}
-        animate={{ y: tracking ? "104%" : "0%" }}
-        transition={{ type: "spring", stiffness: 260, damping: 32 }}
-        inert={tracking}
-      >
-        <Scroll className="nk-panel__scroll">
-          <h2 className="nk-panel__title">Ny afhentning</h2>
-          <div className="nk-composer nk-composer--flat">
-            <div className="nk-stop">
-              <i data-k="from" />
-              <span>
-                <small>Fra</small>
-                <b>
-                  {PICKUP.name}, {PICKUP.street}
-                </b>
-              </span>
-            </div>
+        <div className="nk-card nk-rows">
+          <div className="nk-stepper">
+            <span>
+              <b>Antal kolli</b>
+            </span>
             <Pressable
-              tour="dest"
-              className="nk-stop nk-stop--to"
-              feedback="dim"
-              onPress={openSearch}
+              tour="kolli-minus"
+              sound="tick"
+              disabled={kolli <= 1}
+              onPress={() => setKolli((k) => k - 1)}
+              aria-label="Færre kolli"
             >
-              <i data-k="to" />
-              <span>
-                <small>Til</small>
-                <b data-empty={place ? "false" : "true"}>
-                  {place ? `${place.name}, ${place.street}` : "Hvor skal pakken hen?"}
-                </b>
-              </span>
-              {place ? <em>{km(place.km)}</em> : <SearchIcon />}
+              <MinusIcon />
+            </Pressable>
+            <em>{kolli}</em>
+            <Pressable
+              tour="kolli-plus"
+              sound="tick"
+              disabled={kolli >= 8}
+              onPress={() => setKolli((k) => k + 1)}
+              aria-label="Flere kolli"
+            >
+              <PlusIcon />
             </Pressable>
           </div>
-
-          <h3 className="nk-h3">Størrelse</h3>
-          <div className="nk-sizes">
-            {SIZES.map((z) => (
-              <Pressable
-                key={z.id}
-                tour={`size-${z.id}`}
-                className="nk-size"
-                sound="tick"
-                data-on={z.id === s.draft.size ? "true" : "false"}
-                onPress={() => s.setDraft({ size: z.id })}
-              >
-                <Parcel scale={z.scale} flat={z.id === "xs"} />
-                <b>{z.name}</b>
-                <small>{z.note}</small>
-              </Pressable>
-            ))}
-          </div>
-
-          <h3 className="nk-h3">Hvornår</h3>
-          <div className="nk-wins">
-            {WINDOWS.map((w) => {
-              const Icon = WINDOW_ICON[w.id];
-              const on = w.id === s.draft.window;
-              return (
-                <Pressable
-                  key={w.id}
-                  tour={`win-${w.id}`}
-                  className="nk-win"
-                  sound="tick"
-                  data-on={on ? "true" : "false"}
-                  onPress={() => s.setDraft({ window: w.id })}
-                >
-                  <span className="nk-win__icon">
-                    <Icon />
-                  </span>
-                  <span className="nk-win__text">
-                    <b>{w.name}</b>
-                    <small>{w.note}</small>
-                  </span>
-                  <em>
-                    {place ? (
-                      <>
-                        <Roll value={priceFor(s.draft.size, w.id, place.km)} /> kr
-                      </>
-                    ) : w.add > 0 ? (
-                      `+${w.add} kr`
-                    ) : w.add < 0 ? (
-                      `−${-w.add} kr`
-                    ) : (
-                      ""
-                    )}
-                  </em>
-                </Pressable>
-              );
-            })}
-          </div>
-        </Scroll>
-        <div className="nk-panel__cta">
           <Pressable
-            tour="continue"
-            className="nk-btn"
-            disabled={!place}
-            onPress={() => setConfirming(true)}
+            tour="two-men"
+            className="nk-pref"
+            feedback="none"
+            sound="tick"
+            role="switch"
+            aria-checked={two}
+            disabled={goods === "tung"}
+            onPress={() => setTwoMen((v) => !v)}
           >
-            {place ? (
-              <>
-                Fortsæt
-                <span className="nk-btn__price">
-                  <Roll value={price} /> kr
-                </span>
-              </>
-            ) : (
-              "Vælg en modtager"
-            )}
+            <span>
+              <b>To mand ved levering</b>
+              <small>Tungt gods bæres ind ad døren</small>
+            </span>
+            <i data-on={two ? "true" : "false"} />
           </Pressable>
         </div>
-      </motion.div>
 
-      {/* ── tracking ── */}
-      <motion.div
-        className="nk-track"
-        initial={false}
-        animate={{ y: tracking ? "0%" : "110%" }}
-        transition={{ type: "spring", stiffness: 240, damping: 30, delay: tracking ? 0.12 : 0 }}
-        inert={!tracking}
-      >
-        {order && (
-          <>
-            <div className="nk-track__head" key={order.phase}>
-              <p className="nk-eyebrow" data-phase={order.phase}>
-                {eyebrow}
-              </p>
-              <h2>{title}</h2>
-              <p className="nk-track__sub">{sub}</p>
-            </div>
-
-            {order.phase !== "scheduled" && (
-              <div className="nk-rail" data-phase={order.phase}>
-                <span className="nk-rail__line">
-                  <i ref={fill} />
-                </span>
-                <span className="nk-rail__stops">
-                  <span data-on="true">
-                    <i />
-                    <b>Bestilt</b>
-                    <small>{clock(order.t0, true)}</small>
-                  </span>
-                  <span data-on={picked ? "true" : "false"}>
-                    <i />
-                    <b>Hentet</b>
-                    <small>{picked ? clock(pickMinute(order) + 1, true) : " "}</small>
-                  </span>
-                  <span data-on={phase === "delivered" ? "true" : "false"}>
-                    <i />
-                    <b>Leveret</b>
-                    <small>
-                      {phase === "delivered"
-                        ? clock(dropMinute(order), true)
-                        : picked
-                          ? `ca. ${clock(dropMinute(order), true)}`
-                          : " "}
-                    </small>
-                  </span>
-                </span>
-              </div>
-            )}
-
-            {order.phase === "searching" && (
-              <div className="nk-driver nk-driver--ghost">
-                <i />
-                <span>
-                  <b />
-                  <small />
-                </span>
-              </div>
-            )}
-
-            {order.phase !== "searching" && order.phase !== "scheduled" && (
-              <div className="nk-driver">
-                <span className="nk-driver__face">MR</span>
-                <span className="nk-driver__text">
-                  <b>{DRIVER.name}</b>
-                  <small>
-                    {DRIVER.van} · <span className="nk-plate">{DRIVER.plate}</span>
-                  </small>
-                </span>
-                {order.phase === "delivered" ? (
-                  <span className="nk-driver__done">
-                    <CheckIcon />
-                  </span>
+        <h3 className="nk-h3">Levering</h3>
+        <div className="nk-wins">
+          {SPEEDS.map((w) => (
+            <Pressable
+              key={w.id}
+              tour={`speed-${w.id}`}
+              className="nk-win"
+              sound="tick"
+              data-on={w.id === speed ? "true" : "false"}
+              onPress={() => setSpeed(w.id)}
+            >
+              <span className="nk-win__icon">{w.id === "next" ? <BoltIcon /> : <ClockIcon />}</span>
+              <span className="nk-win__text">
+                <b>{w.name}</b>
+                <small>{w.note}</small>
+              </span>
+              <em>
+                {rcp ? (
+                  <>
+                    <Roll value={kr(priceFor(goods, kolli, w.id, two, rcp.km))} /> kr.
+                  </>
+                ) : w.add ? (
+                  `+${w.add} kr.`
                 ) : (
-                  <Pressable
-                    tour="msg"
-                    className="nk-round"
-                    onPress={() => setChat(true)}
-                    aria-label="Skriv til chaufføren"
-                  >
-                    <ChatIcon />
-                    {reply && <i />}
-                  </Pressable>
+                  ""
                 )}
-              </div>
-            )}
+              </em>
+            </Pressable>
+          ))}
+        </div>
+        <p className="nk-fine">Fast pris ekskl. moms med 12 % olietillæg indregnet.</p>
+      </Scroll>
 
-            {order.phase === "scheduled" && (
-              <div className="nk-plan">
-                <span>
-                  <small>Pakke</small>
-                  <b>{size.name}</b>
-                </span>
-                <span>
-                  <small>Tidsvindue</small>
-                  <b>{win.name}</b>
-                </span>
-                <span>
-                  <small>Pris</small>
-                  <b>{order.price} kr</b>
-                </span>
-              </div>
-            )}
-
-            {order.phase === "delivered" && (
-              <Pressable
-                tour="pod-open"
-                className="nk-btn nk-btn--in"
-                onPress={() => nav.push("pod", { id: order.id })}
-              >
-                Se leveringsbevis
-              </Pressable>
-            )}
-            {order.phase === "scheduled" && (
-              <Pressable tour="plan-done" className="nk-btn nk-btn--in" onPress={nav.popToRoot}>
-                Færdig
-              </Pressable>
-            )}
-          </>
-        )}
-      </motion.div>
+      <div className="nk-pod__cta">
+        <Pressable
+          tour="continue"
+          className="nk-btn"
+          disabled={!rcp}
+          onPress={() => setConfirming(true)}
+        >
+          {rcp ? (
+            <>
+              Se fast pris
+              <span className="nk-btn__price">
+                <Roll value={kr(price)} /> kr.
+              </span>
+            </>
+          ) : (
+            "Vælg en modtager"
+          )}
+        </Pressable>
+      </div>
       <HomeIndicator />
 
-      {/* ── recipient search ── */}
       <Sheet open={search} onClose={() => setSearch(false)} detent="large" className="nk-sheet">
         <div className="nk-sheet__head">
           <h3>Modtager</h3>
@@ -885,7 +848,7 @@ function Flow({ params }: { params?: { track?: boolean; search?: boolean } }) {
             data-tour="address"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Navn eller adresse"
+            placeholder="By, postnr. eller navn"
             autoComplete="off"
             autoCorrect="off"
             spellCheck={false}
@@ -903,16 +866,16 @@ function Flow({ params }: { params?: { track?: boolean; search?: boolean } }) {
             </Pressable>
           )}
         </label>
-        <p className="nk-cap">{query ? "Forslag" : "Seneste modtagere"}</p>
+        <p className="nk-cap">{query ? "Forslag" : "Jeres modtagere"}</p>
         <Scroll className="nk-results">
           {matches.map((p) => (
             <Pressable
               key={p.id}
-              tour={`place-${p.id}`}
+              tour={`rcp-${p.id}`}
               className="nk-result"
               feedback="dim"
               onPress={() => {
-                s.setDraft({ place: p });
+                setRcp(p);
                 setSearch(false);
               }}
             >
@@ -920,65 +883,75 @@ function Flow({ params }: { params?: { track?: boolean; search?: boolean } }) {
                 <PinIcon />
               </span>
               <span className="nk-result__text">
-                <b>{p.street}</b>
+                <b>{p.name}</b>
                 <small>
-                  {p.name} · {p.city}
+                  {p.street}, {p.zip} {p.town}
                 </small>
               </span>
-              <em>{km(p.km)}</em>
+              <em>{p.km} km</em>
             </Pressable>
           ))}
-          {!matches.length && <p className="nk-none">Ingen adresser matcher “{query.trim()}”</p>}
+          {!matches.length && (
+            <p className="nk-none">
+              Ingen modtagere matcher “{query.trim()}”.
+              <br />
+              Ligger byen ikke på listen? Ring {FIRM.phone}.
+            </p>
+          )}
         </Scroll>
       </Sheet>
 
-      {/* ── confirm ── */}
       <Sheet open={confirming} onClose={() => !busy && setConfirming(false)} className="nk-sheet">
-        {place && (
+        {rcp && (
           <div className="nk-confirm">
-            <h3>Bekræft afhentning</h3>
+            <h3>Fast pris</h3>
             <div className="nk-confirm__route">
               <span>
                 <i data-k="from" />
-                <b>{PICKUP.street}</b>
-                <small>{PICKUP.name}</small>
+                <b>{SENDER.name}</b>
+                <small>
+                  {SENDER.street}, {SENDER.city}
+                </small>
               </span>
               <span>
                 <i data-k="to" />
-                <b>{place.street}</b>
-                <small>{place.name}</small>
+                <b>{rcp.name}</b>
+                <small>
+                  {rcp.street}, {rcp.zip} {rcp.town}
+                </small>
               </span>
             </div>
             <dl className="nk-lines">
               <div>
-                <dt>Pakke</dt>
+                <dt>Gods</dt>
                 <dd>
-                  {size.name} · {size.note.toLowerCase()}
+                  {goodsLine(goods, kolli)}
+                  {two ? " · to mand" : ""}
                 </dd>
               </div>
               <div>
-                <dt>Afhentning</dt>
+                <dt>Levering</dt>
                 <dd>
-                  {win.name} · {win.note.toLowerCase()}
+                  {speedOf(speed).name} · {next ? "i morgen" : "torsdag"}
                 </dd>
               </div>
               <div>
                 <dt>Betaling</dt>
-                <dd>Månedlig faktura</dd>
+                <dd>Faktura, netto 14 dage</dd>
               </div>
             </dl>
             <dl className="nk-lines nk-lines--sum">
               <div>
-                <dt>Fragt, {km(place.km)}</dt>
-                <dd>{kr(price)} kr</dd>
+                <dt>Fragt inkl. olietillæg</dt>
+                <dd>{kr2(price)} kr.</dd>
               </div>
               <div>
                 <dt>Moms 25 %</dt>
-                <dd>{kr(price * 0.25)} kr</dd>
+                <dd>{kr2(price * 0.25)} kr.</dd>
               </div>
               <div className="nk-lines__total">
                 <dt>I alt</dt>
-                <dd>{kr(price * 1.25)} kr</dd>
+                <dd>{kr2(price * 1.25)} kr.</dd>
               </div>
             </dl>
             <Pressable
@@ -987,17 +960,166 @@ function Flow({ params }: { params?: { track?: boolean; search?: boolean } }) {
               disabled={busy}
               onPress={submit}
             >
-              {busy ? <i className="nk-spin" /> : "Bestil afhentning"}
+              {busy ? <i className="nk-spin" /> : "Book transport"}
             </Pressable>
           </div>
         )}
       </Sheet>
+    </div>
+  );
+}
 
-      {/* ── message the driver ── */}
+/* ══════════════════════════════ follow the van ════════════════════════════ */
+
+const STAGE = [390, 844] as const;
+const PAD_TRACK: Insets = { top: 110, bottom: 300 };
+const QUICK = ["Brug indgangen i gården", "Ring til modtageren igen", "Emballagen skal med retur"];
+
+function Track() {
+  const nav = useNav();
+  const s = useStore();
+  const { after, play } = useDemo();
+  const [overview, setOverview] = useState(false);
+  const [chat, setChat] = useState(false);
+  const [sent, setSent] = useState<string | null>(null);
+  const [reply, setReply] = useState(false);
+  const fill = useRef<HTMLElement>(null);
+  const { live, startLive } = s;
+
+  useEffect(() => startLive(), [startLive]);
+
+  const view = useRef({ live, overview });
+  view.current = { live, overview };
+
+  const frame = useCallback((): Frame => {
+    const { live: l, overview: wide } = view.current;
+    const now = performance.now();
+    const { pose, travelled } = vanFor(l, now);
+    const here = [pose.x, pose.y] as const;
+    const v: View = wide
+      ? fit([...LIVE_ROUTE.pts, here], STAGE, PAD_TRACK, 1.05, 56)
+      : l.phase === "delivered"
+        ? { cx: LIVE_END[0], cy: LIVE_END[1], scale: 1.12 }
+        : fit([here, LIVE_END], STAGE, PAD_TRACK, 1.12, 84);
+    if (fill.current) fill.current.style.width = `${(50 + 50 * liveProgress(l, now)).toFixed(1)}%`;
+    return { view: v, vans: [pose], travelled };
+  }, []);
+
+  const send = (text: string) => {
+    setSent(text);
+    play("swoosh");
+    after(1700, () => {
+      setReply(true);
+      play("pop");
+    });
+  };
+
+  const done = live.phase === "delivered";
+
+  return (
+    <div className="nk-flow">
+      <CityMap
+        frame={frame}
+        pad={PAD_TRACK}
+        route={LIVE_ROUTE}
+        pickup={{ pt: LIVE_START, label: done ? undefined : "Forrige stop" }}
+        drop={{ pt: LIVE_END, label: LIVE_SHIPMENT.street }}
+      />
+      <span className="nk-flow__shade" />
+
+      <Pressable
+        tour="flow-back"
+        className="nk-fab nk-fab--back"
+        onPress={nav.pop}
+        aria-label="Tilbage"
+      >
+        <BackIcon />
+      </Pressable>
+      <Pressable
+        tour="recenter"
+        className="nk-fab nk-fab--view"
+        sound="tick"
+        onPress={() => setOverview((v) => !v)}
+        aria-label={overview ? "Følg bilen" : "Vis hele ruten"}
+      >
+        {overview ? <LocateIcon /> : <RouteIcon />}
+      </Pressable>
+
+      <div className="nk-track">
+        <div className="nk-track__head" key={live.phase}>
+          <p className="nk-eyebrow">{done ? "Leveret" : "Undervejs"}</p>
+          <h2>{liveLine(live, s.minute)}</h2>
+          <p className="nk-track__sub">
+            {done
+              ? `Båret ind ad døren · kvitteret af ${LIVE_SHIPMENT.contact}`
+              : `${LIVE_SHIPMENT.name} · ${LIVE_SHIPMENT.street}`}
+          </p>
+        </div>
+
+        <div className="nk-rail">
+          <span className="nk-rail__line">
+            <i ref={fill} />
+          </span>
+          <span className="nk-rail__stops">
+            <span data-on="true">
+              <i />
+              <b>Varslet</b>
+              <small>I går · {LIVE_SHIPMENT.window}</small>
+            </span>
+            <span data-on="true">
+              <i />
+              <b>Opkald</b>
+              <small>{clock(NOW_MIN, true)}</small>
+            </span>
+            <span data-on={done ? "true" : "false"}>
+              <i />
+              <b>Leveret</b>
+              <small>{done ? clock(DROP_MIN, true) : `ca. ${clock(DROP_MIN, true)}`}</small>
+            </span>
+          </span>
+        </div>
+
+        <div className="nk-driver">
+          <span className="nk-driver__face">
+            <VanIcon />
+          </span>
+          <span className="nk-driver__text">
+            <b>Bil 14</b>
+            <small>Kassevogn med lift · to mand</small>
+          </span>
+          {done ? (
+            <span className="nk-driver__done">
+              <CheckIcon />
+            </span>
+          ) : (
+            <Pressable
+              tour="msg"
+              className="nk-round"
+              onPress={() => setChat(true)}
+              aria-label="Skriv til chaufføren"
+            >
+              <ChatIcon />
+              {reply && <i />}
+            </Pressable>
+          )}
+        </div>
+
+        {done && (
+          <Pressable
+            tour="pod-open"
+            className="nk-btn nk-btn--in"
+            onPress={() => nav.push("pod", { id: LIVE_SHIPMENT.id })}
+          >
+            Se kvittering
+          </Pressable>
+        )}
+      </div>
+      <HomeIndicator />
+
       <Sheet open={chat} onClose={() => setChat(false)} className="nk-sheet">
         <div className="nk-chat">
           <div className="nk-sheet__head">
-            <h3>Besked til {DRIVER.first}</h3>
+            <h3>Besked til chaufføren</h3>
             <Pressable
               tour="chat-close"
               className="nk-x"
@@ -1011,7 +1133,7 @@ function Flow({ params }: { params?: { track?: boolean; search?: boolean } }) {
             <div className="nk-bubbles">
               <p data-me="true">{sent}</p>
               {reply ? (
-                <p>Det er noteret, jeg klarer det.</p>
+                <p>Det er noteret. Vi er der om lidt.</p>
               ) : (
                 <p className="nk-typing">
                   <i />
@@ -1043,7 +1165,7 @@ function Flow({ params }: { params?: { track?: boolean; search?: boolean } }) {
   );
 }
 
-/* ═════════════════════════════ proof of delivery ══════════════════════════ */
+/* ═════════════════════════════ delivery receipt ═══════════════════════════ */
 
 const SIGNATURES = [
   "M22 66c4-30 16-46 24-40 9 7-4 46-16 50-12 3-6-18 12-24 12-4 16 4 15 12-1 7 6 8 12-2 4-7 9-8 9 0 0 7 5 8 10 0 4-7 9-7 9 0s5 7 10-1M132 22c-4 24-6 44-3 58M130 52c12-8 24-8 27-26 1 20-4 38 1 50 6-12 12-22 20-20 9 2 0 18 10 16 12-3 10-44 16-50 3 18-5 44 6 46 12 2 24-14 50-22M30 94c70-10 150-10 226-18",
@@ -1053,7 +1175,12 @@ const SIGNATURES = [
 
 const SHARE = [
   { id: "link", label: "Kopiér link", icon: LinkIcon, done: "Link kopieret" },
-  { id: "mail", label: "Send på e-mail", icon: MailIcon, done: "Sendt til clara@studiohavn.dk" },
+  {
+    id: "mail",
+    label: "Send til bogholderiet",
+    icon: MailIcon,
+    done: "Sendt til bogholderi@limfjordkb.dk",
+  },
   { id: "pdf", label: "Gem som PDF", icon: PdfIcon, done: "PDF gemt i Filer" },
 ] as const;
 
@@ -1062,13 +1189,14 @@ function Pod({ params }: { params: { id: string } }) {
   const s = useStore();
   const { after, play } = useDemo();
   const [share, setShare] = useState(false);
+  const [call, setCall] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const item = s.shipments.find((x) => x.id === params.id);
 
   useAfter(650, () => play("pen", { volume: 0.55 }));
 
   if (!item) return null;
-  const stars = item.rating ?? 0;
+  const today = item.id === LIVE_SHIPMENT.id;
 
   const shared = (text: string) => {
     setShare(false);
@@ -1079,11 +1207,27 @@ function Pod({ params }: { params: { id: string } }) {
     });
   };
 
+  const steps = [
+    { title: "Booket", note: SENDER.name, time: item.placed },
+    { title: "Hentet", note: SENDER.street, time: item.picked },
+    {
+      title: "Modtager varslet",
+      note: `Vindue ${item.window}`,
+      time: today ? "I går 16:05" : "Dagen før",
+    },
+    {
+      title: "Opkald til modtager",
+      note: "Bilen kørte fra forrige stop",
+      time: today ? clock(NOW_MIN, true) : "",
+    },
+    { title: "Leveret ind ad døren", note: `${item.street}, ${item.city}`, time: item.delivered },
+  ];
+
   return (
     <div className="nk-pod">
       <div className="nk-pod__nav">
         <NavBar
-          title="Leveringsbevis"
+          title="Kvittering"
           large={false}
           back="Tilbage"
           trailing={
@@ -1136,65 +1280,22 @@ function Pod({ params }: { params: { id: string } }) {
                 <b>{item.contact}</b>
                 <small>{item.name}</small>
               </span>
-              <em>Underskrift</em>
+              <em>Kvitteret</em>
             </p>
           </div>
         </div>
 
-        <div className="nk-card nk-rate">
-          <p>
-            <b>Hvordan gik leveringen?</b>
-            <small>
-              {stars ? `Tak. ${DRIVER.first} får din vurdering.` : `${DRIVER.name} kørte for dig`}
-            </small>
-          </p>
-          <div className="nk-stars">
-            {[1, 2, 3, 4, 5].map((n) => (
-              <Pressable
-                key={n}
-                tour={`star-${n}`}
-                className="nk-star"
-                sound="tick"
-                data-on={n <= stars ? "true" : "false"}
-                style={{ transitionDelay: `${(n - 1) * 45}ms` }}
-                onPress={() => s.rate(item.id, n)}
-                aria-label={`${n} stjerner`}
-              >
-                <StarIcon />
-              </Pressable>
-            ))}
-          </div>
-        </div>
-
-        <div className="nk-card nk-timeline">
-          <div>
-            <i />
-            <span>
-              <b>Bestilt</b>
-              <small>{PICKUP.name}</small>
-            </span>
-            <em>{item.placed}</em>
-          </div>
-          <div>
-            <i />
-            <span>
-              <b>Hentet</b>
-              <small>
-                {PICKUP.street}, {PICKUP.city}
-              </small>
-            </span>
-            <em>{item.picked}</em>
-          </div>
-          <div>
-            <i />
-            <span>
-              <b>Leveret</b>
-              <small>
-                {item.street}, {item.city}
-              </small>
-            </span>
-            <em>{item.delivered}</em>
-          </div>
+        <div className="nk-card nk-timeline" data-tour="pod-timeline">
+          {steps.map((x) => (
+            <div key={x.title}>
+              <i />
+              <span>
+                <b>{x.title}</b>
+                <small>{x.note}</small>
+              </span>
+              <em>{x.time}</em>
+            </div>
+          ))}
         </div>
 
         <dl className="nk-card nk-lines nk-lines--card">
@@ -1203,18 +1304,30 @@ function Pod({ params }: { params: { id: string } }) {
             <dd>{item.id}</dd>
           </div>
           <div>
-            <dt>Pakke</dt>
-            <dd>{sizeOf(item.size).name}</dd>
+            <dt>Gods</dt>
+            <dd>{item.goods}</dd>
           </div>
           <div>
-            <dt>Distance</dt>
-            <dd>{km(item.km)}</dd>
-          </div>
-          <div>
-            <dt>Pris ekskl. moms</dt>
-            <dd>{kr(item.price)} kr</dd>
+            <dt>Fast pris ekskl. moms</dt>
+            <dd>{kr2(item.price)} kr.</dd>
           </div>
         </dl>
+
+        <Pressable
+          tour="pod-call"
+          className="nk-card nk-help"
+          feedback="dim"
+          onPress={() => setCall(true)}
+        >
+          <span>
+            <PhoneIcon />
+          </span>
+          <p>
+            <b>Stemmer noget ikke?</b>
+            <small>Ring til drift {FIRM.phone}</small>
+          </p>
+          <ChevronIcon />
+        </Pressable>
       </Scroll>
 
       <div className="nk-pod__cta">
@@ -1236,7 +1349,7 @@ function Pod({ params }: { params: { id: string } }) {
       <Sheet open={share} onClose={() => setShare(false)} className="nk-sheet">
         <div className="nk-share">
           <div className="nk-sheet__head">
-            <h3>Del leveringsbevis</h3>
+            <h3>Del kvittering</h3>
             <Pressable
               tour="share-close"
               className="nk-x"
@@ -1264,6 +1377,7 @@ function Pod({ params }: { params: { id: string } }) {
           </div>
         </div>
       </Sheet>
+      <CallSheet open={call} onClose={() => setCall(false)} />
     </div>
   );
 }
@@ -1283,6 +1397,8 @@ function Shipments() {
   const nav = useNav();
   const s = useStore();
   const [filter, setFilter] = useState<Filter>("all");
+  const [toast, setToast] = useState(false);
+  const { after } = useDemo();
 
   const list = s.shipments.filter((x) =>
     filter === "all"
@@ -1292,8 +1408,17 @@ function Shipments() {
         : x.status !== "delivered",
   );
   const days = [...new Set(list.map((x) => x.day))];
-  const extra = s.shipments.length - HISTORY.length;
-  const spend = s.shipments.slice(0, extra).reduce((sum, x) => sum + x.price, 0);
+  const extra = s.shipments.filter((x) => x.status === "booked");
+  const spend = extra.reduce((sum, x) => sum + x.price, 0);
+
+  const open = (x: Shipment) => {
+    if (x.status === "delivered") nav.push("pod", { id: x.id });
+    else if (x.status === "live") nav.push("track");
+    else {
+      setToast(true);
+      after(2200, () => setToast(false));
+    }
+  };
 
   return (
     <>
@@ -1319,20 +1444,22 @@ function Shipments() {
             <span>
               <small>December</small>
               <b>
-                <Roll value={22 + extra} /> forsendelser
+                <Roll value={31 + extra.length} /> forsendelser
               </b>
             </span>
             <span>
               <small>Fragt ekskl. moms</small>
               <b>
-                <Roll value={(2085 + spend).toLocaleString("da-DK")} /> kr
+                <Roll value={kr(24860 + spend)} /> kr.
               </b>
             </span>
             <span className="nk-month__bars" aria-hidden="true">
               {WEEKS.map((h, i) => (
                 <i
                   key={i}
-                  style={{ height: `${(i === 3 ? Math.min(1, h + extra * 0.05) : h) * 100}%` }}
+                  style={{
+                    height: `${(i === 3 ? Math.min(1, h + extra.length * 0.05) : h) * 100}%`,
+                  }}
                 />
               ))}
             </span>
@@ -1352,11 +1479,7 @@ function Shipments() {
                     className="nk-item"
                     feedback="dim"
                     data-status={x.status}
-                    onPress={() =>
-                      x.status === "delivered"
-                        ? nav.push("pod", { id: x.id })
-                        : nav.push("flow", { track: true })
-                    }
+                    onPress={() => open(x)}
                   >
                     <span className="nk-item__icon">
                       {x.status === "delivered" ? (
@@ -1370,18 +1493,18 @@ function Shipments() {
                     <span className="nk-item__text">
                       <b>{x.name}</b>
                       <small>
-                        {x.street} · {sizeOf(x.size).name}
+                        {x.city} · {x.goods}
                       </small>
                     </span>
                     <span className="nk-item__meta">
                       <b>
                         {x.status === "delivered"
                           ? x.delivered
-                          : x.status === "live" && s.order
-                            ? statusLine(s.order, s.minute).replace(/^(Henter|Leveres) om /, "")
-                            : "Planlagt"}
+                          : x.status === "live"
+                            ? liveLine(s.live, s.minute).replace(/^(Fremme om|Leveres i dag) /, "")
+                            : "Booket"}
                       </b>
-                      <small>{x.price} kr</small>
+                      <small>{kr(x.price)} kr.</small>
                     </span>
                   </Pressable>
                 ))}
@@ -1393,10 +1516,19 @@ function Shipments() {
           <div className="nk-empty">
             <VanIcon />
             <b>Ingen forsendelser undervejs</b>
-            <small>Aktive afhentninger dukker op her.</small>
+            <small>Bookede transporter dukker op her.</small>
           </div>
         )}
       </Scroll>
+      <motion.span
+        className="nk-toast nk-toast--tab"
+        initial={false}
+        animate={{ opacity: toast ? 1 : 0, y: toast ? 0 : 12 }}
+        transition={{ duration: 0.22 }}
+      >
+        <ClockIcon />
+        Kan følges, når bilen er på vej
+      </motion.span>
     </>
   );
 }
@@ -1404,40 +1536,37 @@ function Shipments() {
 /* ═════════════════════════════════ account ════════════════════════════════ */
 
 const PREFS = [
-  { id: "onway", label: "Bilen er på vej" },
-  { id: "delivered", label: "Pakken er leveret" },
-  { id: "mail", label: "Leveringsbevis på e-mail" },
+  { id: "before", label: "Når modtageren er varslet" },
+  { id: "delivered", label: "Når varen er leveret" },
+  { id: "mail", label: "Kvittering på e-mail" },
 ] as const;
 
 function Account() {
   const s = useStore();
+  const [call, setCall] = useState(false);
   return (
     <>
       <NavBar title="Konto" />
       <Scroll className="nk-acc">
         <div className="nk-card nk-firm">
-          <span className="nk-mono nk-mono--lg">SH</span>
+          <span className="nk-mono nk-mono--lg">LK</span>
           <span>
-            <b>Studio Havn ApS</b>
-            <small>Clara Winther · CVR 41 20 77 13</small>
+            <b>{SENDER.name}</b>
+            <small>
+              {SENDER.contact} · {SENDER.street}
+            </small>
           </span>
         </div>
 
-        <h3 className="nk-day">Afhentning</h3>
+        <h3 className="nk-day">Aftale</h3>
         <dl className="nk-card nk-lines nk-lines--card">
           <div>
-            <dt>Adresse</dt>
-            <dd>
-              {PICKUP.street}, {PICKUP.city}
-            </dd>
-          </div>
-          <div>
             <dt>Betaling</dt>
-            <dd>Månedlig faktura</dd>
+            <dd>Faktura, netto 14 dage</dd>
           </div>
           <div>
-            <dt>Faktura sendes til</dt>
-            <dd>bogholderi@studiohavn.dk</dd>
+            <dt>Priser</dt>
+            <dd>Ekskl. moms, olietillæg indregnet</dd>
           </div>
         </dl>
 
@@ -1459,7 +1588,42 @@ function Account() {
             </Pressable>
           ))}
         </div>
+
+        <h3 className="nk-day">{FIRM.name}</h3>
+        <div className="nk-card nk-contact">
+          <img src="/apps/nordkaj/hands.jpg" alt="" draggable={false} />
+          <Pressable
+            tour="acc-call"
+            className="nk-help"
+            feedback="dim"
+            onPress={() => setCall(true)}
+          >
+            <span>
+              <PhoneIcon />
+            </span>
+            <p>
+              <b>Drift og booking {FIRM.phone}</b>
+              <small>Telefontid {FIRM.hours} · 365 dage om året</small>
+            </p>
+            <ChevronIcon />
+          </Pressable>
+          <dl className="nk-lines nk-lines--card">
+            <div>
+              <dt>Bogholderi</dt>
+              <dd>{FIRM.accounts}</dd>
+            </div>
+            <div>
+              <dt>E-mail</dt>
+              <dd>{FIRM.mail}</dd>
+            </div>
+            <div>
+              <dt>Adresse</dt>
+              <dd>{FIRM.address}</dd>
+            </div>
+          </dl>
+        </div>
       </Scroll>
+      <CallSheet open={call} onClose={() => setCall(false)} />
     </>
   );
 }
@@ -1468,7 +1632,7 @@ function Account() {
 
 function Main() {
   const s = useStore();
-  const live = s.order && s.order.phase !== "delivered" ? 1 : 0;
+  const open = s.shipments.filter((x) => x.status !== "delivered").length;
   return (
     <>
       <div className="nk-tab" hidden={s.tab !== "home"}>
@@ -1484,8 +1648,8 @@ function Main() {
         value={s.tab}
         onChange={s.setTab}
         items={[
-          { id: "home", label: "Send", icon: HomeIcon },
-          { id: "ship", label: "Forsendelser", icon: BoxIcon, badge: live },
+          { id: "home", label: "Book", icon: HomeIcon },
+          { id: "ship", label: "Forsendelser", icon: BoxIcon, badge: open },
           { id: "account", label: "Konto", icon: PersonIcon },
         ]}
       />
@@ -1494,60 +1658,81 @@ function Main() {
   );
 }
 
+const FONT = "https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&display=swap";
+
 function App() {
   const store = useStoreValue();
+
+  // The company's headline face. Loaded here because a demo may not touch the
+  // site's own <head>.
+  useEffect(() => {
+    if (document.querySelector(`link[href="${FONT}"]`)) return;
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = FONT;
+    document.head.appendChild(link);
+  }, []);
+
   return (
     <StoreContext.Provider value={store}>
       <div className="nk-sb">
         <StatusBar time={clock(store.minute)} />
       </div>
-      <Stack initial="main" screens={{ main: Main, flow: Flow, pod: Pod }} />
+      <Stack initial="main" screens={{ main: Main, book: Book, track: Track, pod: Pod }} />
     </StoreContext.Provider>
   );
 }
 
 const tour: TourStep[] = [
   { do: "chapter", id: "book" },
-  { do: "wait", ms: 1700 },
-  { do: "tap", target: "new-dest" },
+  { do: "wait", ms: 1800 },
+  { do: "tap", target: "book" },
+  { do: "wait", ms: 800 },
+  { do: "tap", target: "dest" },
   { do: "waitFor", target: "address" },
   { do: "wait", ms: 500 },
-  { do: "type", target: "address", text: "Skans" },
+  { do: "type", target: "address", text: "Hjør" },
   { do: "wait", ms: 550 },
-  { do: "tap", target: "place-skansevej" },
-  { do: "wait", ms: 1900 },
-  { do: "tap", target: "size-m" },
+  { do: "tap", target: "rcp-hjorring" },
+  { do: "wait", ms: 900 },
+  { do: "tap", target: "goods-hel" },
+  { do: "wait", ms: 350 },
+  { do: "tap", target: "kolli-plus" },
   { do: "wait", ms: 600 },
 
   { do: "chapter", id: "price" },
-  { do: "tap", target: "win-express" },
-  { do: "wait", ms: 1200 },
+  { do: "tap", target: "speed-next" },
+  { do: "wait", ms: 1100 },
   { do: "tap", target: "continue" },
-  { do: "wait", ms: 1500 },
+  { do: "wait", ms: 1700 },
+  { do: "tap", target: "confirm" },
+  { do: "waitFor", target: "booked-done" },
+  { do: "wait", ms: 3000 },
+  { do: "tap", target: "booked-done" },
+  { do: "wait", ms: 900 },
 
   { do: "chapter", id: "track" },
-  { do: "tap", target: "confirm" },
-  { do: "waitFor", target: "pod-open", timeout: 40000 },
+  { do: "tap", target: "live-card" },
+  { do: "waitFor", target: "pod-open", timeout: 30000 },
 
   { do: "chapter", id: "delivered" },
-  { do: "wait", ms: 3800 },
+  { do: "wait", ms: 3600 },
   { do: "tap", target: "pod-open" },
   { do: "wait", ms: 3600 },
-  { do: "tap", target: "star-5" },
-  { do: "wait", ms: 1500 },
+  { do: "scroll", target: "pod-timeline", align: "end" },
+  { do: "wait", ms: 2200 },
 
   { do: "chapter", id: "history" },
   { do: "tap", target: "pod-done" },
   { do: "wait", ms: 650 },
   { do: "tap", target: "tab-ship" },
-  { do: "wait", ms: 5000 },
+  { do: "wait", ms: 4600 },
 ];
 
 export const demo: DemoModule = {
   App,
   tour,
   sounds: {
-    door: "/apps/nordkaj/sfx/door.mp3",
     pen: "/apps/nordkaj/sfx/pen.mp3",
   },
 };

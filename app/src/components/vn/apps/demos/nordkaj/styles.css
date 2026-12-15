@@ -1,13 +1,13 @@
-/* Nordkaj. Everything is scoped under .demo-nordkaj and prefixed nk-. */
+/* Nordjysk Transport (demo id nordkaj). Everything is scoped under .demo-nordkaj and prefixed nk-. */
 
 .demo-nordkaj {
-  --nk-navy: #0b1b33;
+  --nk-navy: #2b2b2b;
   --nk-blue: var(--app-accent);
   --nk-orange: var(--app-accent-2);
-  --nk-green: #12a05f;
-  --nk-fill: #eef2f8;
-  --nk-land: #e9edf4;
-  --nk-shadow: 0 1px 2px rgba(11, 27, 51, 0.05), 0 8px 24px -12px rgba(11, 27, 51, 0.18);
+  --nk-green: #1f9a3a;
+  --nk-fill: #eef0f2;
+  --nk-land: #eceeef;
+  --nk-shadow: 0 1px 2px rgba(24, 26, 28, 0.05), 0 8px 24px -12px rgba(24, 26, 28, 0.18);
   letter-spacing: -0.01em;
 
   b {
@@ -84,7 +84,7 @@
       transform 0.16s cubic-bezier(0.3, 0.7, 0.3, 1);
   }
   .nk-btn:disabled {
-    background: #cdd5e2;
+    background: #c7cbcf;
     box-shadow: none;
   }
   .nk-btn__price {
@@ -140,7 +140,7 @@
     padding: 6px 11px 6px 9px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.94);
-    box-shadow: 0 4px 14px -6px rgba(11, 27, 51, 0.35);
+    box-shadow: 0 4px 14px -6px rgba(24, 26, 28, 0.35);
     font-size: 12px;
     font-weight: 600;
     line-height: 16px;
@@ -180,18 +180,18 @@
     fill: var(--nk-land);
   }
   .nk-m-block {
-    fill: #dbe2ec;
-    stroke: #dbe2ec;
+    fill: #dfe2e5;
+    stroke: #dfe2e5;
     stroke-width: 3;
     stroke-linejoin: round;
   }
   .nk-m-block[data-tint="1"] {
-    fill: #d4dce8;
-    stroke: #d4dce8;
+    fill: #d8dbdf;
+    stroke: #d8dbdf;
   }
   .nk-m-block[data-tint="2"] {
-    fill: #e0e6ef;
-    stroke: #e0e6ef;
+    fill: #e4e6e9;
+    stroke: #e4e6e9;
   }
   .nk-m-park {
     fill: #cfe6d4;
@@ -215,27 +215,27 @@
     stroke: var(--nk-land);
   }
   .nk-m-water {
-    fill: #b3cdf5;
+    fill: #bfd4e4;
   }
   .nk-m-shore {
     stroke: rgba(255, 255, 255, 0.6);
     stroke-width: 3;
   }
   .nk-m-rail {
-    stroke: #c2cbd9;
+    stroke: #c7cbcf;
     stroke-width: 3;
   }
   .nk-m-rail-ties {
-    stroke: #f3f5f9;
+    stroke: #f4f5f6;
     stroke-width: 1.4;
     stroke-dasharray: 6 6;
     stroke-linecap: butt;
   }
   .nk-m-edge {
-    stroke: #d2dae7;
+    stroke: #d6d9dd;
   }
   .nk-m-edge--bridge {
-    stroke: #8fa9d6;
+    stroke: #9aa3ab;
     stroke-linecap: butt;
   }
   .nk-m-road {
@@ -244,7 +244,7 @@
   .nk-m-label {
     font: 600 10.5px/1 var(--app-font-ui);
     letter-spacing: 0.02em;
-    fill: #77859b;
+    fill: #7b8188;
     stroke: rgba(255, 255, 255, 0.9);
     stroke-width: 3px;
     paint-order: stroke;
@@ -254,14 +254,14 @@
     font-size: 12px;
     font-style: italic;
     letter-spacing: 0.42em;
-    fill: #6b93d6;
+    fill: #6f93b3;
     stroke: none;
   }
   .nk-m-label[data-kind="area"] {
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.3em;
-    fill: #9ba8bb;
+    fill: #a3a8ae;
     stroke-width: 4px;
   }
   .nk-map__world[data-far="true"] .nk-m-label[data-kind="street"] {
@@ -286,7 +286,7 @@
     animation: nk-draw 0.95s 0.2s cubic-bezier(0.5, 0, 0.2, 1) both;
   }
   .nk-m-route__done {
-    stroke: #a9badc;
+    stroke: #a9cdb2;
     stroke-width: 6;
     opacity: 0;
   }
@@ -307,7 +307,7 @@
     border-radius: 50%;
     background: #fff;
     border: 6px solid var(--nk-navy);
-    box-shadow: 0 3px 8px rgba(11, 27, 51, 0.3);
+    box-shadow: 0 3px 8px rgba(24, 26, 28, 0.3);
   }
   .nk-pin--pickup::before {
     content: "";
@@ -329,7 +329,7 @@
     background: var(--nk-orange);
     box-shadow:
       0 0 0 3px #fff,
-      0 4px 10px 2px rgba(11, 27, 51, 0.28);
+      0 4px 10px 2px rgba(24, 26, 28, 0.28);
     animation: nk-pop 0.45s 0.1s cubic-bezier(0.3, 1.6, 0.5, 1) both;
   }
   .nk-pin--drop > i::after {
@@ -347,7 +347,7 @@
     padding: 4px 9px;
     border-radius: 999px;
     background: #fff;
-    box-shadow: 0 4px 12px -4px rgba(11, 27, 51, 0.35);
+    box-shadow: 0 4px 12px -4px rgba(24, 26, 28, 0.35);
     color: var(--nk-navy);
     font-size: 12px;
     line-height: 16px;
@@ -387,7 +387,7 @@
     display: block;
     scale: var(--inv, 1);
     rotate: var(--rot, 0rad);
-    filter: drop-shadow(0 3px 4px rgba(11, 27, 51, 0.35));
+    filter: drop-shadow(0 3px 4px rgba(24, 26, 28, 0.35));
   }
   .nk-van svg {
     display: block;
@@ -413,12 +413,12 @@
   .nk-home__map::before {
     top: 0;
     height: 110px;
-    background: linear-gradient(rgba(244, 246, 250, 0.9) 30%, rgba(244, 246, 250, 0));
+    background: linear-gradient(rgba(243, 244, 246, 0.9) 30%, rgba(243, 244, 246, 0));
   }
   .nk-home__map::after {
     bottom: 0;
     height: 96px;
-    background: linear-gradient(rgba(244, 246, 250, 0), var(--app-bg) 86%);
+    background: linear-gradient(rgba(243, 244, 246, 0), var(--app-bg) 86%);
   }
   .nk-home__map .nk-van::before {
     display: none;
@@ -498,8 +498,8 @@
     border-radius: 20px;
     background: var(--app-surface);
     box-shadow:
-      0 1px 2px rgba(11, 27, 51, 0.06),
-      0 18px 36px -18px rgba(11, 27, 51, 0.3);
+      0 1px 2px rgba(24, 26, 28, 0.06),
+      0 18px 36px -18px rgba(24, 26, 28, 0.3);
   }
   .nk-composer--flat {
     box-shadow: var(--nk-shadow);
@@ -512,7 +512,7 @@
     bottom: 44px;
     width: 2px;
     border-radius: 2px;
-    background: repeating-linear-gradient(#c5cfdf 0 4px, transparent 4px 8px);
+    background: repeating-linear-gradient(#c7cbcf 0 4px, transparent 4px 8px);
   }
   .nk-stop {
     position: relative;
@@ -593,7 +593,7 @@
     border-radius: 20px;
     background: var(--nk-navy);
     color: #fff;
-    box-shadow: 0 18px 30px -18px rgba(11, 27, 51, 0.7);
+    box-shadow: 0 18px 30px -18px rgba(24, 26, 28, 0.7);
     animation: nk-rise 0.4s both;
   }
   .nk-live__top {
@@ -630,11 +630,11 @@
     display: block;
     height: 100%;
     border-radius: 4px;
-    background: linear-gradient(90deg, #5b8cff, #a9c4ff);
+    background: linear-gradient(90deg, #3bb155, #7ac142);
     transition: width 0.5s linear;
   }
   .nk-live[data-phase="delivered"] .nk-live__bar i {
-    background: #3ddc97;
+    background: #7ac142;
   }
 
   .nk-again__row {
@@ -690,7 +690,7 @@
     position: absolute;
     inset: 0 0 auto 0;
     height: 104px;
-    background: linear-gradient(rgba(244, 246, 250, 0.92) 30%, rgba(244, 246, 250, 0));
+    background: linear-gradient(rgba(243, 244, 246, 0.92) 30%, rgba(243, 244, 246, 0));
     pointer-events: none;
   }
   .nk-fab {
@@ -704,8 +704,8 @@
     border-radius: 50%;
     background: #fff;
     box-shadow:
-      0 1px 2px rgba(11, 27, 51, 0.1),
-      0 8px 18px -8px rgba(11, 27, 51, 0.4);
+      0 1px 2px rgba(24, 26, 28, 0.1),
+      0 8px 18px -8px rgba(24, 26, 28, 0.4);
     color: var(--nk-navy);
     animation: nk-pop 0.35s both;
   }
@@ -735,7 +735,7 @@
     height: 496px;
     border-radius: 28px 28px 0 0;
     background: var(--app-bg);
-    box-shadow: 0 -14px 40px -18px rgba(11, 27, 51, 0.35);
+    box-shadow: 0 -14px 40px -18px rgba(24, 26, 28, 0.35);
   }
   .nk-panel__scroll {
     padding: 0 16px 16px;
@@ -790,7 +790,7 @@
     line-height: 14px;
   }
   .nk-size[data-on="true"] {
-    background: #f1f5ff;
+    background: #edf7ef;
     box-shadow: inset 0 0 0 2px var(--nk-blue);
   }
   .nk-parcel {
@@ -853,7 +853,7 @@
     font-weight: 600;
   }
   .nk-win[data-on="true"] {
-    background: #f1f5ff;
+    background: #edf7ef;
     box-shadow: inset 0 0 0 2px var(--nk-blue);
   }
   .nk-win[data-on="true"] .nk-win__icon {
@@ -870,7 +870,7 @@
     padding: 22px 20px 46px;
     border-radius: 28px 28px 0 0;
     background: var(--app-surface);
-    box-shadow: 0 -14px 40px -18px rgba(11, 27, 51, 0.4);
+    box-shadow: 0 -14px 40px -18px rgba(24, 26, 28, 0.4);
   }
   .nk-track::after {
     content: "";
@@ -920,7 +920,7 @@
     height: 4px;
     margin: 0 7px;
     border-radius: 4px;
-    background: #e4e9f1;
+    background: #e3e6e9;
   }
   .nk-rail__line i {
     display: block;
@@ -934,7 +934,7 @@
     transition: background 0.4s;
   }
   .nk-rail[data-phase="searching"] .nk-rail__line {
-    background: linear-gradient(90deg, #e4e9f1 30%, #c9d6f2 50%, #e4e9f1 70%) 0 0 / 200% 100%;
+    background: linear-gradient(90deg, #e3e6e9 30%, #d0e6d5 50%, #e3e6e9 70%) 0 0 / 200% 100%;
     animation: nk-shimmer 1.2s linear infinite;
   }
   .nk-rail__stops {
@@ -959,7 +959,7 @@
     height: 14px;
     box-sizing: border-box;
     border-radius: 50%;
-    border: 3px solid #d3dbe8;
+    border: 3px solid #d3d7db;
     background: #fff;
     transition:
       border-color 0.3s,
@@ -1007,11 +1007,7 @@
     border-radius: 50%;
     display: grid;
     place-items: center;
-    background:
-      url("/apps/nordkaj/driver.jpg") center / cover,
-      linear-gradient(150deg, #3f76ff, #1848d6);
-    overflow: hidden;
-    text-indent: -99px;
+    background: var(--nk-navy);
     color: #fff;
     font-size: 16px;
     font-weight: 600;
@@ -1033,7 +1029,7 @@
     display: inline-block;
     padding: 0 5px;
     border-radius: 4px;
-    box-shadow: inset 0 0 0 1px rgba(11, 27, 51, 0.22);
+    box-shadow: inset 0 0 0 1px rgba(24, 26, 28, 0.22);
     color: var(--app-ink);
     font-size: 11.5px;
     font-weight: 600;
@@ -1082,7 +1078,7 @@
   .nk-driver--ghost small {
     display: block;
     border-radius: 8px;
-    background: linear-gradient(90deg, #eceff5 30%, #dfe5ee 50%, #eceff5 70%) 0 0 / 200% 100%;
+    background: linear-gradient(90deg, #eceef0 30%, #e1e4e7 50%, #eceef0 70%) 0 0 / 200% 100%;
     animation: nk-shimmer 1.2s linear infinite;
   }
   .nk-driver--ghost i {
@@ -1180,7 +1176,7 @@
     letter-spacing: -0.02em;
   }
   .nk-field input::placeholder {
-    color: #8794a8;
+    color: #8b9096;
   }
   .nk-field__clear {
     display: grid;
@@ -1188,7 +1184,7 @@
     width: 22px;
     height: 22px;
     border-radius: 50%;
-    background: #a9b3c4;
+    background: #aeb2b7;
     color: #fff;
   }
   .nk-field__clear svg {
@@ -1276,7 +1272,7 @@
     top: 36px;
     bottom: 36px;
     width: 2px;
-    background: repeating-linear-gradient(#c5cfdf 0 4px, transparent 4px 8px);
+    background: repeating-linear-gradient(#c7cbcf 0 4px, transparent 4px 8px);
   }
   .nk-confirm__route span {
     display: grid;
@@ -1401,7 +1397,7 @@
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: #9aa6b8;
+    background: #9da2a8;
     animation: nk-dot 1s infinite;
   }
   .nk-typing i:nth-child(2) {
@@ -1492,7 +1488,7 @@
   .nk-proof__photo {
     position: relative;
     height: 168px;
-    background: #cfd6e2;
+    background: #d3d6da;
   }
   .nk-proof__photo img {
     display: block;
@@ -1506,7 +1502,7 @@
     bottom: 10px;
     padding: 4px 9px;
     border-radius: 9px;
-    background: rgba(11, 27, 51, 0.62);
+    background: rgba(24, 26, 28, 0.62);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     color: #fff;
@@ -1538,7 +1534,7 @@
     align-items: flex-end;
     justify-content: space-between;
     padding-top: 10px;
-    border-top: 1px dashed #c5cfdf;
+    border-top: 1px dashed #c7cbcf;
   }
   .nk-proof__sig p span {
     display: flex;
@@ -1553,7 +1549,7 @@
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: #9aa6b8;
+    color: #9da2a8;
   }
 
   .nk-rate {
@@ -1580,7 +1576,7 @@
     place-items: center;
     width: 46px;
     height: 44px;
-    color: #d6dde9;
+    color: #d9dcdf;
     transition:
       color 0.2s,
       scale 0.4s cubic-bezier(0.3, 2.2, 0.5, 1);
@@ -1660,12 +1656,12 @@
     font-weight: 600;
     white-space: nowrap;
     pointer-events: none;
-    box-shadow: 0 10px 24px -10px rgba(11, 27, 51, 0.6);
+    box-shadow: 0 10px 24px -10px rgba(24, 26, 28, 0.6);
   }
   .nk-toast svg {
     width: 18px;
     height: 18px;
-    color: #3ddc97;
+    color: #7ac142;
   }
 
   /* ─────────────────────── shipments and account ──────────────────── */
@@ -1688,8 +1684,8 @@
     border-radius: 9px;
     background: #fff;
     box-shadow:
-      0 3px 8px rgba(11, 27, 51, 0.12),
-      0 1px 1px rgba(11, 27, 51, 0.04);
+      0 3px 8px rgba(24, 26, 28, 0.12),
+      0 1px 1px rgba(24, 26, 28, 0.04);
     transition: translate 0.32s cubic-bezier(0.3, 1.2, 0.4, 1);
   }
   .nk-seg[data-at="1"] > i {
@@ -1745,7 +1741,7 @@
   .nk-month__bars i {
     width: 9px;
     border-radius: 3px;
-    background: #d5deec;
+    background: #d9dde0;
     transition: height 0.5s cubic-bezier(0.3, 1.4, 0.5, 1);
   }
   .nk-month__bars i:last-child {
@@ -1784,7 +1780,7 @@
     background: var(--nk-blue);
     color: #fff;
   }
-  .nk-item[data-status="scheduled"] .nk-item__icon {
+  .nk-item[data-status="booked"] .nk-item__icon {
     background: #fff1dc;
     color: #c27500;
   }
@@ -1827,7 +1823,7 @@
     width: 44px;
     height: 44px;
     margin-bottom: 10px;
-    color: #b5c0d2;
+    color: #b9bdc2;
   }
   .nk-empty b {
     font-size: 17px;
@@ -1866,7 +1862,7 @@
     width: 51px;
     height: 31px;
     border-radius: 999px;
-    background: #dfe4ec;
+    background: #dcdfe3;
     transition: background 0.25s;
   }
   .nk-pref i::after {
@@ -1878,7 +1874,7 @@
     height: 27px;
     border-radius: 50%;
     background: #fff;
-    box-shadow: 0 2px 5px rgba(11, 27, 51, 0.25);
+    box-shadow: 0 2px 5px rgba(24, 26, 28, 0.25);
     transition: translate 0.28s cubic-bezier(0.3, 1.3, 0.5, 1);
   }
   .nk-pref i[data-on="true"] {
@@ -1886,6 +1882,487 @@
   }
   .nk-pref i[data-on="true"]::after {
     translate: 20px 0;
+  }
+
+  /* ─────────────────────── Nordjysk Transport ─────────────────────── */
+
+  .nk-h1,
+  .nk-pod__hero h2,
+  .nk-track h2,
+  .nk-sheet h3,
+  .nk-word b,
+  .nk-quote b,
+  .ios-nav__title,
+  .ios-nav__large {
+    font-family: Poppins, var(--app-font-ui);
+  }
+  .nk-h1 {
+    font-size: 28px;
+    line-height: 33px;
+    letter-spacing: -0.035em;
+  }
+  .nk-pod__hero h2,
+  .nk-track h2 {
+    letter-spacing: -0.035em;
+  }
+  .nk-sheet h3 {
+    letter-spacing: -0.03em;
+  }
+
+  .nk-btn {
+    border-radius: 999px;
+  }
+  .nk-btn svg {
+    width: 21px;
+    height: 21px;
+  }
+  .nk-btn--red {
+    background: #e5352b;
+    box-shadow: none;
+  }
+
+  .nk-word {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    letter-spacing: 0;
+  }
+  .nk-word b {
+    font-size: 21px;
+    line-height: 22px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+  }
+  .nk-word i {
+    font-style: normal;
+    font-size: 9.5px;
+    line-height: 12px;
+    font-weight: 700;
+    letter-spacing: 0.235em;
+    text-transform: uppercase;
+    color: var(--nk-blue);
+  }
+
+  .nk-live__go {
+    flex: none;
+    flex-direction: row !important;
+    align-items: center;
+    gap: 0;
+    padding: 6px 4px 6px 12px;
+    border-radius: 999px;
+    background: var(--nk-blue);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .nk-live__go svg {
+    width: 18px;
+    height: 18px;
+    opacity: 1;
+  }
+  .nk-live b {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .nk-services {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .nk-service {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    column-gap: 12px;
+    align-items: center;
+    padding: 13px 12px;
+    border-radius: 18px;
+    background: var(--app-surface);
+    box-shadow: var(--nk-shadow);
+    text-align: left;
+  }
+  .nk-service > span {
+    grid-row: span 2;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #e7f3e9;
+    color: var(--nk-blue);
+  }
+  .nk-service svg {
+    width: 22px;
+    height: 22px;
+  }
+  .nk-service b {
+    align-self: end;
+    font-size: 15px;
+    line-height: 19px;
+  }
+  .nk-service small {
+    align-self: start;
+    font-size: 12px;
+    line-height: 16px;
+    white-space: nowrap;
+  }
+
+  .nk-info,
+  .nk-chat,
+  .nk-share {
+    padding-bottom: 8px;
+  }
+  .nk-info__lead {
+    margin: -6px 2px 14px;
+    font-size: 15px;
+    line-height: 21px;
+    color: var(--app-ink-soft);
+  }
+  .nk-info .nk-seg {
+    margin: 0 0 12px;
+  }
+  .nk-info .nk-seg button {
+    font-size: 13px;
+  }
+
+  .nk-steps {
+    display: flex;
+    flex-direction: column;
+    border-radius: 16px;
+    background: var(--app-bg);
+    padding: 4px 14px;
+  }
+  .nk-steps--card {
+    background: var(--app-surface);
+  }
+  .nk-steps > div {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 0;
+  }
+  .nk-steps > div + div {
+    box-shadow: 0 -0.5px 0 var(--app-line);
+  }
+  .nk-steps > div > span {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #e7f3e9;
+    color: var(--nk-blue);
+  }
+  .nk-steps svg {
+    width: 21px;
+    height: 21px;
+  }
+  .nk-steps p {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .nk-steps b {
+    font-size: 15.5px;
+    line-height: 20px;
+  }
+  .nk-booked .nk-steps > div {
+    animation: nk-rise 0.4s both;
+  }
+  .nk-booked .nk-steps > div:nth-child(2) {
+    animation-delay: 0.12s;
+  }
+  .nk-booked .nk-steps > div:nth-child(3) {
+    animation-delay: 0.24s;
+  }
+  .nk-booked .nk-steps > div:nth-child(4) {
+    animation-delay: 0.36s;
+  }
+  .nk-booked {
+    padding-top: 84px;
+  }
+
+  .nk-stepper {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 56px;
+    padding: 0 12px 0 16px;
+  }
+  .nk-info .nk-stepper {
+    border-radius: 16px;
+    background: var(--app-bg);
+  }
+  .nk-stepper > span {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .nk-stepper b {
+    font-size: 16px;
+    font-weight: 500;
+  }
+  .nk-stepper button {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--nk-fill);
+    color: var(--nk-navy);
+    transition: opacity 0.2s;
+  }
+  .nk-info .nk-stepper button {
+    background: #fff;
+  }
+  .nk-stepper button:disabled {
+    opacity: 0.4;
+  }
+  .nk-stepper button svg {
+    width: 20px;
+    height: 20px;
+  }
+  .nk-stepper em {
+    width: 30px;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .nk-rows {
+    margin-top: 8px;
+  }
+  .nk-rows .nk-pref {
+    box-shadow: 0 -0.5px 0 var(--app-line);
+  }
+  .nk-pref > span {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+  }
+  .nk-pref > span b {
+    font-weight: 500;
+  }
+  .nk-pref:disabled i {
+    opacity: 0.6;
+  }
+  .nk-pref i {
+    flex: none;
+  }
+
+  .nk-quote {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 14px;
+    padding: 0 2px;
+  }
+  .nk-quote > span {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .nk-quote b {
+    font-size: 26px;
+    line-height: 32px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .nk-quote > small {
+    text-align: right;
+  }
+  .nk-quote--card {
+    margin-top: 12px;
+    padding: 14px 16px;
+  }
+  .nk-quote--card > span > small {
+    font-size: 14px;
+  }
+
+  .nk-book {
+    padding-top: 0;
+  }
+  .nk-book .nk-h3:first-child {
+    margin-top: 10px;
+  }
+  .nk-size {
+    padding: 6px 2px 9px;
+  }
+  .nk-size b {
+    font-size: 12.5px;
+    line-height: 16px;
+    white-space: nowrap;
+  }
+  .nk-win__text small {
+    font-size: 12.5px;
+  }
+  .nk-win em {
+    flex: none;
+    white-space: nowrap;
+  }
+  .nk-fine {
+    margin: 12px 4px 0;
+    font-size: 12.5px;
+    line-height: 17px;
+    color: var(--app-ink-soft);
+  }
+
+  .nk-driver__face {
+    box-shadow: none;
+  }
+  .nk-driver__face svg {
+    width: 25px;
+    height: 25px;
+    color: #fff;
+  }
+  .nk-driver__text small {
+    font-size: 12.5px;
+  }
+
+  .nk-call {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 6px 8px;
+    text-align: center;
+  }
+  .nk-call__icon {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    margin-bottom: 12px;
+    border-radius: 50%;
+    background: #e7f3e9;
+    color: var(--nk-blue);
+  }
+  .nk-call__icon svg {
+    width: 30px;
+    height: 30px;
+  }
+  .nk-call[data-on="true"] .nk-call__icon {
+    background: var(--nk-blue);
+    color: #fff;
+    animation: nk-ring 1.4s ease-out infinite;
+  }
+  .nk-call p {
+    max-width: 300px;
+    margin: 6px 0 18px;
+    font-size: 15px;
+    line-height: 21px;
+    color: var(--app-ink-soft);
+  }
+  .nk-call[data-on="true"] p {
+    font-size: 22px;
+    line-height: 28px;
+    font-weight: 600;
+    color: var(--app-ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .nk-call > small {
+    margin-top: 12px;
+  }
+
+  .nk-help {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    margin-top: 12px;
+    padding: 12px 12px 12px 14px;
+    text-align: left;
+  }
+  .nk-help > span {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #e7f3e9;
+    color: var(--nk-blue);
+  }
+  .nk-help svg {
+    width: 21px;
+    height: 21px;
+  }
+  .nk-help > svg {
+    color: var(--app-ink-soft);
+  }
+  .nk-help p {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .nk-help b {
+    font-size: 15.5px;
+    line-height: 20px;
+  }
+  .nk-contact > img {
+    display: block;
+    width: 100%;
+    height: 132px;
+    object-fit: cover;
+  }
+  .nk-contact .nk-help {
+    margin-top: 0;
+    box-shadow: 0 0.5px 0 var(--app-line);
+  }
+
+  .nk-promo {
+    position: relative;
+    height: 124px;
+    margin-top: 12px;
+    border-radius: 18px;
+    overflow: hidden;
+    background: var(--nk-navy);
+  }
+  .nk-promo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .nk-promo p {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 14px 16px;
+    background: linear-gradient(rgba(24, 26, 28, 0.05) 10%, rgba(24, 26, 28, 0.86));
+    color: #fff;
+  }
+  .nk-promo b {
+    font-family: Poppins, var(--app-font-ui);
+    font-size: 18px;
+    line-height: 23px;
+    letter-spacing: -0.02em;
+  }
+  .nk-promo small {
+    color: rgba(255, 255, 255, 0.78);
+  }
+
+  .nk-timeline span {
+    min-width: 0;
+  }
+  .nk-timeline em {
+    flex: none;
+    font-size: 13.5px;
+    white-space: nowrap;
+    color: var(--app-ink-soft);
+  }
+
+  .nk-toast--tab {
+    bottom: 100px;
+  }
+  .nk-eyebrow {
+    color: var(--nk-green);
+  }
+  .nk-rail__stops > span {
+    width: 92px;
   }
 }
 
@@ -1951,5 +2428,13 @@
   30% {
     translate: 0 -4px;
     opacity: 1;
+  }
+}
+@keyframes nk-ring {
+  from {
+    box-shadow: 0 0 0 0 rgba(22, 122, 44, 0.45);
+  }
+  to {
+    box-shadow: 0 0 0 22px rgba(22, 122, 44, 0);
   }
 }

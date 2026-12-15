@@ -91,14 +91,14 @@ const Van = () => (
       height="50"
       rx="7"
       fill="none"
-      stroke="#0b1b33"
+      stroke="#2b2b2b"
       strokeOpacity=".16"
     />
     <path
       d="M6.5 13.5c0-3.5 3-5.5 8.500-5.500s8.500 2 8.500 5.500v3.500c-5.500-1.800-11.500-1.800-17 0Z"
-      fill="#0b1b33"
+      fill="#2b2b2b"
     />
-    <rect x="7" y="22" width="16" height="25" rx="3" fill="#1f5eff" />
+    <rect x="7" y="22" width="16" height="25" rx="3" fill="#167a2c" />
     <path
       d="M11 30.500h8M11 35h8"
       stroke="#fff"
