@@ -118,7 +118,13 @@ export function predictGlassRect(): Rect {
  *   none   nothing to animate from (reduced motion).
  */
 export type Origin =
-  | { kind: "orbit"; run: (mode: HandoffMode, rect: Rect, ms: number) => Promise<void> }
+  | {
+      kind: "orbit";
+      /** Fly the picked phone's screen to `rect` in `ms`. `follow`, if given,
+       *  is an element laid out at `rect` that the scene keeps exactly on top
+       *  of the phone's screen for the whole flight. */
+      run: (mode: HandoffMode, rect: Rect, ms: number, follow?: HTMLElement) => Promise<void>;
+    }
   | { kind: "dom"; phone: HTMLElement; rot: number }
   | { kind: "none" };
 
@@ -544,23 +550,34 @@ function leavePull(a: Active, origin: Origin) {
     { duration: MS.dive, easing: EASE.in, fill: "forwards" },
   );
 
-  // At the deepest point the view does not freeze: it keeps easing inward for
-  // as long as the page takes to arrive. On a fast line that is a few frames;
-  // on a slow one it is what tells the visitor something is still happening.
-  const hang = () =>
-    void plate.animate([{ transform: "scale(1)" }, { transform: "scale(1.07)" }], {
-      duration: 3200,
-      easing: "cubic-bezier(0.1, 0.6, 0.2, 1)",
-      fill: "forwards",
-    });
+  // The dive does not stop when the screen fills the view: the pull carries
+  // on inward and spends itself, the way anything moving that fast would. The
+  // first segment leaves fast and slows over 1.2 s. That is longer than the
+  // page takes to arrive even on the first visit of a session (about half a
+  // second, measured), so the view is still travelling when the surfacing
+  // takes it over and turns the same motion round. An earlier version drifted 7% in three seconds here, which
+  // read as a standstill of a third of a second in the middle of the move.
+  // On a slow line the second segment keeps a slow drift going.
+  const hang = () => {
+    plate.style.transform = "";
+    void plate.animate(
+      [
+        { transform: "scale(1)", easing: "cubic-bezier(0.15, 0.6, 0.35, 1)" },
+        { transform: "scale(1.62)", offset: 0.137, easing: "cubic-bezier(0.2, 0.6, 0.3, 1)" },
+        { transform: "scale(1.78)" },
+      ],
+      { duration: 8750, fill: "forwards" },
+    );
+  };
 
   if (origin.kind === "orbit") {
-    // The camera does the travelling; the cover only takes over for the last
-    // stretch, when the screen is as large as the view.
-    const at = MS.dive * 0.72;
-    const over = MS.dive * 0.28;
+    // The camera does the travelling; the cover takes over for the last
+    // stretch. Its picture rides exactly on the 3D phone's screen while it
+    // comes in, so the two are one image and the hand-over cannot be seen.
+    const at = MS.dive * 0.62;
+    const over = MS.dive * 0.38;
     return Promise.all([
-      origin.run("pull", target, MS.dive),
+      origin.run("pull", target, MS.dive, plate),
       fade(veil, 1, over, at, "linear"),
       fade(plate, 1, over, at, "linear"),
       fade(rim, 1, over * 1.4, at * 0.8, "linear"),
@@ -699,7 +716,13 @@ export function claimArrival(id: string): Arrival | null {
       const to = rectOf(glass);
       const from = coverRect();
       const held = getComputedStyle(plate).transform;
-      const move = { duration: MS.surface, easing: EASE.out, fill: "forwards" as const };
+      // A short ease in before the long ease out: the view is still moving
+      // inward when this starts, and has to turn round rather than snap.
+      const move = {
+        duration: MS.surface,
+        easing: "cubic-bezier(0.22, 0.1, 0.14, 1)",
+        fill: "forwards" as const,
+      };
       const out = plate.animate(
         [
           { transform: held === "none" ? "scale(1)" : held, filter: pullFilter() },

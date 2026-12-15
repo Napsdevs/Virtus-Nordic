@@ -131,9 +131,23 @@ TOOLS=<folder with playwright and sharp in node_modules> \
 A sixth demo gets a sixth phone by itself. Measured cost of each extra phone:
 about 4 to 5 % of the hero's frame time and about 85 KB (model and plate).
 
-When a phone is hovered it comes forward to a stage sized by `stageFor()` in
-`HeroOrbit.tsx`: it has to fit between the buttons and the room its caption
-needs, whatever the window height. Check 1366×700 after touching it.
+The ring and the stage are fitted to the window every frame by `fitScene()`
+in `HeroOrbit.tsx`. The copy is sized by the window's width and the phones by
+its height, so on a short, wide window (a laptop at 100% zoom is about
+1366×641 inside the browser) there is little room under the buttons. The
+rules, all of which have to survive any change there:
+
+- A hovered or focused phone comes to centre stage, always nearer the camera
+  than the ring, and is sized to fit between the buttons and the room its
+  caption needs. The caption is measured, so a longer one gets its room.
+- While a phone is staged the ring steps back above the caption and levels
+  out, so nothing in the ring hangs over the caption.
+- The staged phone keeps the stage until the pointer leaves the place it was
+  picked from; phones travelling underneath do not take it. So the caption,
+  the phone in front and the app a click opens are always the same one.
+- At rest the ring shrinks as far as it must to clear the buttons.
+
+Check 1366×641, 1536×730 and 1920×953 in both languages after touching it.
 
 ## From a hero phone to the Applications page
 
