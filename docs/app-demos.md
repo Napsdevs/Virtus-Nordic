@@ -90,3 +90,22 @@ poster (and optional video loop). `useSoundMuted()` backs the sound toggle.
 From `app/`: `bun install`, `npx tsc --noEmit`, `npx vite build`, then
 `npx vite preview` and open `/lab/demo?app=<id>`. Useful bench params:
 `?chapter=<id>` (start there), `?auto=0`, `?w=<px>`, `?bare=1`.
+
+## The Applications page
+
+`/applikationer` and `/en/applications` render `components/vn/apps/Showcase.tsx`
+(styles in `styles/showcase.css`, prefix `ax-`).
+
+- The stage reads everything about a demo from its meta: `world` sets the
+  page colours and whether the site bar goes light-on-dark, `backdrop.poster`
+  fills the stage, and `backdrop.video` (optional) fades in over it. The loop
+  is skipped under reduced motion and on Save-Data.
+- Backdrops should keep the middle third calm: the phone stands there. Text
+  sits left and right over a veil in `world.base`.
+- Chapter markers come from `meta.chapters` and are matched to the tour's
+  `chapter` steps by id. If the ids differ (a placeholder), they match by
+  position.
+- When a tour ends and the visitor is at the top of the page, the stage moves
+  on to the next demo; otherwise the same tour plays again.
+- The words under the fold live in `lib/app-stories.ts`, keyed by demo id.
+  `DEMO_ALIASES` there maps the two retired ids to their successors.

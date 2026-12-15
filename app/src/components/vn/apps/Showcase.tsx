@@ -116,7 +116,7 @@ function usePhoneWidth(stage: RefObject<HTMLElement | null>) {
       } else {
         // The page scrolls here, so the phone only has to fit on screen by
         // itself, below the fixed nav.
-        w = Math.min(vw - 72, (vh - 104) / CHASSIS_RATIO, 330);
+        w = Math.min(vw - 72, (vh - 150) / CHASSIS_RATIO, 330);
       }
       setWidth(Math.round(Math.max(216, w)));
     };

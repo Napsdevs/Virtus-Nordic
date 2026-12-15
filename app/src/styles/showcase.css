@@ -30,6 +30,9 @@
   overflow: hidden;
   color: var(--ax-ink);
   background: var(--ax-base);
+  /* How strong the veil behind each text column is. A light world needs less:
+     dark ink already reads on a pale picture. */
+  --ax-veil: 76%;
   transition:
     --ax-base 0.9s ease,
     --ax-ink 0.6s ease,
@@ -99,22 +102,38 @@
   background:
     linear-gradient(
       to bottom,
-      color-mix(in srgb, var(--ax-base) 70%, transparent) 0,
-      transparent 150px
+      color-mix(in srgb, var(--ax-base) 62%, transparent) 0,
+      transparent 140px
     ),
     radial-gradient(
-      ellipse 46% 62% at 13% 54%,
-      color-mix(in srgb, var(--ax-base) 78%, transparent) 0,
-      color-mix(in srgb, var(--ax-base) 52%, transparent) 46%,
+      ellipse 44% 58% at 14% 54%,
+      color-mix(in srgb, var(--ax-base) var(--ax-veil), transparent) 0,
+      color-mix(in srgb, var(--ax-base) calc(var(--ax-veil) * 0.6), transparent) 50%,
       transparent 100%
     ),
     radial-gradient(
-      ellipse 40% 56% at 90% 54%,
-      color-mix(in srgb, var(--ax-base) 72%, transparent) 0,
-      color-mix(in srgb, var(--ax-base) 44%, transparent) 46%,
+      ellipse 36% 50% at 86% 54%,
+      color-mix(in srgb, var(--ax-base) var(--ax-veil), transparent) 0,
+      color-mix(in srgb, var(--ax-base) calc(var(--ax-veil) * 0.6), transparent) 50%,
       transparent 100%
     ),
-    linear-gradient(to top, color-mix(in srgb, var(--ax-base) 55%, transparent) 0, transparent 120px);
+    linear-gradient(to top, color-mix(in srgb, var(--ax-base) 45%, transparent) 0, transparent 110px);
+}
+.ax[data-tone="light"] {
+  --ax-veil: 46%;
+}
+@media (max-width: 1023px) {
+  /* One column: a single veil from the top, behind the names and the line. */
+  .ax-scrim {
+    background:
+      linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--ax-base) 80%, transparent) 0,
+        color-mix(in srgb, var(--ax-base) 50%, transparent) 230px,
+        transparent 420px
+      ),
+      linear-gradient(to top, color-mix(in srgb, var(--ax-base) 60%, transparent) 0, transparent 200px);
+  }
 }
 .ax-grain {
   position: absolute;
@@ -131,8 +150,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 18px;
-  padding: 92px 0 30px;
+  gap: 14px;
+  padding: 84px 0 30px;
 }
 
 .ax-left,
@@ -150,6 +169,7 @@
 
 .ax-eyebrow {
   margin: 0 20px 12px;
+  text-align: center;
   font-family: var(--font-body);
   font-size: 0.7rem;
   font-weight: 500;
@@ -172,6 +192,7 @@
   display: flex;
   gap: 8px;
   padding: 2px 20px 6px;
+  justify-content: safe center;
   overflow-x: auto;
   scrollbar-width: none;
   scroll-snap-type: x proximity;
@@ -418,6 +439,7 @@
   gap: 8px;
   margin: 0;
   padding: 2px 20px 4px;
+  justify-content: safe center;
   list-style: none;
   overflow-x: auto;
   scrollbar-width: none;
@@ -519,9 +541,20 @@
   .ax-blurb {
     display: none;
   }
+  .ax-ctl {
+    max-width: none;
+  }
+  .ax-ctl__status {
+    white-space: nowrap;
+  }
+  .ax[data-tone="dark"] .ax-left,
+  .ax[data-tone="dark"] .ax-right {
+    text-shadow: 0 1px 14px color-mix(in srgb, var(--ax-base) 80%, transparent);
+  }
 
   .ax-eyebrow {
     margin: 0 0 26px;
+    text-align: left;
   }
   .ax-eyebrow span {
     display: block;
@@ -533,6 +566,7 @@
   /* The names become the page's typography: a list where the selected one
      opens up. */
   .ax-apps {
+    justify-content: flex-start;
     flex-direction: column;
     gap: 0;
     padding: 0;
@@ -549,7 +583,7 @@
     background: none;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-    color: color-mix(in srgb, var(--ax-ink) 56%, transparent);
+    color: color-mix(in srgb, var(--ax-ink) 66%, transparent);
   }
   .ax-app::before {
     content: "";
@@ -648,6 +682,7 @@
     color: var(--ax-accent);
   }
   .ax-chapters ol {
+    justify-content: flex-start;
     flex-direction: column;
     gap: 0;
     padding: 0;

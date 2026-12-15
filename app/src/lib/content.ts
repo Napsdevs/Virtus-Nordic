@@ -136,7 +136,7 @@ export const content: Record<Lang, Content> = {
       apps: {
         title: "Applikationer · Virtus Nordic",
         description:
-          "Fem konceptstudier for fem rigtige nordjyske virksomheder. Fem applikationer der intet har til fælles.",
+          "Fem fungerende app-demoer til fem brancher. Se turen, eller tag over og prøv dem selv i browseren.",
       },
       contact: {
         title: "Kontakt · Virtus Nordic",
@@ -352,7 +352,7 @@ export const content: Record<Lang, Content> = {
       apps: {
         title: "Applications · Virtus Nordic",
         description:
-          "Five concept studies for five real North Jutland businesses. Five applications with nothing in common.",
+          "Five working app demos for five industries. Watch the tour, or take over and try them yourself in the browser.",
       },
       contact: {
         title: "Contact · Virtus Nordic",
