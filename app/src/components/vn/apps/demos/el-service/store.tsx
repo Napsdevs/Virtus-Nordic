@@ -40,7 +40,7 @@ const ORDER: Phase[] = [
 export const reached = (phase: Phase, at: Phase) => ORDER.indexOf(phase) >= ORDER.indexOf(at);
 
 export type Draft = { category: string | null; photo: boolean; note: string };
-export type Slot = { id: string; label: string; urgent: boolean; fee: number };
+export type Slot = { id: string; label: string };
 
 export type Job = {
   phase: Phase;
@@ -153,7 +153,7 @@ export function ElProvider({ children }: { children: ReactNode }) {
       after(2200, () => {
         patch(id, { phase: "onway", ...DRIVE[0] });
         if (run.current === id) {
-          notify({ title: "Jonas er på vej", body: "Ankommer om ca. 12 min. Følg ham på kortet." });
+          notify({ title: "Per er på vej", body: "Ankommer om ca. 12 min. Følg ham på kortet." });
         }
         const tick = (i: number) =>
           after(DRIVE_TICK, () => {
@@ -254,7 +254,7 @@ export function quoteLines(job: Job) {
   const lines = [
     { name: "HPFI-afbryder 40 A, type A", qty: "1 stk.", price: 645 },
     { name: "Montering og test", qty: "1 time", price: 600 },
-    { name: job.slot.urgent ? "Akut udkald" : "Udkald", qty: "", price: job.slot.fee },
+    { name: "Servicevogn og kørsel", qty: "", price: 395 },
   ];
   if (job.extra) lines.push({ name: "Ny mærkning af grupper", qty: "", price: EXTRA_PRICE });
   const sub = lines.reduce((s, l) => s + l.price, 0);

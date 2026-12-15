@@ -82,7 +82,7 @@ export function LiveMap({ phase, drive }: { phase: Phase; drive: number }) {
           </g>
 
           {/* the route: what is left in blue, what is driven fades out */}
-          <path className="el-map__route" d={ROUTE} stroke="var(--app-accent)" strokeWidth="5.5" />
+          <path className="el-map__route" d={ROUTE} stroke="#78aa39" strokeWidth="5.5" />
           <path
             className="el-map__driven"
             d={ROUTE}
