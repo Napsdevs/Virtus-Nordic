@@ -1664,3 +1664,12 @@
   background: var(--ft-sand);
   color: var(--app-ink);
 }
+.demo-fysioterapi .ft-photo > svg {
+  position: absolute;
+  inset: 0;
+  width: 46%;
+  height: 46%;
+  max-width: 96px;
+  margin: auto;
+  color: rgba(47, 125, 99, 0.42);
+}

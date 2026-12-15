@@ -1,10 +1,33 @@
 import { useState } from "react";
+import Pendul from "@material-symbols/svg-400/outlined/accessibility_new.svg?react";
+import Vaeg from "@material-symbols/svg-400/outlined/emoji_people.svg?react";
+import Klem from "@material-symbols/svg-400/outlined/self_improvement.svg?react";
+import Elastik from "@material-symbols/svg-400/outlined/physical_therapy.svg?react";
+import Person from "@material-symbols/svg-400/outlined/person.svg?react";
+import Balance from "@material-symbols/svg-400/outlined/settings_accessibility.svg?react";
+import Ryg from "@material-symbols/svg-400/outlined/sports_gymnastics.svg?react";
+import type { Glyph } from "../../ios";
+
+/** What stands on the plate until the photograph has arrived. */
+const GLYPHS: Record<string, Glyph> = {
+  "ex-pendul": Pendul,
+  "ex-vaeg": Vaeg,
+  "ex-klem": Klem,
+  "ex-elastik": Elastik,
+  "class-skulder": Elastik,
+  "class-ryg": Ryg,
+  "class-balance": Balance,
+  "class-pilates": Klem,
+  mette: Person,
+};
 
 /** A photograph on a tinted plate, so a slow image never leaves a hole. */
 export function Photo({ src, className = "" }: { src: string; className?: string }) {
   const [state, setState] = useState<"wait" | "ok" | "gone">("wait");
+  const Mark = GLYPHS[src.slice(src.lastIndexOf("/") + 1, src.lastIndexOf("."))];
   return (
     <span className={`ft-photo ${className}`} data-state={state}>
+      {Mark && state !== "ok" && <Mark />}
       {state !== "gone" && (
         <img
           src={src}
