@@ -6,3 +6,5 @@ package-lock.json
 # Local Claude Code config. launch.json points the preview tooling at the dev
 # server, which is a per-machine concern rather than project state.
 .claude/
+.vercel
+.env*

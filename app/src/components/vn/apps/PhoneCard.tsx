@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, type CSSProperties, type PointerEvent } from "react";
 import type { Lang } from "../../../lib/content";
 import { pick, type AppConcept } from "../../../lib/applications";
+import type { Origin } from "../../../lib/handoff";
 import { PhoneFrame } from "./PhoneFrame";
 
 /**
@@ -16,6 +17,25 @@ import { PhoneFrame } from "./PhoneFrame";
  * The device itself is presentational; a transparent button sits on top of it so
  * pointer, Enter and Space all land on one real, focusable control.
  */
+/** How far a phone is turned on the page right now, in degrees: the sum of
+ *  its tilt, its drift and its berth, read off what the browser computed. */
+function turnOf(el: HTMLElement) {
+  let deg = 0;
+  for (
+    let n: HTMLElement | null = el;
+    n && !n.classList.contains("vn-app-list");
+    n = n.parentElement
+  ) {
+    const cs = getComputedStyle(n);
+    if (cs.transform && cs.transform !== "none") {
+      const m = new DOMMatrixReadOnly(cs.transform);
+      deg += (Math.atan2(m.b, m.a) * 180) / Math.PI;
+    }
+    if (cs.rotate && cs.rotate !== "none") deg += parseFloat(cs.rotate) || 0;
+  }
+  return deg;
+}
+
 export function PhoneCard({
   app,
   lang,
@@ -28,7 +48,7 @@ export function PhoneCard({
   lang: Lang;
   active: boolean;
   onActivate: (id: string | null) => void;
-  onSelect: (id: string) => void;
+  onSelect: (id: string, origin: Origin, keyboard: boolean) => void;
   /** Localised "open this concept" hint, appended to the accessible name. */
   openLabel: string;
 }) {
@@ -122,7 +142,15 @@ export function PhoneCard({
           <button
             type="button"
             className="vn-app-phone__hit"
-            onClick={() => onSelect(app.id)}
+            onClick={(e) => {
+              const phone = tiltRef.current?.querySelector<HTMLElement>(".vn-phone");
+              // The phone's own picture is what travels on; see lib/handoff.ts.
+              onSelect(
+                app.id,
+                phone ? { kind: "dom", phone, rot: turnOf(phone) } : { kind: "none" },
+                e.detail === 0,
+              );
+            }}
             onPointerEnter={() => onActivate(app.id)}
             onPointerLeave={() => {
               onActivate(null);

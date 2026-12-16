@@ -1,0 +1,1965 @@
+/* Aalborg Fysioterapi. Scoped under .demo-fysioterapi, class prefix ft-.
+   Black, white and one blue, after the clinic's own printed wordmark: a modern
+   training centre and sports clinic, not a spa. Still large and calm: body
+   text never drops below 15px and every target is at least 48px tall. */
+
+@font-face {
+  font-family: "Michroma";
+  src: url("/apps/fysioterapi/fonts/michroma.woff2") format("woff2");
+  font-display: swap;
+}
+
+.demo-fysioterapi {
+  --ft-sand: #eceef1;
+  --ft-blue: #8a94a3;
+  --ft-blue-tint: #eceef1;
+  --ft-green-deep: #124a94;
+  --ft-amber: #c9822f;
+  --ft-shadow: 0 1px 2px rgba(18, 20, 23, 0.05), 0 8px 24px -12px rgba(18, 20, 23, 0.16);
+  --app-icon: linear-gradient(145deg, #2a2f37, #0d0f12);
+  font-family: var(--app-font-ui);
+  color: var(--app-ink);
+  background: var(--app-bg);
+  -webkit-font-smoothing: antialiased;
+}
+.demo-fysioterapi h1,
+.demo-fysioterapi h2,
+.demo-fysioterapi h3,
+.demo-fysioterapi p {
+  margin: 0;
+}
+.demo-fysioterapi svg {
+  fill: currentColor;
+}
+
+/* ─────────────────────────────── shell ─────────────────────────────────── */
+
+.demo-fysioterapi .ft-status {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 30;
+  pointer-events: none;
+}
+.demo-fysioterapi .ft-homebar {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 45;
+  pointer-events: none;
+}
+.demo-fysioterapi .ft-tab {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  padding-top: 59px;
+}
+.demo-fysioterapi .ft-tab[hidden] {
+  display: none;
+}
+.demo-fysioterapi .ios-tabbar {
+  box-sizing: content-box;
+  padding-bottom: 34px;
+  background: color-mix(in srgb, var(--app-bg) 90%, transparent);
+  border-top-color: var(--app-line);
+}
+.demo-fysioterapi .ios-tab span {
+  font-size: 11px;
+  line-height: 13px;
+}
+.demo-fysioterapi .ios-nav {
+  padding: 0 20px;
+}
+.demo-fysioterapi .ios-nav .ios-footnote {
+  font-size: 14px;
+  color: var(--app-ink-soft) !important;
+  margin: 0;
+}
+.demo-fysioterapi .ios-large-title,
+.demo-fysioterapi .ft-hello h1 {
+  margin: 0;
+  font-family: var(--app-font-display);
+  font-size: 34px;
+  line-height: 40px;
+  font-weight: 500;
+  letter-spacing: -0.6px;
+}
+.demo-fysioterapi .ft-pad {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 8px 20px 28px;
+}
+.demo-fysioterapi .ft-label {
+  margin: 14px 2px 0;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--app-ink-soft);
+}
+.demo-fysioterapi .ft-card {
+  border-radius: 20px;
+  background: var(--app-surface);
+  box-shadow: var(--ft-shadow);
+}
+
+/* photographs */
+.demo-fysioterapi .ft-photo {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: linear-gradient(140deg, #eceef1, #dfe3e8);
+}
+.demo-fysioterapi .ft-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.demo-fysioterapi .ft-photo[data-state="ok"] img {
+  opacity: 1;
+}
+.demo-fysioterapi .ft-avatar {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+.demo-fysioterapi .ft-avatar--lg {
+  width: 52px;
+  height: 52px;
+}
+.demo-fysioterapi .ft-avatar img {
+  object-position: 50% 20%;
+}
+
+/* buttons */
+.demo-fysioterapi .ft-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 56px;
+  padding: 0 22px;
+  border-radius: 18px;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  white-space: nowrap;
+}
+.demo-fysioterapi .ft-btn svg {
+  width: 26px;
+  height: 26px;
+  margin-left: -6px;
+}
+.demo-fysioterapi .ft-btn--main {
+  flex: 1;
+  background: var(--app-accent);
+  color: #fff;
+  box-shadow: 0 10px 22px -12px var(--app-accent);
+}
+.demo-fysioterapi .ft-btn--main[data-quiet] {
+  background: var(--app-accent-3);
+  color: var(--ft-green-deep);
+  box-shadow: none;
+}
+.demo-fysioterapi .ft-btn--soft {
+  background: var(--ft-sand);
+  color: var(--app-ink);
+  font-weight: 500;
+  font-size: 17px;
+}
+.demo-fysioterapi .ft-btn--wide {
+  width: 100%;
+}
+.demo-fysioterapi .ft-link {
+  height: 48px;
+  padding: 0 16px;
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--app-accent);
+  text-align: center;
+}
+.demo-fysioterapi .ft-spin {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  animation: ft-spin 0.7s linear infinite;
+}
+@keyframes ft-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+.demo-fysioterapi .ft-tick {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--app-accent);
+  color: #fff;
+}
+.demo-fysioterapi .ft-tick svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  stroke-width: 40;
+}
+
+/* ─────────────────────────────── I dag ─────────────────────────────────── */
+
+.demo-fysioterapi .ft-hello {
+  padding: 10px 22px 10px;
+}
+.demo-fysioterapi .ft-hello p {
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--app-ink-soft);
+}
+
+.demo-fysioterapi .ft-hero {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 16px 18px 18px;
+  border-radius: 24px;
+  color: #fff;
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(29, 111, 214, 0.5), transparent 58%),
+    linear-gradient(150deg, #262b33, #0d0f12);
+  box-shadow: 0 18px 32px -20px rgba(13, 15, 18, 0.8);
+}
+.demo-fysioterapi .ft-mini-ring {
+  position: relative;
+  flex: none;
+  display: block;
+}
+.demo-fysioterapi .ft-mini-ring svg {
+  width: 100%;
+  height: 100%;
+  rotate: -90deg;
+  fill: none;
+}
+.demo-fysioterapi .ft-mini-ring__t {
+  stroke: rgba(255, 255, 255, 0.22);
+}
+.demo-fysioterapi .ft-mini-ring__a {
+  stroke: #fff;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.9s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+.demo-fysioterapi .ft-mini-ring__in {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.demo-fysioterapi .ft-mini-ring__in b {
+  font-family: var(--app-font-display);
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: -0.5px;
+}
+.demo-fysioterapi .ft-mini-ring__in b i {
+  font-style: normal;
+  font-size: 17px;
+  opacity: 0.7;
+}
+.demo-fysioterapi .ft-mini-ring__in svg {
+  width: 40px;
+  height: 40px;
+  rotate: 0deg;
+  fill: currentColor;
+}
+.demo-fysioterapi .ft-hero__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 15px;
+  line-height: 20px;
+}
+.demo-fysioterapi .ft-hero__text small {
+  font-size: 13px;
+  opacity: 0.78;
+}
+.demo-fysioterapi .ft-hero__text b {
+  font-family: var(--app-font-display);
+  font-size: 23px;
+  line-height: 28px;
+  font-weight: 500;
+  letter-spacing: -0.3px;
+}
+.demo-fysioterapi .ft-hero__text span {
+  opacity: 0.9;
+}
+.demo-fysioterapi .ft-hero__go {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ft-green-deep);
+  box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.4);
+}
+.demo-fysioterapi .ft-hero__go svg {
+  width: 32px;
+  height: 32px;
+}
+
+.demo-fysioterapi .ft-list {
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px;
+  background: var(--app-surface);
+  box-shadow: var(--ft-shadow);
+  overflow: hidden;
+}
+.demo-fysioterapi .ft-ex {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 10px 14px 10px 10px;
+}
+.demo-fysioterapi .ft-ex + .ft-ex::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 88px;
+  right: 0;
+  height: 1px;
+  background: var(--app-line);
+}
+.demo-fysioterapi .ft-ex__img {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
+}
+.demo-fysioterapi .ft-ex__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--app-ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.demo-fysioterapi .ft-ex__text b {
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  color: var(--app-ink);
+}
+.demo-fysioterapi .ft-ex[data-done="true"] .ft-ex__img {
+  opacity: 0.72;
+}
+.demo-fysioterapi .ft-ex .ft-tick {
+  background: var(--app-accent-3);
+  color: var(--app-accent);
+}
+.demo-fysioterapi .ft-go {
+  font-style: normal;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--app-accent);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.demo-fysioterapi .ft-checkin {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 4px;
+  padding: 14px;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--app-ink-soft);
+}
+.demo-fysioterapi .ft-checkin > span:not(.ft-photo):not(.ft-avatar) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.demo-fysioterapi .ft-checkin b {
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 600;
+  color: var(--app-ink);
+}
+.demo-fysioterapi .ft-checkin[data-done] {
+  background: var(--app-accent-3);
+  box-shadow: none;
+}
+.demo-fysioterapi .ft-chev {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  color: color-mix(in srgb, var(--app-ink) 35%, transparent);
+}
+
+.demo-fysioterapi .ft-appt {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+}
+.demo-fysioterapi .ft-appt__date,
+.demo-fysioterapi .ft-ticket__when {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 58px;
+  border-radius: 14px;
+  background: var(--ft-blue-tint);
+  color: #2b3440;
+}
+.demo-fysioterapi .ft-appt__date small,
+.demo-fysioterapi .ft-ticket__when small {
+  font-size: 12px;
+  line-height: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+.demo-fysioterapi .ft-appt__date b,
+.demo-fysioterapi .ft-ticket__when b {
+  font-family: var(--app-font-display);
+  font-size: 24px;
+  line-height: 26px;
+  font-weight: 500;
+}
+.demo-fysioterapi .ft-appt__text,
+.demo-fysioterapi .ft-ticket__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--app-ink-soft);
+}
+.demo-fysioterapi .ft-appt__text b,
+.demo-fysioterapi .ft-ticket__text b {
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 600;
+  color: var(--app-ink);
+}
+
+/* ─────────────────────────────── player ────────────────────────────────── */
+
+.demo-fysioterapi .ft-player {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--app-bg);
+}
+.demo-fysioterapi .ft-media {
+  position: relative;
+  flex: none;
+  height: 318px;
+  overflow: hidden;
+  background: #e3e6ea;
+}
+.demo-fysioterapi .ft-media__img,
+.demo-fysioterapi .ft-media__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.demo-fysioterapi .ft-media__fade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(244, 245, 246, 0.55), transparent 22%),
+    linear-gradient(0deg, var(--app-bg), transparent 26%);
+  pointer-events: none;
+}
+.demo-fysioterapi .ft-round {
+  position: absolute;
+  top: 60px;
+  left: 16px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 4px 14px -6px rgba(0, 0, 0, 0.3);
+}
+.demo-fysioterapi .ft-round svg {
+  width: 24px;
+  height: 24px;
+}
+.demo-fysioterapi .ft-media__tag {
+  position: absolute;
+  top: 70px;
+  right: 16px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+}
+.demo-fysioterapi .ft-pbody {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 24px;
+  margin-top: -14px;
+  position: relative;
+  text-align: center;
+}
+.demo-fysioterapi .ft-ptitle {
+  font-family: var(--app-font-display);
+  font-size: 27px;
+  line-height: 32px;
+  font-weight: 500;
+  letter-spacing: -0.4px;
+}
+.demo-fysioterapi .ft-pcue {
+  margin-top: 4px;
+  font-size: 16px;
+  line-height: 21px;
+  color: var(--app-ink-soft);
+}
+
+.demo-fysioterapi .ft-ring {
+  position: relative;
+  width: 216px;
+  height: 216px;
+  margin: auto 0;
+  color: var(--app-accent);
+}
+.demo-fysioterapi .ft-ring[data-rest="true"] {
+  color: var(--ft-blue);
+}
+.demo-fysioterapi .ft-ring svg {
+  width: 100%;
+  height: 100%;
+  rotate: -90deg;
+  fill: none;
+}
+.demo-fysioterapi .ft-ring__track {
+  stroke: color-mix(in srgb, currentColor 14%, transparent);
+  stroke-width: 12;
+}
+.demo-fysioterapi .ft-ring__arc {
+  stroke: currentColor;
+  stroke-width: 12;
+  stroke-linecap: round;
+  transition:
+    stroke-dashoffset 0.3s linear,
+    stroke 0.3s;
+}
+.demo-fysioterapi .ft-ring__in {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.demo-fysioterapi .ft-ring__label {
+  height: 22px;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 600;
+  color: currentColor;
+}
+.demo-fysioterapi .ft-ring__num {
+  font-family: var(--app-font-display);
+  font-size: 84px;
+  line-height: 84px;
+  font-weight: 400;
+  letter-spacing: -2px;
+  color: var(--app-ink);
+  font-variant-numeric: tabular-nums;
+}
+.demo-fysioterapi .ft-ring[data-rest="true"] .ft-ring__num {
+  font-size: 64px;
+}
+.demo-fysioterapi .ft-ring__num[data-bump="true"] {
+  animation: ft-bump 0.34s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes ft-bump {
+  from {
+    scale: 0.82;
+    opacity: 0.4;
+  }
+}
+.demo-fysioterapi .ft-ring__sub {
+  font-size: 16px;
+  line-height: 20px;
+  color: var(--app-ink-soft);
+}
+.demo-fysioterapi .ft-tempo {
+  position: relative;
+  display: block;
+  width: 150px;
+  height: 22px;
+  font-style: normal;
+}
+.demo-fysioterapi .ft-tempo em {
+  position: absolute;
+  inset: 0;
+  font-style: normal;
+  animation: ft-tempo-a linear both;
+  animation-duration: inherit;
+}
+.demo-fysioterapi .ft-tempo em + em {
+  animation-name: ft-tempo-b;
+}
+@keyframes ft-tempo-a {
+  0%,
+  42% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ft-tempo-b {
+  0%,
+  46% {
+    opacity: 0;
+  }
+  54%,
+  100% {
+    opacity: 1;
+  }
+}
+
+.demo-fysioterapi .ft-sets {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.demo-fysioterapi .ft-sets span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--ft-sand);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--app-ink-soft);
+  transition:
+    background 0.3s,
+    color 0.3s;
+}
+.demo-fysioterapi .ft-sets span[data-state="now"] {
+  background: var(--app-ink);
+  color: #fff;
+}
+.demo-fysioterapi .ft-sets span[data-state="done"] {
+  background: var(--app-accent-3);
+  color: var(--ft-green-deep);
+}
+.demo-fysioterapi .ft-sets svg {
+  width: 18px;
+  height: 18px;
+  margin-left: -4px;
+}
+.demo-fysioterapi .ft-pbar {
+  flex: none;
+  display: flex;
+  gap: 10px;
+  padding: 0 20px 44px;
+}
+
+/* done */
+.demo-fysioterapi .ft-done {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 28px 44px;
+  background: var(--app-bg);
+  text-align: center;
+  overflow: hidden;
+}
+.demo-fysioterapi .ft-done__glow {
+  position: absolute;
+  top: 60px;
+  left: 50%;
+  width: 520px;
+  height: 520px;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(29, 111, 214, 0.2), transparent);
+  animation: ft-glow 1.2s ease-out both;
+}
+@keyframes ft-glow {
+  from {
+    scale: 0.4;
+    opacity: 0;
+  }
+}
+.demo-fysioterapi .ft-done__mark {
+  position: relative;
+  width: 128px;
+  height: 128px;
+  margin-bottom: 28px;
+  fill: none;
+  stroke: var(--app-accent);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.demo-fysioterapi .ft-done__mark circle {
+  rotate: -90deg;
+  transform-origin: center;
+  stroke-dasharray: 1;
+  animation: ft-draw 0.7s cubic-bezier(0.5, 0, 0.2, 1) both;
+}
+.demo-fysioterapi .ft-done__mark path {
+  stroke-dasharray: 1;
+  animation: ft-draw 0.4s 0.55s cubic-bezier(0.5, 0, 0.2, 1) both;
+}
+@keyframes ft-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.demo-fysioterapi .ft-done h2 {
+  position: relative;
+  font-family: var(--app-font-display);
+  font-size: 30px;
+  line-height: 36px;
+  font-weight: 500;
+  letter-spacing: -0.5px;
+  animation: ft-rise 0.5s 0.5s both;
+}
+.demo-fysioterapi .ft-done > p {
+  position: relative;
+  margin-top: 10px;
+  font-size: 17px;
+  line-height: 24px;
+  color: var(--app-ink-soft);
+  animation: ft-rise 0.5s 0.6s both;
+}
+@keyframes ft-rise {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+.demo-fysioterapi .ft-done__stats {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  margin-top: 30px;
+  animation: ft-rise 0.5s 0.75s both;
+}
+.demo-fysioterapi .ft-done__stats span {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 4px;
+  border-radius: 18px;
+  background: var(--app-surface);
+  box-shadow: var(--ft-shadow);
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--app-ink-soft);
+}
+.demo-fysioterapi .ft-done__stats b {
+  font-family: var(--app-font-display);
+  font-size: 30px;
+  line-height: 34px;
+  font-weight: 500;
+  color: var(--app-ink);
+}
+.demo-fysioterapi .ft-done__actions {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  margin-top: auto;
+  animation: ft-rise 0.5s 0.9s both;
+}
+.demo-fysioterapi .ft-done__actions .ft-btn {
+  flex: none;
+}
+
+/* ─────────────────────────────── sheets ────────────────────────────────── */
+
+.demo-fysioterapi .ft-sheet {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 20px 4px;
+}
+.demo-fysioterapi .ft-sheet h3 {
+  font-family: var(--app-font-display);
+  font-size: 26px;
+  line-height: 32px;
+  font-weight: 500;
+  letter-spacing: -0.4px;
+}
+.demo-fysioterapi .ft-sheet__sub {
+  margin-top: 4px;
+  font-size: 16px;
+  line-height: 22px;
+  color: var(--app-ink-soft);
+}
+.demo-fysioterapi .ft-sheet .ft-btn--main {
+  flex: none;
+  margin-top: 20px;
+}
+.demo-fysioterapi .ft-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 17px;
+  line-height: 23px;
+}
+.demo-fysioterapi .ft-steps li {
+  display: flex;
+  gap: 12px;
+}
+.demo-fysioterapi .ft-steps i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-top: -2px;
+  border-radius: 50%;
+  background: var(--app-accent-3);
+  color: var(--ft-green-deep);
+  font-style: normal;
+  font-size: 15px;
+  font-weight: 600;
+}
+.demo-fysioterapi .ft-quote {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--ft-sand);
+  font-size: 16px;
+  line-height: 22px;
+}
+.demo-fysioterapi .ft-quote > span:last-child {
+  display: flex;
+  flex-direction: column;
+}
+.demo-fysioterapi .ft-quote b {
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--app-ink-soft);
+}
+
+/* check-in */
+.demo-fysioterapi .ft-pain {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 14px;
+  color: var(--app-accent);
+  transition: color 0.3s;
+}
+.demo-fysioterapi .ft-pain[data-level="mid"] {
+  color: var(--ft-amber);
+}
+.demo-fysioterapi .ft-pain[data-level="high"] {
+  color: #b8523e;
+}
+.demo-fysioterapi .ft-pain b {
+  font-family: var(--app-font-display);
+  font-size: 76px;
+  line-height: 78px;
+  font-weight: 400;
+  letter-spacing: -2px;
+  font-variant-numeric: tabular-nums;
+  animation: ft-bump 0.26s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.demo-fysioterapi .ft-pain span {
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 600;
+}
+.demo-fysioterapi .ft-pain[data-level] {
+  --ft-level: currentColor;
+}
+.demo-fysioterapi .ft-slider {
+  position: relative;
+  height: 52px;
+  margin: 12px 16px 0;
+  touch-action: none;
+  cursor: pointer;
+  color: var(--app-accent);
+}
+.demo-fysioterapi .ft-pain[data-level="mid"] + .ft-slider {
+  color: var(--ft-amber);
+}
+.demo-fysioterapi .ft-pain[data-level="high"] + .ft-slider {
+  color: #b8523e;
+}
+.demo-fysioterapi .ft-slider__track {
+  position: absolute;
+  left: -16px;
+  right: -16px;
+  top: 18px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--ft-sand);
+  overflow: hidden;
+}
+.demo-fysioterapi .ft-slider__track i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(16px + (100% - 32px) * var(--v));
+  border-radius: 999px 0 0 999px;
+  background: currentColor;
+  transition:
+    width 0.14s ease-out,
+    background 0.3s;
+}
+.demo-fysioterapi .ft-slider__dots {
+  position: absolute;
+  inset: 24px 0 auto;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.demo-fysioterapi .ft-slider__dots i {
+  width: 4px;
+  height: 4px;
+  margin: 0 -2px;
+  border-radius: 50%;
+  background: rgba(18, 20, 23, 0.22);
+}
+.demo-fysioterapi .ft-slider__dots i[data-on="true"] {
+  background: rgba(255, 255, 255, 0.6);
+}
+.demo-fysioterapi .ft-slider__thumb {
+  position: absolute;
+  top: 8px;
+  left: calc(100% * var(--v));
+  width: 36px;
+  height: 36px;
+  margin-left: -18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.08),
+    0 4px 12px -2px rgba(0, 0, 0, 0.28);
+  transition: left 0.14s ease-out;
+}
+.demo-fysioterapi .ft-slider__ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--app-ink-soft);
+}
+.demo-fysioterapi .ft-ci__q {
+  margin-top: 20px;
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 600;
+}
+.demo-fysioterapi .ft-chips {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.demo-fysioterapi .ft-chip {
+  flex: 1;
+  height: 50px;
+  border-radius: 14px;
+  background: var(--ft-sand);
+  font-size: 16px;
+  font-weight: 500;
+  text-align: center;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.demo-fysioterapi .ft-chip[data-on="true"] {
+  background: var(--app-ink);
+  color: #fff;
+}
+.demo-fysioterapi .ft-booked {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 26px 8px 6px;
+  text-align: center;
+}
+.demo-fysioterapi .ft-booked .ft-done__mark {
+  width: 96px;
+  height: 96px;
+  margin-bottom: 18px;
+}
+.demo-fysioterapi .ft-booked p {
+  margin-top: 8px;
+  font-size: 17px;
+  line-height: 24px;
+  color: var(--app-ink-soft);
+}
+.demo-fysioterapi .ft-booked .ft-btn {
+  width: 100%;
+  margin-top: 26px;
+}
+.demo-fysioterapi .ft-ci .ft-booked {
+  padding-bottom: 40px;
+}
+
+/* ────────────────────────────── fremgang ───────────────────────────────── */
+
+.demo-fysioterapi .ft-seg {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--ft-sand);
+}
+.demo-fysioterapi .ft-seg__item {
+  flex: 1;
+  height: 40px;
+  border-radius: 11px;
+  font-size: 16px;
+  font-weight: 500;
+  text-align: center;
+  color: var(--app-ink-soft);
+  transition:
+    background 0.2s,
+    color 0.2s,
+    box-shadow 0.2s;
+}
+.demo-fysioterapi .ft-seg__item[data-on="true"] {
+  background: var(--app-surface);
+  color: var(--app-ink);
+  box-shadow: 0 2px 8px -2px rgba(18, 20, 23, 0.22);
+}
+.demo-fysioterapi .ft-trend {
+  padding: 18px 14px 10px;
+}
+.demo-fysioterapi .ft-trend .ft-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 6px 6px;
+}
+.demo-fysioterapi .ft-trend .ft-head span {
+  display: flex;
+  flex-direction: column;
+}
+.demo-fysioterapi .ft-trend small {
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--app-ink-soft);
+}
+.demo-fysioterapi .ft-trend__num {
+  font-family: var(--app-font-display);
+  font-size: 48px;
+  line-height: 52px;
+  font-weight: 500;
+  letter-spacing: -1px;
+}
+.demo-fysioterapi .ft-trend__num i {
+  font-style: normal;
+  font-size: 22px;
+  letter-spacing: 0;
+  color: var(--app-ink-soft);
+}
+.demo-fysioterapi .ft-delta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 10px;
+  padding: 6px 12px 6px 8px;
+  border-radius: 999px;
+  background: var(--app-accent-3);
+  color: var(--ft-green-deep);
+  font-style: normal;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+}
+.demo-fysioterapi .ft-delta svg {
+  width: 18px;
+  height: 18px;
+}
+.demo-fysioterapi .ft-chart {
+  position: relative;
+}
+.demo-fysioterapi .ft-chart svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.demo-fysioterapi .ft-chart__grid {
+  stroke: var(--app-line);
+  stroke-width: 1;
+}
+.demo-fysioterapi .ft-chart__tick {
+  fill: var(--app-ink-soft);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.demo-fysioterapi .ft-chart__goal {
+  stroke: var(--ft-blue);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 5;
+  stroke-linecap: round;
+}
+.demo-fysioterapi .ft-chart__goal-label {
+  fill: #2b3440;
+  font-size: 12px;
+  font-weight: 600;
+}
+.demo-fysioterapi .ft-chart__line {
+  fill: none;
+  stroke: var(--app-accent);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  animation: ft-draw 0.9s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+.demo-fysioterapi .ft-chart__area {
+  animation: ft-fade 0.8s 0.4s both;
+}
+@keyframes ft-fade {
+  from {
+    opacity: 0;
+  }
+}
+.demo-fysioterapi .ft-chart__cursor {
+  stroke: var(--app-accent);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+  opacity: 0.5;
+}
+.demo-fysioterapi .ft-chart__dot {
+  fill: var(--app-surface);
+  stroke: var(--app-accent);
+  stroke-width: 2.5;
+  animation: ft-fade 0.4s 0.7s both;
+  transition: r 0.2s;
+}
+.demo-fysioterapi .ft-chart__dot[data-on="true"] {
+  fill: var(--app-accent);
+  stroke: var(--app-surface);
+}
+.demo-fysioterapi .ft-chart__hit {
+  position: absolute;
+  width: 40px;
+  height: 56px;
+  translate: -50% -50%;
+}
+.demo-fysioterapi .ft-chart__tip {
+  position: absolute;
+  translate: -50% calc(-100% - 12px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: var(--app-ink);
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 11px;
+  line-height: 14px;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: ft-fade 0.3s 0.8s both;
+  transition:
+    left 0.25s,
+    top 0.25s;
+}
+.demo-fysioterapi .ft-chart__tip[data-edge="start"] {
+  translate: -30% calc(-100% - 12px);
+}
+.demo-fysioterapi .ft-chart__tip b {
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.demo-fysioterapi .ft-week {
+  padding: 16px;
+}
+.demo-fysioterapi .ft-week .ft-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 15px;
+  color: var(--app-ink-soft);
+}
+.demo-fysioterapi .ft-week .ft-head b {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--app-ink);
+}
+.demo-fysioterapi .ft-week__days {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+}
+.demo-fysioterapi .ft-week__days span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--app-ink-soft);
+}
+.demo-fysioterapi .ft-week__days i {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--ft-sand);
+  color: #fff;
+}
+.demo-fysioterapi .ft-week__days span[data-state="done"] i {
+  background: var(--app-accent);
+}
+.demo-fysioterapi .ft-week__days span[data-state="today"] i {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--app-accent);
+}
+.demo-fysioterapi .ft-week__days svg {
+  width: 22px;
+  height: 22px;
+}
+.demo-fysioterapi .ft-tiles {
+  display: flex;
+  gap: 12px;
+}
+.demo-fysioterapi .ft-tiles span {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px;
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--app-ink-soft);
+}
+.demo-fysioterapi .ft-tiles b {
+  font-family: var(--app-font-display);
+  font-size: 30px;
+  line-height: 36px;
+  font-weight: 500;
+  color: var(--app-ink);
+}
+.demo-fysioterapi .ft-note {
+  display: flex;
+  gap: 14px;
+  padding: 16px;
+  background: var(--ft-blue-tint);
+  box-shadow: none;
+}
+.demo-fysioterapi .ft-note p {
+  font-size: 17px;
+  line-height: 24px;
+}
+.demo-fysioterapi .ft-note small {
+  display: block;
+  margin-top: 8px;
+  font-size: 14px;
+  color: #5a6370;
+}
+
+/* ───────────────────────────────── hold ────────────────────────────────── */
+
+.demo-fysioterapi .ft-days {
+  flex: none;
+  display: flex;
+  gap: 6px;
+  padding: 6px 20px 12px;
+}
+.demo-fysioterapi .ft-day {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  height: 66px;
+  padding-top: 9px;
+  border-radius: 16px;
+  color: var(--app-ink-soft);
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.demo-fysioterapi .ft-day small {
+  font-size: 12px;
+  line-height: 14px;
+  font-weight: 500;
+}
+.demo-fysioterapi .ft-day b {
+  font-family: var(--app-font-display);
+  font-size: 22px;
+  line-height: 26px;
+  font-weight: 500;
+  color: var(--app-ink);
+}
+.demo-fysioterapi .ft-day[data-on="true"] {
+  background: var(--app-accent);
+  color: rgba(255, 255, 255, 0.85);
+}
+.demo-fysioterapi .ft-day[data-on="true"] b {
+  color: #fff;
+}
+.demo-fysioterapi .ft-day i {
+  position: absolute;
+  bottom: 6px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0;
+}
+.demo-fysioterapi .ft-day i[data-has="true"] {
+  opacity: 1;
+  background: var(--app-accent);
+}
+.demo-fysioterapi .ft-day[data-on="true"] i[data-has="true"] {
+  background: #fff;
+}
+.demo-fysioterapi .ft-mine {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: ft-rise 0.45s both;
+}
+.demo-fysioterapi .ft-mine .ft-label {
+  margin-top: 0;
+}
+.demo-fysioterapi .ft-ticket {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px;
+  border-radius: 20px;
+  background: var(--app-accent-3);
+}
+.demo-fysioterapi .ft-ticket__when {
+  background: var(--app-surface);
+  color: var(--ft-green-deep);
+}
+.demo-fysioterapi .ft-ticket__ok {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: var(--app-accent);
+  color: #fff;
+}
+.demo-fysioterapi .ft-ticket__ok svg {
+  width: 20px;
+  height: 20px;
+}
+.demo-fysioterapi .ft-classes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: ft-rise 0.3s both;
+}
+.demo-fysioterapi .ft-class {
+  display: flex;
+  gap: 14px;
+  width: 100%;
+  padding: 10px;
+  border-radius: 20px;
+  background: var(--app-surface);
+  box-shadow: var(--ft-shadow);
+}
+.demo-fysioterapi .ft-class__img {
+  flex: none;
+  width: 96px;
+  height: 108px;
+  border-radius: 14px;
+}
+.demo-fysioterapi .ft-class__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 4px 0;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--app-ink-soft);
+}
+.demo-fysioterapi .ft-class__text small {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--app-accent);
+  font-variant-numeric: tabular-nums;
+}
+.demo-fysioterapi .ft-class__text b {
+  font-size: 19px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  color: var(--app-ink);
+}
+.demo-fysioterapi .ft-class__text em {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--ft-sand);
+  font-style: normal;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--app-ink);
+}
+.demo-fysioterapi .ft-class__text em[data-state="few"] {
+  background: #f8ead6;
+  color: #8a5514;
+}
+.demo-fysioterapi .ft-class__text em[data-state="full"] {
+  color: var(--app-ink-soft);
+}
+.demo-fysioterapi .ft-class__text em[data-state="booked"] {
+  background: var(--app-accent);
+  color: #fff;
+}
+.demo-fysioterapi .ft-class__text em svg {
+  width: 16px;
+  height: 16px;
+  margin-left: -4px;
+}
+.demo-fysioterapi .ft-book__img {
+  height: 172px;
+  margin: 2px 0 16px;
+  border-radius: 18px;
+}
+.demo-fysioterapi .ft-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.demo-fysioterapi .ft-facts li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--app-ink-soft);
+}
+.demo-fysioterapi .ft-facts li > svg {
+  flex: none;
+  box-sizing: content-box;
+  width: 22px;
+  height: 22px;
+  padding: 9px;
+  border-radius: 12px;
+  background: var(--app-accent-3);
+  color: var(--ft-green-deep);
+}
+.demo-fysioterapi .ft-facts span {
+  display: flex;
+  flex-direction: column;
+}
+.demo-fysioterapi .ft-facts b {
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 600;
+  color: var(--app-ink);
+}
+.demo-fysioterapi .ft-fine {
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 18px;
+  text-align: center;
+  color: var(--app-ink-soft);
+}
+
+/* ─────────────────────────────── beskeder ──────────────────────────────── */
+
+.demo-fysioterapi .ft-chat-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 20px 14px;
+  border-bottom: 1px solid var(--app-line);
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--app-ink-soft);
+}
+.demo-fysioterapi .ft-chat-head > span:last-child {
+  display: flex;
+  flex-direction: column;
+}
+.demo-fysioterapi .ft-chat-head b {
+  font-family: var(--app-font-display);
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 500;
+  color: var(--app-ink);
+}
+.demo-fysioterapi .ft-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+}
+.demo-fysioterapi .ft-msg {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  animation: ft-rise 0.3s both;
+}
+.demo-fysioterapi .ft-msg small {
+  align-self: center;
+  margin: 10px 0 6px;
+  font-size: 12px;
+  color: var(--app-ink-soft);
+}
+.demo-fysioterapi .ft-msg p {
+  max-width: 82%;
+  padding: 10px 14px;
+  border-radius: 20px 20px 20px 6px;
+  background: var(--app-surface);
+  box-shadow: var(--ft-shadow);
+  font-size: 17px;
+  line-height: 23px;
+}
+.demo-fysioterapi .ft-msg[data-from="me"] {
+  align-items: flex-end;
+}
+.demo-fysioterapi .ft-msg[data-from="me"] p {
+  border-radius: 20px 20px 6px 20px;
+  background: var(--app-accent);
+  color: #fff;
+  box-shadow: none;
+}
+.demo-fysioterapi .ft-typing {
+  display: flex;
+  gap: 5px;
+  padding: 16px 16px !important;
+}
+.demo-fysioterapi .ft-typing i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--app-ink-soft);
+  animation: ft-dot 1s infinite;
+}
+.demo-fysioterapi .ft-typing i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.demo-fysioterapi .ft-typing i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes ft-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.3;
+    translate: 0 0;
+  }
+  30% {
+    opacity: 1;
+    translate: 0 -3px;
+  }
+}
+.demo-fysioterapi .ft-compose {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  padding: 8px 16px 10px;
+}
+.demo-fysioterapi .ft-compose input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  padding: 0 18px;
+  border: 1px solid var(--app-line);
+  border-radius: 999px;
+  background: var(--app-surface);
+  font-size: 17px;
+  outline: none;
+}
+.demo-fysioterapi .ft-compose input:focus {
+  border-color: var(--app-accent);
+}
+.demo-fysioterapi .ft-compose input::placeholder {
+  color: color-mix(in srgb, var(--app-ink-soft) 80%, transparent);
+}
+.demo-fysioterapi .ft-compose__send {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--app-accent);
+  color: #fff;
+  transition: opacity 0.2s;
+}
+.demo-fysioterapi .ft-compose__send:disabled {
+  opacity: 0.35;
+}
+.demo-fysioterapi .ft-compose__send svg {
+  width: 24px;
+  height: 24px;
+}
+.demo-fysioterapi .ft-delta[data-worse="true"] {
+  background: var(--ft-sand);
+  color: var(--app-ink);
+}
+.demo-fysioterapi .ft-photo > svg {
+  position: absolute;
+  inset: 0;
+  width: 46%;
+  height: 46%;
+  max-width: 96px;
+  margin: auto;
+  color: rgba(29, 111, 214, 0.42);
+}
+
+/* ────────────────────────────── identity ───────────────────────────────── */
+
+/* Headings and numerals: tight, heavy grotesque. */
+.demo-fysioterapi .ios-large-title,
+.demo-fysioterapi .ft-hello h1,
+.demo-fysioterapi .ft-ptitle,
+.demo-fysioterapi .ft-done h2,
+.demo-fysioterapi .ft-sheet h3,
+.demo-fysioterapi .ft-hero__text b,
+.demo-fysioterapi .ft-chat-head b {
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.demo-fysioterapi .ft-ring__num,
+.demo-fysioterapi .ft-pain b,
+.demo-fysioterapi .ft-trend__num,
+.demo-fysioterapi .ft-mini-ring__in b,
+.demo-fysioterapi .ft-done__stats b,
+.demo-fysioterapi .ft-tiles b,
+.demo-fysioterapi .ft-day b,
+.demo-fysioterapi .ft-appt__date b,
+.demo-fysioterapi .ft-ticket__when b,
+.demo-fysioterapi .ft-klip__n {
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.demo-fysioterapi .ft-card,
+.demo-fysioterapi .ft-list,
+.demo-fysioterapi .ft-class,
+.demo-fysioterapi .ft-ticket {
+  border-radius: 16px;
+}
+.demo-fysioterapi .ft-btn {
+  border-radius: 14px;
+}
+.demo-fysioterapi .ft-btn--main {
+  background: var(--app-ink);
+  box-shadow: 0 10px 22px -14px rgba(13, 15, 18, 0.9);
+}
+.demo-fysioterapi .ft-btn--main:disabled {
+  opacity: 0.45;
+  box-shadow: none;
+}
+.demo-fysioterapi .ft-go,
+.demo-fysioterapi .ft-day[data-on="true"] {
+  background: var(--app-ink);
+}
+.demo-fysioterapi .ft-day[data-closed="true"]:not([data-on="true"]) b {
+  color: color-mix(in srgb, var(--app-ink) 35%, transparent);
+}
+.demo-fysioterapi .ft-hero__go {
+  color: var(--app-ink);
+}
+.demo-fysioterapi .ft-class__text small {
+  color: var(--app-ink);
+}
+.demo-fysioterapi .ft-class__text em[data-state="few"] {
+  background: #fdf0dc;
+}
+.demo-fysioterapi .ft-link {
+  color: var(--app-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: color-mix(in srgb, var(--app-ink) 30%, transparent);
+}
+
+/* The clinic's name, set in type. */
+.demo-fysioterapi .ft-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px 22px 0;
+}
+.demo-fysioterapi .ft-brand b {
+  font-family: "Michroma", var(--app-font-ui);
+  font-size: 15px;
+  line-height: 18px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  -webkit-text-stroke: 0.45px currentColor;
+}
+.demo-fysioterapi .ft-brand small {
+  font-family: "Michroma", var(--app-font-ui);
+  font-size: 7.5px;
+  line-height: 10px;
+  letter-spacing: 0.06em;
+  color: var(--app-ink-soft);
+}
+.demo-fysioterapi .ft-hello {
+  padding-top: 18px;
+}
+
+/* Staff as an initial. */
+.demo-fysioterapi .ft-avatar--initial {
+  display: grid;
+  place-items: center;
+  background: var(--app-ink);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+}
+.demo-fysioterapi .ft-avatar--initial.ft-avatar--lg {
+  font-size: 21px;
+}
+.demo-fysioterapi .ft-appt {
+  width: 100%;
+}
+
+/* Visit sheet. */
+.demo-fysioterapi .ft-info {
+  display: flex;
+  flex-direction: column;
+  margin: 18px 0 0;
+  border-radius: 16px;
+  background: var(--ft-sand);
+}
+.demo-fysioterapi .ft-info > div {
+  display: flex;
+  gap: 12px;
+  padding: 13px 16px;
+  font-size: 16px;
+  line-height: 22px;
+}
+.demo-fysioterapi .ft-info > div + div {
+  border-top: 1px solid var(--app-line);
+}
+.demo-fysioterapi .ft-info dt {
+  flex: none;
+  width: 88px;
+  color: var(--app-ink-soft);
+}
+.demo-fysioterapi .ft-info dd {
+  flex: 1;
+  margin: 0;
+  font-weight: 500;
+}
+.demo-fysioterapi .ft-info dd span {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.demo-fysioterapi .ft-info dd i {
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.demo-fysioterapi .ft-remember {
+  margin-top: 14px;
+  font-size: 15px;
+  line-height: 21px;
+  color: var(--app-ink-soft);
+}
+
+/* Klippekort. */
+.demo-fysioterapi .ft-klip {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 10px 12px 12px;
+  border-radius: 16px;
+  color: #fff;
+  background:
+    radial-gradient(120% 160% at 100% 0%, rgba(29, 111, 214, 0.5), transparent 58%),
+    linear-gradient(150deg, #262b33, #0d0f12);
+}
+.demo-fysioterapi .ft-klip__n {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.14);
+  font-size: 28px;
+}
+.demo-fysioterapi .ft-klip__text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  font-size: 15px;
+  line-height: 20px;
+  color: rgba(255, 255, 255, 0.75);
+}
+.demo-fysioterapi .ft-klip__text b {
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 600;
+  color: #fff;
+}
+.demo-fysioterapi .ft-klip em {
+  font-style: normal;
+  font-size: 15px;
+  font-weight: 600;
+}
+.demo-fysioterapi .ft-klip .ft-chev {
+  margin-left: -10px;
+  color: rgba(255, 255, 255, 0.6);
+}
+.demo-fysioterapi .ft-seg--small .ft-seg__item {
+  height: 36px;
+  font-size: 15px;
+}
+.demo-fysioterapi .ft-label--tight {
+  margin-top: 4px;
+}
+.demo-fysioterapi .ft-empty {
+  padding: 36px 24px;
+  font-size: 16px;
+  line-height: 23px;
+  text-align: center;
+  color: var(--app-ink-soft);
+}
+.demo-fysioterapi .ft-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+}
+.demo-fysioterapi .ft-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 16px 12px 14px;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px var(--app-line);
+  transition: box-shadow 0.2s;
+}
+.demo-fysioterapi .ft-option[data-on="true"] {
+  box-shadow: inset 0 0 0 2px var(--app-ink);
+}
+.demo-fysioterapi .ft-option i {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--app-ink) 30%, transparent);
+  transition: box-shadow 0.2s;
+}
+.demo-fysioterapi .ft-option[data-on="true"] i {
+  box-shadow: inset 0 0 0 7px var(--app-ink);
+}
+.demo-fysioterapi .ft-option span {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--app-ink-soft);
+}
+.demo-fysioterapi .ft-option b {
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 600;
+  color: var(--app-ink);
+}
+.demo-fysioterapi .ft-option em {
+  font-style: normal;
+  font-size: 17px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.demo-fysioterapi .ft-book__img {
+  height: 128px;
+  margin-bottom: 12px;
+}
+.demo-fysioterapi .ft-book .ft-facts {
+  gap: 10px;
+  margin-top: 14px;
+}
+.demo-fysioterapi .ft-book .ft-btn--main {
+  margin-top: 16px;
+}
+.demo-fysioterapi .ft-fine {
+  margin-top: 10px;
+}
+.demo-fysioterapi .ft-brand small {
+  font-size: 8.5px;
+  line-height: 11px;
+}
