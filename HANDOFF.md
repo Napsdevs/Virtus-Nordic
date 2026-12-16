@@ -16,10 +16,11 @@ Last commit at this revision: `da32018`.
 
 The actionable list, in the order it will bite.
 
-1. **Prices on `/ydelser` are DRAFT and are live.** `src/lib/content.ts:22`
-   says so in a comment: the figures were derived from 2026 Danish market
-   data, not set by Alexander. They ship today. Confirm them before the real
-   domain goes live.
+1. **Prices on `/ydelser` are PROPOSED and are live.** Lowered in December
+   2026 (apps 20.000–35.000 kr., integration 4.000–12.000 kr., automation
+   5.000–15.000 kr., growth 700–1.400 kr./md.; each shown as "from X,
+   typically X–Y"). The figures in
+   `src/lib/content.ts` are a proposal; confirm or replace them.
 2. **`/unruled` has a placeholder support address.** `SUPPORT_EMAIL` is the
    literal string `[YOUR SUPPORT EMAIL]` (`src/routes/unruled/index.tsx:8`).
    The same address appears in `Marketing/privacy-policy.md` and

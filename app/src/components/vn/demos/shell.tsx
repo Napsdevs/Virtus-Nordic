@@ -28,6 +28,7 @@ export function DemoShell({
   title,
   sub,
   backTo,
+  disclaimer,
   children,
 }: {
   lang: Lang;
@@ -36,6 +37,9 @@ export function DemoShell({
   sub: L10n;
   /** Where "back" goes — the services page in the visitor's language. */
   backTo: string;
+  /** Replaces the standard disclaimer. The agent demo needs this when it is
+   *  live: "nothing leaves your browser" stops being true there. */
+  disclaimer?: L10n;
   children: ReactNode;
 }) {
   // These pages are dark and full-bleed; the site's paper grain and cream
@@ -79,7 +83,7 @@ export function DemoShell({
           <p className="demo-sub">{pick(sub, lang)}</p>
           <p className="demo-note">
             <span aria-hidden="true">&#9888;</span>
-            <span>{pick(DISCLAIMER, lang)}</span>
+            <span>{pick(disclaimer ?? DISCLAIMER, lang)}</span>
           </p>
         </header>
 

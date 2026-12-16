@@ -112,6 +112,100 @@ footer { position: relative; z-index: 10; }
   filter: drop-shadow(0 18px 30px rgba(28, 40, 53, 0.18));
 }
 
+/* ---------- "anything else" list ---------- */
+/* Two ruled columns of plain words. The rules are what make it read as a
+   range rather than a tag cloud; the numerals give the eye a rhythm to scan. */
+.anything-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  column-gap: 2rem;
+  border-top: 1px solid rgba(28, 40, 53, 0.14);
+}
+@media (min-width: 560px) {
+  .anything-list { grid-template-columns: 1fr 1fr; }
+}
+.anything-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.9rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid rgba(28, 40, 53, 0.14);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 500;
+  color: var(--color-navy);
+  transition: padding-left 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.anything-list li:hover { padding-left: 0.4rem; }
+.anything-n {
+  font-family: var(--font-body);
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  color: var(--vn-accent);
+}
+
+/* ---------- about: founder portrait ---------- */
+/* The contact page shows the same photograph as a plain cut-out. Here it is
+   staged instead: an arch for the figure to stand in, a pigment wash behind
+   it in the page's accent, an offset hairline echoing the arch, and a name
+   plate that overlaps the lower edge. */
+.portrait {
+  position: relative;
+  width: min(340px, 78vw);
+  margin-inline: auto;
+}
+.portrait-wash {
+  position: absolute;
+  inset: 6% -14% 10% -14%;
+  background:
+    radial-gradient(60% 55% at 38% 40%, color-mix(in srgb, var(--vn-accent) 34%, transparent), transparent 70%),
+    radial-gradient(50% 45% at 70% 68%, color-mix(in srgb, var(--vn-accent) 20%, transparent), transparent 72%);
+  filter: blur(26px);
+  opacity: 0.75;
+}
+.portrait-line {
+  position: absolute;
+  inset: 0;
+  transform: translate(14px, 14px);
+  border: 1px solid color-mix(in srgb, var(--vn-accent) 55%, transparent);
+  border-radius: 999px 999px 4px 4px;
+}
+.portrait-arch {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 999px 999px 4px 4px;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--vn-accent) 16%, var(--color-cream)),
+    color-mix(in srgb, var(--vn-accent) 4%, var(--color-cream))
+  );
+  box-shadow: 0 30px 50px -28px rgba(28, 40, 53, 0.35);
+}
+.portrait-arch img {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 108%;
+  max-width: none;
+  height: auto;
+  transform: translateX(-50%);
+  transition: transform 1.2s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.portrait:hover .portrait-arch img { transform: translateX(-50%) scale(1.03); }
+.portrait-plate {
+  position: absolute;
+  left: -1.25rem;
+  bottom: 1.5rem;
+  padding: 0.8rem 1.1rem;
+  background: var(--color-cream);
+  border-left: 2px solid var(--vn-accent);
+  box-shadow: 0 14px 30px -18px rgba(28, 40, 53, 0.4);
+}
+@media (max-width: 480px) {
+  .portrait-plate { left: 0; }
+}
+
 /* ---------- booking modal ---------- */
 .modal-veil {
   position: fixed;
