@@ -14,6 +14,10 @@ type AppEnv = {
   SUPABASE_SECRET_KEY?: string;
   /** Enables booking notification emails via Resend. */
   RESEND_API_KEY?: string;
+  /** Turns the /demo/agent page from a scripted demo into a live one. Server
+   *  only: it is read in /api/agent and never reaches a browser. Without it
+   *  the demo runs its scripted cases, exactly as before. */
+  ANTHROPIC_API_KEY?: string;
 };
 
 export function bindings(): AppEnv {
@@ -26,5 +30,6 @@ export function bindings(): AppEnv {
     // The Vercel Supabase integration may set either name.
     SUPABASE_SECRET_KEY: e.SUPABASE_SECRET_KEY || e.SUPABASE_SERVICE_ROLE_KEY,
     RESEND_API_KEY: e.RESEND_API_KEY,
+    ANTHROPIC_API_KEY: e.ANTHROPIC_API_KEY,
   };
 }

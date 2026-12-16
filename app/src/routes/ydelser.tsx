@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { createFileRoute, useLocation } from "@tanstack/react-router";
+import { Anything } from "../components/vn/Anything";
 import { useLang } from "../lib/language";
 import { CONTACT, content } from "../lib/content";
 import { pick } from "../lib/applications";
@@ -138,6 +139,9 @@ export function Services() {
       </div>
 
       <InkDivider variant={t.services.items.length} />
+      <Anything />
+
+      <InkDivider variant={t.services.items.length + 1} />
       <section className="mx-auto max-w-3xl px-5 py-16 pb-24 text-center md:px-8 md:py-24">
         <Reveal>
           <h2 className="font-display text-3xl font-semibold leading-tight text-navy md:text-4xl">
