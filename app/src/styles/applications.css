@@ -286,8 +286,7 @@
   border-radius: 999px;
   background:
     radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.85), transparent 42%),
-    radial-gradient(circle at 68% 78%, rgba(0, 0, 0, 0.22), transparent 55%),
-    var(--scoop, #ddd);
+    radial-gradient(circle at 68% 78%, rgba(0, 0, 0, 0.22), transparent 55%), var(--scoop, #ddd);
   box-shadow:
     inset 0 -2px 4px rgba(0, 0, 0, 0.12),
     0 1px 3px rgba(58, 33, 24, 0.18);
@@ -370,7 +369,6 @@
   justify-content: space-between;
   box-shadow: 0 14px 24px -16px color-mix(in srgb, var(--app-accent) 95%, transparent);
 }
-
 
 /* ═══════════════════════════ 2 · BARBER CLUB ════════════════════════════ */
 
@@ -2534,6 +2532,7 @@
   left: 0;
   display: block;
   pointer-events: none;
+  cursor: pointer;
 }
 
 /* Transform, width, height, z-index, opacity and pointer-events are all written
@@ -2560,10 +2559,13 @@
    orbit for free. */
 .vn-orbit-label {
   position: absolute;
-  top: calc(100% + 0.85rem);
+  top: calc(100% + 0.95rem);
   left: 50%;
   width: max-content;
-  max-width: 20rem;
+  /* Wide enough for every value line to stay on one line on a desktop: two
+     lines under a phone that already reaches towards the fold is how the
+     second one came to be cut off. */
+  max-width: min(40rem, 88vw);
   translate: -50% 0;
   display: flex;
   flex-direction: column;
@@ -2631,11 +2633,7 @@
    been left alone and this comment carries the truth instead. */
 html[data-hero-theme="dusk"] .vn-hero {
   background:
-    radial-gradient(
-      80% 30% at 50% 70%,
-      rgba(252, 238, 216, 0.52) 0%,
-      rgba(252, 238, 216, 0) 72%
-    ),
+    radial-gradient(80% 30% at 50% 70%, rgba(252, 238, 216, 0.52) 0%, rgba(252, 238, 216, 0) 72%),
     linear-gradient(
       180deg,
       #03151a 0%,
@@ -2728,7 +2726,14 @@ html[data-hero-look="noir"] .vn-hero {
 html[data-hero-look="gallery"] .vn-hero {
   background:
     radial-gradient(90% 34% at 50% 66%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 74%),
-    linear-gradient(180deg, #c9d3dd 0%, #dfe4e6 34%, #ece7dd 68%, var(--color-cream) 92%, var(--color-cream) 100%);
+    linear-gradient(
+      180deg,
+      #c9d3dd 0%,
+      #dfe4e6 34%,
+      #ece7dd 68%,
+      var(--color-cream) 92%,
+      var(--color-cream) 100%
+    );
 }
 html[data-hero-look="gallery"] .vn-hero h1,
 html[data-hero-look="gallery"] .vn-hero .vn-hero-tagline {
@@ -2754,35 +2759,75 @@ html[data-hero-look="gallery"] .nav-shell {
    page opens without a pale band across its darkest part. Once the page
    scrolls, the ordinary cream bar (.nav-shell.scrolled) takes over with the
    navy logo. The gallery look is pale at the top, so it keeps navy throughout. */
-html[data-hero-theme="dusk"]:not([data-hero-look="gallery"]) .nav-shell:not(.scrolled):not(.menu-open) {
+html[data-hero-theme="dusk"]:not([data-hero-look="gallery"])
+  .nav-shell:not(.scrolled):not(.menu-open) {
   --nav-ink: #f6f1e7;
 }
-html[data-hero-theme="dusk"]:not([data-hero-look="gallery"]) .nav-shell:not(.scrolled):not(.menu-open) .nav-logo[data-tone="light"] { opacity: 1; }
-html[data-hero-theme="dusk"]:not([data-hero-look="gallery"]) .nav-shell:not(.scrolled):not(.menu-open) .nav-logo[data-tone="dark"] { opacity: 0; }
-html[data-hero-theme="dusk"]:not([data-hero-look="gallery"]) .nav-shell:not(.scrolled):not(.menu-open) .nav-link { color: var(--nav-ink); }
-html[data-hero-theme="dusk"]:not([data-hero-look="gallery"]) .nav-shell:not(.scrolled):not(.menu-open) .nav-link::after { background: var(--color-teal-3); }
-html[data-hero-theme="dusk"]:not([data-hero-look="gallery"]) .nav-shell:not(.scrolled):not(.menu-open) .lang-btn { color: rgba(246, 241, 231, 0.55); }
-html[data-hero-theme="dusk"]:not([data-hero-look="gallery"]) .nav-shell:not(.scrolled):not(.menu-open) .lang-btn[data-on="true"],
-html[data-hero-theme="dusk"]:not([data-hero-look="gallery"]) .nav-shell:not(.scrolled):not(.menu-open) .lang-btn:hover {
+html[data-hero-theme="dusk"]:not([data-hero-look="gallery"])
+  .nav-shell:not(.scrolled):not(.menu-open)
+  .nav-logo[data-tone="light"] {
+  opacity: 1;
+}
+html[data-hero-theme="dusk"]:not([data-hero-look="gallery"])
+  .nav-shell:not(.scrolled):not(.menu-open)
+  .nav-logo[data-tone="dark"] {
+  opacity: 0;
+}
+html[data-hero-theme="dusk"]:not([data-hero-look="gallery"])
+  .nav-shell:not(.scrolled):not(.menu-open)
+  .nav-link {
+  color: var(--nav-ink);
+}
+html[data-hero-theme="dusk"]:not([data-hero-look="gallery"])
+  .nav-shell:not(.scrolled):not(.menu-open)
+  .nav-link::after {
+  background: var(--color-teal-3);
+}
+html[data-hero-theme="dusk"]:not([data-hero-look="gallery"])
+  .nav-shell:not(.scrolled):not(.menu-open)
+  .lang-btn {
+  color: rgba(246, 241, 231, 0.55);
+}
+html[data-hero-theme="dusk"]:not([data-hero-look="gallery"])
+  .nav-shell:not(.scrolled):not(.menu-open)
+  .lang-btn[data-on="true"],
+html[data-hero-theme="dusk"]:not([data-hero-look="gallery"])
+  .nav-shell:not(.scrolled):not(.menu-open)
+  .lang-btn:hover {
   color: var(--nav-ink);
   text-decoration-color: var(--color-teal-3);
 }
-html[data-hero-theme="dusk"]:not([data-hero-look="gallery"]) .nav-shell:not(.scrolled):not(.menu-open) .lang-sep { color: rgba(246, 241, 231, 0.35); }
-html[data-hero-theme="dusk"]:not([data-hero-look="gallery"]) .nav-shell:not(.scrolled):not(.menu-open) .nav-burger span { background: var(--nav-ink); }
+html[data-hero-theme="dusk"]:not([data-hero-look="gallery"])
+  .nav-shell:not(.scrolled):not(.menu-open)
+  .lang-sep {
+  color: rgba(246, 241, 231, 0.35);
+}
+html[data-hero-theme="dusk"]:not([data-hero-look="gallery"])
+  .nav-shell:not(.scrolled):not(.menu-open)
+  .nav-burger
+  span {
+  background: var(--nav-ink);
+}
 /* The filled navy CTA would be a dark slab on a dark ground; on the gradient it
    is drawn in outline, the same as the hero's own buttons. */
-html[data-hero-theme="dusk"]:not([data-hero-look="gallery"]) .nav-shell:not(.scrolled):not(.menu-open) .btn-fill {
+html[data-hero-theme="dusk"]:not([data-hero-look="gallery"])
+  .nav-shell:not(.scrolled):not(.menu-open)
+  .btn-fill {
   background: transparent;
   border-color: rgba(246, 241, 231, 0.5);
   color: var(--nav-ink);
 }
-html[data-hero-theme="dusk"]:not([data-hero-look="gallery"]) .nav-shell:not(.scrolled):not(.menu-open) .btn-fill:hover {
+html[data-hero-theme="dusk"]:not([data-hero-look="gallery"])
+  .nav-shell:not(.scrolled):not(.menu-open)
+  .btn-fill:hover {
   background: var(--nav-ink);
   border-color: var(--nav-ink);
   color: var(--color-navy);
   box-shadow: 0 14px 30px -16px rgba(0, 0, 0, 0.45);
 }
-html[data-hero-theme="dusk"]:not([data-hero-look="gallery"]) .nav-shell:not(.scrolled):not(.menu-open) :focus-visible {
+html[data-hero-theme="dusk"]:not([data-hero-look="gallery"])
+  .nav-shell:not(.scrolled):not(.menu-open)
+  :focus-visible {
   outline-color: var(--color-teal-3);
 }
 

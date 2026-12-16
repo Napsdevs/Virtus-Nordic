@@ -1,0 +1,991 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   /applikationer — the stage (components/vn/apps/Showcase.tsx)
+
+   Everything is prefixed ax- and takes its colours from three properties the
+   component sets from the selected demo's `world`:
+     --ax-base    the world's ground colour (also the scrims)
+     --ax-ink     text that reads on the backdrop
+     --ax-accent  the one highlight
+   ══════════════════════════════════════════════════════════════════════════ */
+
+@property --ax-base {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #1c2835;
+}
+@property --ax-ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f6f1e7;
+}
+@property --ax-accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #6ab0a8;
+}
+
+.ax {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--ax-ink);
+  background: var(--ax-base);
+  /* How strong the veil behind each text column is. A light world needs less:
+     dark ink already reads on a pale picture. */
+  --ax-veil: 74%;
+  transition:
+    --ax-base 0.9s ease,
+    --ax-ink 0.6s ease,
+    --ax-accent 0.6s ease;
+}
+
+/* ─────────────────────────────── backdrop ───────────────────────────────── */
+
+.ax-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  --ax-px: 0;
+  --ax-py: 0;
+}
+.ax-bg__layer {
+  position: absolute;
+  inset: -2.5%;
+  opacity: 0;
+  transform: translate3d(calc(var(--ax-px) * -22px), calc(var(--ax-py) * -14px), 0);
+  transition:
+    opacity 1.1s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+.ax-bg__layer[data-on="true"] {
+  opacity: 1;
+}
+.ax-bg__layer img,
+.ax-bg__layer video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ax-bg__layer img {
+  animation: axBreathe 46s ease-in-out infinite alternate;
+}
+.ax-bg__layer video {
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+.ax-bg__layer[data-moving="true"] video {
+  opacity: 1;
+}
+/* Once the loop is running the still under it can stop moving. */
+.ax-bg__layer[data-moving="true"] img,
+.ax-bg__layer[data-on="false"] img {
+  animation-play-state: paused;
+}
+@keyframes axBreathe {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.07);
+  }
+}
+
+/* A band in the world's own ground colour under the site bar and one along
+   the foot. The columns of text bring their own ground (see the wide-screen
+   layout); the middle, where the phone stands, is left clear. */
+.ax-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--ax-base) 66%, transparent) 0,
+      transparent 140px
+    ),
+    linear-gradient(
+      to top,
+      color-mix(in srgb, var(--ax-base) 45%, transparent) 0,
+      transparent 110px
+    );
+}
+.ax[data-tone="light"] {
+  --ax-veil: 66%;
+}
+@media (max-width: 1023px) {
+  /* One column: a single veil from the top, behind the names and the line. */
+  .ax-scrim {
+    background:
+      linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--ax-base) 80%, transparent) 0,
+        color-mix(in srgb, var(--ax-base) 50%, transparent) 230px,
+        transparent 420px
+      ),
+      linear-gradient(
+        to top,
+        color-mix(in srgb, var(--ax-base) 60%, transparent) 0,
+        transparent 200px
+      );
+  }
+}
+.ax-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ──────────────────────────────── layout ────────────────────────────────── */
+
+.ax-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 84px 0 30px;
+}
+
+.ax-left,
+.ax-right {
+  width: 100%;
+  min-width: 0;
+}
+.ax-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+}
+
+.ax-eyebrow {
+  margin: 0 20px 12px;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--ax-accent);
+}
+.ax-eyebrow span {
+  margin-left: 0.9em;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: none;
+  color: color-mix(in srgb, var(--ax-ink) 72%, transparent);
+}
+
+/* ───────────────────────────── the five names ───────────────────────────── */
+
+/* Small screens: a rail of names. */
+.ax-apps {
+  display: flex;
+  gap: 8px;
+  padding: 2px 20px 6px;
+  justify-content: safe center;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 16px,
+    #000 calc(100% - 28px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 16px,
+    #000 calc(100% - 28px),
+    transparent 100%
+  );
+}
+.ax-apps::-webkit-scrollbar {
+  display: none;
+}
+.ax-app {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 9px 15px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--ax-ink) 22%, transparent);
+  background: color-mix(in srgb, var(--ax-base) 40%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  color: color-mix(in srgb, var(--ax-ink) 78%, transparent);
+  text-align: left;
+  scroll-snap-align: center;
+  cursor: pointer;
+  transition:
+    color 0.35s ease,
+    background-color 0.35s ease,
+    border-color 0.35s ease;
+}
+.ax-app[aria-selected="true"] {
+  color: var(--ax-base);
+  background: var(--ax-ink);
+  border-color: var(--ax-ink);
+}
+.ax-app:focus-visible,
+.ax-chapters button:focus-visible,
+.ax-ctl__btn:focus-visible,
+.ax-more:focus-visible {
+  outline: 2px solid var(--ax-accent);
+  outline-offset: 3px;
+}
+.ax-app__no {
+  font-family: var(--font-body);
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  opacity: 0.6;
+  font-variant-numeric: tabular-nums;
+}
+/* Only the selected name wears its app's own typeface (set inline). The others
+   stay in the site's: an app's fonts arrive with the app, so a name set in
+   them would change face the moment its demo had been opened once. */
+.ax-app:not([aria-selected="true"]) .ax-app__name {
+  font-family: var(--font-body) !important;
+}
+.ax-app__name {
+  font-size: 1.02rem;
+  font-weight: 500;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.ax-app__more {
+  display: none;
+}
+
+.ax-blurb {
+  margin: 0;
+  padding: 0 28px;
+  max-width: 30rem;
+  text-align: center;
+  font-size: 0.98rem;
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--ax-ink);
+  text-wrap: balance;
+  animation: axRise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.ax-blurb span {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--ax-accent);
+}
+@keyframes axRise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* ──────────────────────────────── device ────────────────────────────────── */
+
+.ax-device {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.ax-device__slot {
+  will-change: transform, opacity;
+}
+/* The phone stands on the scene rather than on a page: a deeper contact
+   shadow, tinted by the world, and a thin light edge. */
+.ax-device .vn-phone {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 0 0 1px rgba(8, 10, 14, 0.5),
+    0 60px 90px -40px color-mix(in srgb, var(--ax-base) 30%, rgba(0, 0, 0, 0.85)),
+    0 24px 40px -22px rgba(0, 0, 0, 0.5);
+}
+.ax[data-tone="light"] .ax-device .vn-phone {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 0 0 1px rgba(8, 10, 14, 0.4),
+    0 60px 80px -44px color-mix(in srgb, var(--ax-ink) 70%, transparent),
+    0 22px 36px -24px color-mix(in srgb, var(--ax-ink) 55%, transparent);
+}
+.ax-shell .vn-phone__glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    color-mix(in srgb, var(--app-ink, #000) 7%, transparent) 50%,
+    transparent 70%
+  );
+  background-size: 250% 100%;
+  animation: axShimmer 1.4s linear infinite;
+}
+@keyframes axShimmer {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -130% 0;
+  }
+}
+
+/* ─────────────────────────────── controls ───────────────────────────────── */
+
+.ax-ctl {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(100% - 32px);
+  padding: 5px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--ax-ink) 16%, transparent);
+  background: color-mix(in srgb, var(--ax-base) 58%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: 0 14px 30px -18px rgba(0, 0, 0, 0.45);
+}
+.ax-ctl__btn {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: var(--ax-ink);
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    transform 0.2s ease,
+    opacity 0.25s ease;
+}
+.ax-ctl__btn:hover {
+  background: color-mix(in srgb, var(--ax-ink) 14%, transparent);
+}
+.ax-ctl__btn:active {
+  transform: scale(0.92);
+}
+.ax-ctl__btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.ax-ctl__btn--main {
+  background: var(--ax-ink);
+  color: var(--ax-base);
+}
+.ax-ctl__btn--main:hover {
+  background: color-mix(in srgb, var(--ax-ink) 86%, var(--ax-accent));
+}
+.ax-ctl__btn svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+.ax-ctl__stroke {
+  fill: none !important;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ax-ctl__fill {
+  fill: currentColor;
+}
+.ax-ctl__status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  margin: 0;
+  padding: 0 10px 0 8px;
+  font-size: 0.78rem;
+  font-weight: 400;
+  line-height: 1.25;
+  color: color-mix(in srgb, var(--ax-ink) 88%, transparent);
+}
+.ax-ctl__status span {
+  animation: axRise 0.4s ease both;
+}
+.ax-ctl__status i {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ax-ink) 45%, transparent);
+  transition: background-color 0.3s ease;
+}
+.ax-ctl[data-status="playing"] .ax-ctl__status i,
+.ax-ctl[data-status="ended"] .ax-ctl__status i {
+  background: var(--ax-accent);
+  animation: axPulse 1.8s ease-out infinite;
+}
+.ax-ctl[data-status="user"] .ax-ctl__status i {
+  background: var(--ax-ink);
+}
+@keyframes axPulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--ax-accent) 60%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 9px transparent;
+  }
+}
+
+/* ─────────────────────────────── chapters ───────────────────────────────── */
+
+.ax-chapters__title {
+  display: none;
+}
+.ax-chapters ol {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 2px 20px 4px;
+  justify-content: safe center;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ax-chapters ol::-webkit-scrollbar {
+  display: none;
+}
+.ax-chapters li {
+  flex: none;
+}
+.ax-chapters button {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 9px 14px 12px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--ax-base) 46%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  color: color-mix(in srgb, var(--ax-ink) 70%, transparent);
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+.ax-chapters button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.ax-chapters li[data-state="on"] button,
+.ax-chapters button:not(:disabled):hover {
+  color: var(--ax-ink);
+}
+.ax-ch__no {
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ax-accent);
+}
+.ax-ch__label {
+  font-size: 0.86rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.ax-ch__bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: color-mix(in srgb, var(--ax-ink) 16%, transparent);
+}
+.ax-ch__bar i {
+  position: absolute;
+  inset: 0;
+  background: var(--ax-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.7s linear;
+}
+.ax-chapters li[data-state="done"] .ax-ch__bar i {
+  background: color-mix(in srgb, var(--ax-ink) 55%, transparent);
+  transition-duration: 0.3s;
+}
+.ax-chapters li[data-state="todo"] .ax-ch__bar i {
+  transition-duration: 0s;
+}
+
+.ax-more {
+  display: none;
+}
+
+/* ───────────────────────── wide screens: the stage ──────────────────────── */
+
+@media (min-width: 1024px) {
+  .ax {
+    height: 100svh;
+    min-height: 660px;
+    max-height: 1100px;
+  }
+  .ax-stage {
+    height: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: clamp(28px, 4.5vw, 84px);
+    padding: 96px clamp(24px, 4vw, 72px) 28px;
+  }
+  .ax-left {
+    justify-self: end;
+    max-width: 26rem;
+  }
+  .ax-right {
+    justify-self: start;
+    max-width: 19rem;
+  }
+
+  /* Each column of text stands on its own patch of frosted ground: the picture
+     behind it is blurred and tinted with the world's colour, and the patch has
+     no edge. A veil alone was enough for the first, calm backdrops; the ones
+     that followed have something going on in every corner. */
+  .ax-left,
+  .ax-right {
+    position: relative;
+  }
+  .ax-left::before,
+  .ax-right::before {
+    content: "";
+    position: absolute;
+    inset: -120px -84px;
+    z-index: -1;
+    pointer-events: none;
+    background: color-mix(in srgb, var(--ax-base) var(--ax-veil), transparent);
+    -webkit-backdrop-filter: blur(26px) saturate(115%);
+    backdrop-filter: blur(26px) saturate(115%);
+    -webkit-mask-image: radial-gradient(closest-side, #000 60%, transparent 100%);
+    mask-image: radial-gradient(closest-side, #000 60%, transparent 100%);
+  }
+  .ax-blurb {
+    display: none;
+  }
+  .ax-ctl {
+    max-width: none;
+  }
+  .ax-ctl__status {
+    white-space: nowrap;
+  }
+  .ax[data-tone="dark"] .ax-left,
+  .ax[data-tone="dark"] .ax-right {
+    text-shadow: 0 1px 14px color-mix(in srgb, var(--ax-base) 80%, transparent);
+  }
+
+  .ax-eyebrow {
+    margin: 0 0 26px;
+    text-align: left;
+  }
+  .ax-eyebrow span {
+    display: block;
+    margin: 8px 0 0;
+    font-size: 0.9rem;
+    letter-spacing: 0.01em;
+  }
+
+  /* The names become the page's typography: a list where the selected one
+     opens up. */
+  .ax-apps {
+    justify-content: flex-start;
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+    overflow: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .ax-app {
+    position: relative;
+    gap: 16px;
+    padding: 9px 0 9px 18px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    color: color-mix(in srgb, var(--ax-ink) 66%, transparent);
+  }
+  .ax-app::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 10px;
+    bottom: 10px;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--ax-accent);
+    transform: scaleY(0);
+    transform-origin: top;
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ax-app:hover {
+    color: color-mix(in srgb, var(--ax-ink) 88%, transparent);
+  }
+  .ax-app[aria-selected="true"] {
+    color: var(--ax-ink);
+    background: none;
+  }
+  .ax-app[aria-selected="true"]::before {
+    transform: scaleY(1);
+  }
+  .ax-app__no {
+    width: 1.4rem;
+    font-size: 0.66rem;
+    color: var(--ax-accent);
+    opacity: 1;
+  }
+  .ax-app__body {
+    display: block;
+    min-width: 0;
+  }
+  .ax-app__name {
+    display: block;
+    font-size: 1.32rem;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: normal;
+    transform-origin: left center;
+    transition: font-size 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ax-app[aria-selected="true"] .ax-app__name {
+    font-size: clamp(2.1rem, 3.1vw, 3rem);
+    line-height: 1.04;
+    letter-spacing: -0.01em;
+  }
+  .ax-app__more {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.3s ease;
+  }
+  .ax-app__more > span {
+    display: block;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .ax-app[aria-selected="true"] .ax-app__more {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transition-delay: 0s, 0.18s;
+  }
+  .ax-app__cat {
+    display: block;
+    padding-top: 12px;
+    font-family: var(--font-body);
+    font-size: 0.66rem;
+    font-weight: 500;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: var(--ax-accent);
+  }
+  .ax-app__tag {
+    display: block;
+    max-width: 21rem;
+    padding: 7px 0 10px;
+    font-family: var(--font-body);
+    font-size: 1.02rem;
+    font-weight: 400;
+    line-height: 1.5;
+    color: color-mix(in srgb, var(--ax-ink) 90%, transparent);
+  }
+
+  /* Chapters: a column beside the phone. */
+  .ax-chapters__title {
+    display: block;
+    margin-bottom: 14px;
+    font-size: 0.66rem;
+    font-weight: 500;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--ax-accent);
+  }
+  .ax-chapters ol {
+    justify-content: flex-start;
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+    overflow: visible;
+  }
+  .ax-chapters button {
+    width: 100%;
+    gap: 14px;
+    padding: 13px 0 14px;
+    border-radius: 0;
+    overflow: visible;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    color: color-mix(in srgb, var(--ax-ink) 62%, transparent);
+  }
+  .ax-ch__no {
+    width: 1.3rem;
+    font-size: 0.66rem;
+  }
+  .ax-ch__label {
+    font-size: 1rem;
+    white-space: normal;
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ax-chapters button:not(:disabled):hover .ax-ch__label {
+    transform: translateX(4px);
+  }
+  .ax-ch__bar {
+    height: 1px;
+    background: color-mix(in srgb, var(--ax-ink) 20%, transparent);
+  }
+  .ax-ch__bar i {
+    inset: -0.5px 0;
+  }
+
+  .ax-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 26px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--ax-ink) 80%, transparent);
+    transition: color 0.3s ease;
+  }
+  .ax-more:hover {
+    color: var(--ax-ink);
+  }
+  .ax-more svg {
+    width: 12px;
+    height: 12px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.3s ease;
+  }
+  .ax-more:hover svg {
+    transform: translateY(3px);
+  }
+}
+
+/* Between the phone layout and the full stage the status line is the first
+   thing to go: the buttons say the same. */
+@media (max-width: 420px) {
+  .ax-ctl__status {
+    font-size: 0.72rem;
+  }
+}
+
+/* ───────────────────────── under the fold: the story ────────────────────── */
+
+.ax-story__in {
+  animation: axRise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.ax-feats {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgba(28, 40, 53, 0.14);
+}
+.ax-feats li {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid rgba(28, 40, 53, 0.14);
+  font-size: 1.02rem;
+  font-weight: 400;
+  color: var(--color-navy);
+}
+.ax-feats li::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  translate: 0 -2px;
+  border-radius: 50%;
+  background: var(--vn-accent);
+}
+.ax-worth {
+  display: grid;
+  gap: 1.6rem;
+  margin: 0;
+}
+.ax-worth dt {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-navy);
+}
+.ax-worth dd {
+  margin: 0.35rem 0 0;
+  max-width: 30rem;
+  line-height: 1.6;
+  color: rgba(28, 40, 53, 0.78);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ax,
+  .ax-bg__layer,
+  .ax-app__name,
+  .ax-app__more {
+    transition: none;
+  }
+  .ax-bg__layer img,
+  .ax-blurb,
+  .ax-story__in,
+  .ax-ctl__status span,
+  .ax-ctl__status i,
+  .ax-shell .vn-phone__glass::before {
+    animation: none !important;
+  }
+  .ax-bg__layer {
+    transform: none;
+  }
+}
+
+/* ───────────────────── arriving from a hero phone ─────────────────────────
+   lib/handoff.ts brings the visitor here under a cover and Showcase.tsx marks
+   the stage with data-arrive while the second half plays. The phone is the
+   handoff's business; these rules bring in everything around it.
+
+     pull  the page is pulled back out of the phone's screen, so the phone is
+           above everything until it has come down to its place;
+     stay  the phone is already standing there, and the page settles in
+           around it;
+     calm  reduced motion: one fade, handled by the cover alone. */
+
+.ax-shell__plate {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ax[data-arrive="hold"] .ax-left,
+.ax[data-arrive="hold"] .ax-right,
+.ax[data-arrive="hold"] .ax-ctl,
+.ax[data-arrive="hold"] .ax-blurb {
+  opacity: 0;
+}
+.ax[data-arrive="pull"] .ax-center {
+  position: relative;
+  z-index: 3;
+}
+.ax[data-arrive="pull"] .ax-device {
+  will-change: transform, filter;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ax[data-arrive="pull"] .ax-left,
+  .ax[data-arrive="pull"] .ax-right,
+  .ax[data-arrive="pull"] .ax-ctl,
+  .ax[data-arrive="pull"] .ax-blurb,
+  .ax[data-arrive="stay"] .ax-left,
+  .ax[data-arrive="stay"] .ax-right,
+  .ax[data-arrive="stay"] .ax-ctl,
+  .ax[data-arrive="stay"] .ax-blurb {
+    animation: axArrive 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .ax[data-arrive="pull"] .ax-left,
+  .ax[data-arrive="pull"] .ax-blurb {
+    animation-delay: 0.34s;
+  }
+  .ax[data-arrive="pull"] .ax-right {
+    animation-delay: 0.42s;
+  }
+  .ax[data-arrive="pull"] .ax-ctl {
+    animation-delay: 0.5s;
+  }
+  .ax[data-arrive="stay"] .ax-left,
+  .ax[data-arrive="stay"] .ax-blurb {
+    animation-delay: 0.06s;
+  }
+  .ax[data-arrive="stay"] .ax-right {
+    animation-delay: 0.14s;
+  }
+  .ax[data-arrive="stay"] .ax-ctl {
+    animation-delay: 0.22s;
+  }
+}
+@keyframes axArrive {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+/* ───────────────────────── the phone as a 3D model ────────────────────────
+   device/LiveShell3D.tsx draws the real model on a canvas over the phone, with
+   a hole where the screen is. The CSS phone stays underneath: it is the
+   fallback, its shadow is the model's shadow, and its glass is what shows
+   through the hole. .ax-tilt is the wrapper LiveShell3D turns with the model. */
+
+.ax-tilt {
+  position: relative;
+}
+.ax-shell3d {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  translate: -50% -50%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.ax-device[data-shell="3d"] .ax-shell3d {
+  opacity: 1;
+}
+/* Something dark behind the hole while one app's glass fades into the next. */
+.ax-device[data-shell="3d"]::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--ax-gw) - 8px);
+  height: calc(var(--ax-gw) * 2.1641 - 8px);
+  translate: -50% -50%;
+  border-radius: calc(var(--ax-gw) * 0.1);
+  background: #05070a;
+}
+.ax-device__slot {
+  position: relative;
+}
+
+/* The still, lingering over the live app just after an arrival. */
+.ax-handover {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--ax-gw);
+  height: calc(var(--ax-gw) * 2.1641);
+  max-width: none;
+  translate: -50% -50%;
+  border-radius: calc(var(--ax-gw) * 0.108);
+  pointer-events: none;
+  animation: axHandover 0.5s ease 0.12s both;
+}
+@keyframes axHandover {
+  to {
+    opacity: 0;
+  }
+}

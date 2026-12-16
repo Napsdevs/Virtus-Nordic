@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, type Ref } from "react";
 import { useLoader } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
@@ -87,6 +87,7 @@ export function PhoneModel({
   fit = DEFAULT_FIT,
   flattenZ = 1,
   envIntensity = 1.25,
+  screenRef,
 }: {
   screenTexture: string;
   finish?: Finish;
@@ -95,6 +96,8 @@ export function PhoneModel({
   flattenZ?: number;
   /** Scene-lighting property, the one thing we set on the model's materials. */
   envIntensity?: number;
+  /** The screen mesh, for whoever needs to know where the glass is. */
+  screenRef?: Ref<THREE.Mesh>;
 }) {
   const { scene, size, centre, frontZ } = usePhoneAsset(finish);
   const map = useLoader(THREE.TextureLoader, screenTexture);
@@ -146,7 +149,7 @@ export function PhoneModel({
         <primitive object={body} />
       </group>
 
-      <mesh geometry={screenGeo} position={[centre.x, centre.y + fit.screenY * size.y, screenZ]}>
+      <mesh ref={screenRef} geometry={screenGeo} position={[centre.x, centre.y + fit.screenY * size.y, screenZ]}>
         <meshBasicMaterial map={map} toneMapped={false} />
       </mesh>
 
