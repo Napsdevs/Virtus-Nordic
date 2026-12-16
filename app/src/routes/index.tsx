@@ -302,10 +302,10 @@ export function Index() {
           </Reveal>
           <div>
             <Reveal delay={0.1}>
-              <p className="text-navy/80 leading-relaxed">{t.intro.p1}</p>
+              <p className="text-navy/85 leading-relaxed">{t.intro.p1}</p>
             </Reveal>
             <Reveal delay={0.22}>
-              <p className="mt-5 text-navy/80 leading-relaxed">{t.intro.p2}</p>
+              <p className="mt-5 text-navy/85 leading-relaxed">{t.intro.p2}</p>
             </Reveal>
           </div>
         </div>
@@ -321,7 +321,7 @@ export function Index() {
             </h2>
           </Reveal>
           <Reveal delay={0.15}>
-            <p className="text-navy/75 leading-relaxed">{t.servicesTeaser.sub}</p>
+            <p className="text-navy/85 leading-relaxed">{t.servicesTeaser.sub}</p>
           </Reveal>
         </div>
 
@@ -339,7 +339,7 @@ export function Index() {
                   return <Icon className="h-11 w-11" />;
                 })()}
                 <h3 className="mt-5 font-display text-xl font-semibold text-navy">{item.title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-navy/70">{item.teaser}</p>
+                <p className="mt-3 text-base leading-relaxed text-navy/80">{item.teaser}</p>
               </Link>
             </Reveal>
           ))}
@@ -371,7 +371,7 @@ export function Index() {
           <h2 className="font-display text-4xl font-semibold leading-tight text-navy md:text-5xl">
             {t.ctaBand.headline}
           </h2>
-          <p className="mx-auto mt-4 max-w-xl text-navy/75">{t.ctaBand.sub}</p>
+          <p className="mx-auto mt-4 max-w-xl text-navy/85">{t.ctaBand.sub}</p>
           <div className="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row">
             <button type="button" onClick={booking.open} className="btn btn-fill">
               {t.ctaBand.book}

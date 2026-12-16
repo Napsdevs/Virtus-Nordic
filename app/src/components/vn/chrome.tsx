@@ -76,7 +76,7 @@ export function Nav() {
       >
         DA
       </Link>
-      <span className="lang-sep text-[0.7rem] text-navy/30">·</span>
+      <span className="lang-sep text-[0.78rem] text-navy/30">·</span>
       <Link
         to={counterpartPath(pathname, "en")}
         className="lang-btn"
@@ -220,9 +220,9 @@ export function Footer() {
               loading="lazy"
               className="block h-auto w-[220px]"
             />
-            <p className="mt-3 max-w-xs text-sm text-navy/60">{t.footer.tagline}</p>
+            <p className="mt-3 max-w-xs text-base text-navy/75">{t.footer.tagline}</p>
           </div>
-          <div className="text-sm text-navy/70">
+          <div className="text-base text-navy/80">
             <p>
               <a
                 href={`mailto:${CONTACT.EMAIL}`}
@@ -240,7 +240,7 @@ export function Footer() {
           </div>
         </div>
         <hr className="hairline my-7" />
-        <p className="text-xs tracking-[0.14em] text-navy/50">
+        <p className="text-sm tracking-[0.14em] text-navy/75">
           © {new Date().getFullYear()} Virtus Nordic · {t.footer.rights} ·{" "}
           {/* Licence obligation for the hero's device model — must stay visible.
               rel="noopener" because target="_blank" otherwise hands the opened
@@ -250,7 +250,7 @@ export function Footer() {
             href="https://www.meshy.ai"
             target="_blank"
             rel="noopener noreferrer"
-            className="underline decoration-navy/25 underline-offset-4 hover:text-navy/80"
+            className="underline decoration-navy/25 underline-offset-4 hover:text-navy/85"
           >
             Meshy
           </a>

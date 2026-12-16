@@ -41,6 +41,21 @@ body {
   overflow-x: hidden;
 }
 
+/* ---------- reading type ----------
+   The site's own pages (not the full-screen demos) read at 17px, 18px on wider
+   screens, in Jost 400 rather than its hairline 300: on cream, 300 at 16px was
+   tiring to read. Rem-sized text is unaffected; the class utilities in the
+   pages were raised a step alongside this. The phone mockups reset to the old
+   values so the app screens inside them stay pixel-identical. */
+.vn-site, .nav-shell, footer, .modal-card {
+  font-weight: 400;
+}
+.vn-site, footer { font-size: 1.0625rem; }
+@media (min-width: 768px) { .vn-site, footer { font-size: 1.125rem; } }
+.vn-site .vn-phone { font-size: 1rem; font-weight: 300; }
+/* The process aurora is being reworked separately; it keeps its own type. */
+.vn-site .aurora { font-size: 1rem; font-weight: 300; }
+
 ::selection { background: color-mix(in srgb, var(--vn-accent) 28%, transparent); }
 
 @layer base { h1, h2, h3, .font-display { font-family: var(--font-display); } }
@@ -64,7 +79,7 @@ body {
   gap: 0.5rem;
   font-family: var(--font-body);
   font-weight: 400;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   padding: 0.95rem 2.1rem;
@@ -85,7 +100,7 @@ body {
 .btn-fill:hover { background: var(--vn-accent); border-color: var(--vn-accent); transform: translateY(-2px); box-shadow: 0 14px 30px -14px color-mix(in srgb, var(--vn-accent) 55%, transparent), 0 3px 8px -4px rgba(28, 40, 53, 0.25); }
 .btn-outline { background: transparent; color: var(--color-navy); }
 .btn-outline:hover { background: var(--color-navy); color: var(--color-cream); transform: translateY(-2px); box-shadow: 0 14px 30px -16px rgba(28, 40, 53, 0.5); }
-.btn-sm { padding: 0.6rem 1.35rem; font-size: 0.72rem; }
+.btn-sm { padding: 0.6rem 1.35rem; font-size: 0.8rem; }
 
 .field {
   width: 100%;
@@ -93,12 +108,12 @@ body {
   border: 1px solid rgba(28, 40, 53, 0.25);
   padding: 0.85rem 1rem;
   font-family: var(--font-body);
-  font-weight: 300;
-  font-size: 0.95rem;
+  font-weight: 400;
+  font-size: 1.0625rem;
   color: var(--color-navy);
   transition: border-color 0.3s ease, background-color 0.3s ease;
 }
-.field::placeholder { color: rgba(28, 40, 53, 0.45); }
+.field::placeholder { color: rgba(28, 40, 53, 0.55); }
 .field:focus { border-color: var(--vn-accent); background: rgba(255, 255, 255, 0.6); outline: none; }
 
 /* The paper grain (.paper::before) is a fixed, z-1 pseudo-element; the footer
@@ -245,10 +260,10 @@ footer { position: relative; z-index: 10; }
 .form-label {
   display: block;
   margin-bottom: 0.35rem;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: rgba(28, 40, 53, 0.6);
+  color: rgba(28, 40, 53, 0.75);
 }
 .hp-field {
   position: absolute;
@@ -265,8 +280,8 @@ footer { position: relative; z-index: 10; }
 
 .label-eyebrow {
   display: inline-block;
-  font-size: 0.72rem;
-  font-weight: 400;
+  font-size: 0.8rem;
+  font-weight: 500;
   letter-spacing: 0.32em;
   text-transform: uppercase;
   color: var(--vn-accent);
@@ -383,7 +398,7 @@ html:not(.js) .ink-art { opacity: 1; }
 .nav-logo[data-tone="light"] { position: absolute; inset: 0; opacity: 0; }
 .nav-link {
   position: relative;
-  font-size: 0.78rem;
+  font-size: 0.84rem;
   font-weight: 400;
   letter-spacing: 0.22em;
   text-transform: uppercase;
@@ -404,10 +419,10 @@ html:not(.js) .ink-art { opacity: 1; }
 .nav-link { transition: color 0.3s cubic-bezier(0.32, 0.72, 0, 1); }
 
 .lang-btn {
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   letter-spacing: 0.14em;
   padding: 0.2rem 0.45rem;
-  color: rgba(28, 40, 53, 0.5);
+  color: rgba(28, 40, 53, 0.65);
   transition: color 0.3s ease;
 }
 .lang-btn[data-on="true"] { color: var(--color-navy); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--color-teal-2); }
@@ -578,15 +593,15 @@ html:not(.js) .ink-art { opacity: 1; }
 }
 .svc-flow-n {
   font-family: var(--font-display);
-  font-size: 0.78rem;
+  font-size: 0.85rem;
   font-weight: 600;
   letter-spacing: 0.12em;
   color: var(--vn-accent);
 }
 .svc-flow-t {
-  font-size: 0.9rem;
+  font-size: 1rem;
   line-height: 1.55;
-  color: rgba(28, 40, 53, 0.8);
+  color: rgba(28, 40, 53, 0.85);
 }
 
 /* ---------- scroll film ---------- */

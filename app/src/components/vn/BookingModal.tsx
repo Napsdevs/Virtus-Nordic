@@ -100,7 +100,7 @@ function BookingModal({ onClose }: { onClose: () => void }) {
         {state === "done" ? (
           <div className="py-10 text-center">
             <h3 className="font-display text-3xl font-semibold text-navy">{b.successTitle}</h3>
-            <p className="mx-auto mt-3 max-w-sm text-sm text-navy/70">{b.successBody}</p>
+            <p className="mx-auto mt-3 max-w-sm text-base text-navy/80">{b.successBody}</p>
             <button type="button" className="btn btn-outline mt-8" onClick={onClose}>
               {b.close}
             </button>
@@ -108,7 +108,7 @@ function BookingModal({ onClose }: { onClose: () => void }) {
         ) : (
           <>
             <h3 className="font-display text-3xl font-semibold text-navy">{b.title}</h3>
-            <p className="mt-2 text-sm text-navy/70">{b.intro}</p>
+            <p className="mt-2 text-base text-navy/80">{b.intro}</p>
 
             <form onSubmit={onSubmit} className="mt-6 space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
@@ -169,7 +169,7 @@ function BookingModal({ onClose }: { onClose: () => void }) {
                 aria-hidden="true"
               />
 
-              {state === "error" ? <p className="text-sm text-red-800/80">{b.error}</p> : null}
+              {state === "error" ? <p className="text-base text-red-800/80">{b.error}</p> : null}
 
               <button type="submit" className="btn btn-fill w-full sm:w-auto" disabled={state === "sending"}>
                 {state === "sending" ? b.sending : b.submit}

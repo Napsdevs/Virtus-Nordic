@@ -45,10 +45,10 @@ export function Contact() {
             <h1 className="font-display text-4xl font-semibold leading-tight text-navy md:text-6xl">
               {t.contact.headline}
             </h1>
-            <p className="mt-6 max-w-md leading-relaxed text-navy/75">{t.contact.sub}</p>
+            <p className="mt-6 max-w-md leading-relaxed text-navy/85">{t.contact.sub}</p>
           </Reveal>
 
-          <Reveal delay={0.15} className="mt-10 space-y-5 text-navy/80">
+          <Reveal delay={0.15} className="mt-10 space-y-5 text-navy/85">
             <div>
               <span className="label-eyebrow">{t.contact.emailLabel}</span>
               <p className="mt-1">
@@ -84,7 +84,7 @@ export function Contact() {
               className="founder-photo"
             />
             <p className="mt-4 font-display text-lg font-medium text-navy">{t.contact.founderName}</p>
-            <p className="text-sm uppercase tracking-[0.2em] text-teal-1">{t.contact.founderRole}</p>
+            <p className="text-base uppercase tracking-[0.2em] text-teal-1">{t.contact.founderRole}</p>
           </Reveal>
         </div>
 
@@ -92,11 +92,11 @@ export function Contact() {
           <form onSubmit={onSubmit} className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block">
-                <span className="mb-1 block text-xs uppercase tracking-[0.2em] text-navy/60">{t.contact.form.name}</span>
+                <span className="mb-1 block text-sm uppercase tracking-[0.2em] text-navy/75">{t.contact.form.name}</span>
                 <input required className="field" value={form.name} onChange={update("name")} autoComplete="name" />
               </label>
               <label className="block">
-                <span className="mb-1 block text-xs uppercase tracking-[0.2em] text-navy/60">
+                <span className="mb-1 block text-sm uppercase tracking-[0.2em] text-navy/75">
                   {t.contact.form.company}
                 </span>
                 <input className="field" value={form.company} onChange={update("company")} autoComplete="organization" />
@@ -104,7 +104,7 @@ export function Contact() {
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block">
-                <span className="mb-1 block text-xs uppercase tracking-[0.2em] text-navy/60">{t.contact.form.email}</span>
+                <span className="mb-1 block text-sm uppercase tracking-[0.2em] text-navy/75">{t.contact.form.email}</span>
                 <input
                   type="email"
                   required
@@ -115,19 +115,19 @@ export function Contact() {
                 />
               </label>
               <label className="block">
-                <span className="mb-1 block text-xs uppercase tracking-[0.2em] text-navy/60">{t.contact.form.phone}</span>
+                <span className="mb-1 block text-sm uppercase tracking-[0.2em] text-navy/75">{t.contact.form.phone}</span>
                 <input type="tel" className="field" value={form.phone} onChange={update("phone")} autoComplete="tel" />
               </label>
             </div>
             <label className="block">
-              <span className="mb-1 block text-xs uppercase tracking-[0.2em] text-navy/60">{t.contact.form.message}</span>
+              <span className="mb-1 block text-sm uppercase tracking-[0.2em] text-navy/75">{t.contact.form.message}</span>
               <textarea required rows={6} className="field resize-y" value={form.message} onChange={update("message")} />
             </label>
             <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
               <button type="submit" className="btn btn-fill">
                 {t.contact.form.send}
               </button>
-              <p className="text-xs text-navy/50">{t.contact.form.note}</p>
+              <p className="text-sm text-navy/75">{t.contact.form.note}</p>
             </div>
           </form>
         </Reveal>
