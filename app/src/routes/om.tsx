@@ -34,10 +34,10 @@ export function About() {
               </h1>
             </Reveal>
             <Reveal delay={0.15}>
-              <p className="mt-8 max-w-2xl text-lg leading-relaxed text-navy/80">{t.about.p1}</p>
+              <p className="mt-8 max-w-2xl text-lg leading-relaxed text-navy/85">{t.about.p1}</p>
             </Reveal>
             <Reveal delay={0.25}>
-              <p className="mt-5 max-w-2xl leading-relaxed text-navy/75">{t.about.p2}</p>
+              <p className="mt-5 max-w-2xl leading-relaxed text-navy/85">{t.about.p2}</p>
             </Reveal>
           </div>
           <Reveal delay={0.2}>
@@ -56,7 +56,7 @@ export function About() {
                 <span className="block font-display text-lg font-medium leading-tight text-navy">
                   {t.contact.founderName}
                 </span>
-                <span className="mt-1 block text-[0.68rem] uppercase tracking-[0.22em] text-navy/60">
+                <span className="mt-1 block text-[0.78rem] uppercase tracking-[0.22em] text-navy/75">
                   {t.contact.founderRole} · {t.contact.based}
                 </span>
               </figcaption>
@@ -75,7 +75,7 @@ export function About() {
           </blockquote>
         </Reveal>
         <Reveal delay={0.15}>
-          <p className="mt-8 max-w-2xl leading-relaxed text-navy/75">{t.about.p3}</p>
+          <p className="mt-8 max-w-2xl leading-relaxed text-navy/85">{t.about.p3}</p>
         </Reveal>
       </section>
 
@@ -84,7 +84,7 @@ export function About() {
       <section className="mx-auto max-w-4xl px-5 py-14 pb-24 md:px-8 md:py-20">
         <Reveal>
           <span className="label-eyebrow">{t.about.localLabel}</span>
-          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-navy/80">{t.about.p4}</p>
+          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-navy/85">{t.about.p4}</p>
         </Reveal>
       </section>
     </div>

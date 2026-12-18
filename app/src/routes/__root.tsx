@@ -187,7 +187,7 @@ function NotFoundComponent() {
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center px-6 text-center">
       <p className="font-display text-7xl font-semibold text-navy">404</p>
-      <p className="mt-3 max-w-sm text-navy/70">
+      <p className="mt-3 max-w-sm text-navy/80">
         Siden findes ikke — eller er flyttet. / This page doesn't exist or has moved.
       </p>
       <Link to="/" className="btn btn-fill mt-8">
@@ -207,7 +207,7 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center px-6 text-center">
       <h1 className="font-display text-4xl font-semibold text-navy">Noget gik galt</h1>
-      <p className="mt-3 max-w-sm text-navy/70">
+      <p className="mt-3 max-w-sm text-navy/80">
         Siden kunne ikke indlæses. Prøv igen, eller gå tilbage til forsiden.
       </p>
       <div className="mt-8 flex flex-wrap justify-center gap-3">
@@ -336,7 +336,7 @@ function RootComponent() {
         {/* The pigment scopes to the page's own content and its footer. The nav
             is deliberately left out: it is persistent chrome, and holding it
             still is what makes the shift between pages legible. */}
-        <main className="relative z-10" {...accentProps(accent)}>
+        <main className={`relative z-10 ${isDemo ? "" : "vn-site"}`} {...accentProps(accent)}>
           <Outlet />
         </main>
         {!isDemo && <Footer />}

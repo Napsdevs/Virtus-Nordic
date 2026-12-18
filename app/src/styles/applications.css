@@ -1797,11 +1797,11 @@
   position: relative;
   padding: 0.35rem 0 0.6rem;
   font-family: var(--font-body);
-  font-size: 0.8rem;
+  font-size: 0.84rem;
   font-weight: 400;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(28, 40, 53, 0.68);
+  color: rgba(28, 40, 53, 0.78);
   transition: color 0.35s cubic-bezier(0.32, 0.72, 0, 1);
 }
 .vn-app-tab::after {
@@ -1925,9 +1925,9 @@
 }
 .vn-app-value dd {
   margin: 0.35rem 0 0;
-  font-size: 0.88rem;
+  font-size: 1rem;
   line-height: 1.55;
-  color: rgba(28, 40, 53, 0.72);
+  color: rgba(28, 40, 53, 0.82);
 }
 
 .vn-app-more {

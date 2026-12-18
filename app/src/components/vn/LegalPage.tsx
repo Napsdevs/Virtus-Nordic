@@ -69,7 +69,7 @@ export function LegalPage({ sections }: { sections: LegalSection[] }) {
             );
           case "updated":
             return (
-              <p key={i} className="mt-3 font-display italic text-navy/60">
+              <p key={i} className="mt-3 font-display italic text-navy/75">
                 {s.text}
               </p>
             );
@@ -84,13 +84,13 @@ export function LegalPage({ sections }: { sections: LegalSection[] }) {
             );
           case "p":
             return (
-              <p key={i} className="mt-4 leading-relaxed text-navy/80">
+              <p key={i} className="mt-4 leading-relaxed text-navy/85">
                 {inline(s.text)}
               </p>
             );
           case "ul":
             return (
-              <ul key={i} className="mt-4 list-disc space-y-2 pl-6 leading-relaxed text-navy/80">
+              <ul key={i} className="mt-4 list-disc space-y-2 pl-6 leading-relaxed text-navy/85">
                 {s.items.map((item, j) => (
                   <li key={j}>{inline(item)}</li>
                 ))}

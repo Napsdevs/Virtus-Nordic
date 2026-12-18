@@ -26,7 +26,7 @@ export function Anything() {
           <h2 className="mt-3 font-display text-4xl font-semibold leading-tight text-navy md:text-5xl">
             {a.headline}
           </h2>
-          <p className="mt-5 max-w-md leading-relaxed text-navy/75">{a.sub}</p>
+          <p className="mt-5 max-w-md leading-relaxed text-navy/85">{a.sub}</p>
           <p className="mt-8 font-display text-xl font-medium italic text-navy">{a.ask}</p>
           <Link to={pathFor("contact", lang)} className="btn btn-outline mt-5">
             {a.cta}

@@ -61,7 +61,7 @@ export function Services() {
                   <div className="flex items-start gap-5">
                     {(() => { const Icon = SERVICE_ICONS[i % SERVICE_ICONS.length]; return <Icon className="h-12 w-12 shrink-0" />; })()}
                     <div>
-                      <span className="font-display text-sm font-semibold tracking-[0.25em] text-teal-1">
+                      <span className="font-display text-base font-semibold tracking-[0.25em] text-teal-1">
                         {String(i + 1).padStart(2, "0")}
                       </span>
                       <h2 className="mt-1 font-display text-3xl font-semibold leading-tight text-navy md:text-4xl">
@@ -72,7 +72,7 @@ export function Services() {
                 </div>
                 <div className="md:[direction:ltr]">
                   {item.paras.map((p, j) => (
-                    <p key={j} className={`leading-relaxed text-navy/80 ${j > 0 ? "mt-5" : ""}`}>
+                    <p key={j} className={`leading-relaxed text-navy/85 ${j > 0 ? "mt-5" : ""}`}>
                       {p}
                     </p>
                   ))}
@@ -84,7 +84,7 @@ export function Services() {
                     <span className="font-display text-2xl font-semibold text-navy">
                       {item.priceFrom}
                     </span>
-                    <span className="mt-1 block text-sm leading-relaxed text-navy/60">
+                    <span className="mt-1 block text-base leading-relaxed text-navy/75">
                       {item.priceNote}
                     </span>
                   </p>
@@ -101,8 +101,8 @@ export function Services() {
                         <h3 className="mt-2 font-display text-xl font-semibold leading-snug text-navy md:text-2xl">
                           {pick(ex.title, lang)}
                         </h3>
-                        <p className="mt-1 text-sm italic text-navy/55">{pick(ex.who, lang)}</p>
-                        <p className="mt-4 text-sm leading-relaxed text-navy/80">
+                        <p className="mt-1 text-base italic text-navy/75">{pick(ex.who, lang)}</p>
+                        <p className="mt-4 text-base leading-relaxed text-navy/85">
                           {pick(ex.problem, lang)}
                         </p>
                         <ol className="svc-flow mt-5">
@@ -117,7 +117,7 @@ export function Services() {
                           <span className="block font-display text-base font-semibold text-teal-1">
                             {pick(ex.effect, lang)}
                           </span>
-                          <span className="mt-1 block text-xs leading-relaxed text-navy/50">
+                          <span className="mt-1 block text-sm leading-relaxed text-navy/75">
                             {pick(ex.effectNote, lang)}
                           </span>
                         </p>
