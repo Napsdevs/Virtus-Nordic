@@ -498,6 +498,13 @@ html:not(.js) .ink-art { opacity: 1; }
   position: absolute; left: 0; top: -22vh; width: 100%; height: calc(100% + 42vh);
   display: block; pointer-events: none;
 }
+/* The filmed aurora (wide screens): hidden until all its frames have loaded,
+   then it fades in over the photo backdrop and the drawn curtain steps aside. */
+.aurora-film {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  display: none; pointer-events: none; opacity: 0; transition: opacity 0.8s ease;
+}
+.aurora[data-film] .aurora-film { opacity: 1; }
 .aurora-ghost { display: none; }
 .aurora-inner { position: relative; z-index: 2; max-width: 72rem; margin: 0 auto; padding: 0 1.25rem; }
 .aurora-eyebrow {
@@ -552,6 +559,7 @@ html:not(.js) .ink-art { opacity: 1; }
   .aurora::after { height: 12vh; }
   .aurora-pin { position: sticky; top: 0; height: 100vh; overflow: hidden; background: var(--aurora-backdrop), var(--aurora-night); }
   .aurora-sky { top: 0; height: 100%; }
+  .aurora-film { display: block; }
   .aurora-inner {
     height: 100%; display: flex; flex-direction: column; justify-content: space-between;
     padding-top: 15vh; padding-bottom: 11vh;
