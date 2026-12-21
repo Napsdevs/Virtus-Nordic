@@ -130,6 +130,21 @@ function HeroDevices({
   // level changes under it, so it never has to stop mid-flight.
   const quality = useQuality();
   const still = quality === "min";
+  // The still hero comes two ways, for comparing: the ring's arrangement, or
+  // (`?hero=row`, remembered for the session; `?hero=ring` goes back) the five
+  // phones side by side.
+  const [lineup, setLineup] = useState(false);
+  useEffect(() => {
+    const asked = new URLSearchParams(window.location.search).get("hero");
+    let choice: string | null = asked === "row" || asked === "ring" ? asked : null;
+    try {
+      if (choice) window.sessionStorage.setItem("vn-hero", choice);
+      else choice = window.sessionStorage.getItem("vn-hero");
+    } catch {
+      /* ignore */
+    }
+    setLineup(choice === "row");
+  }, []);
   useIsoLayoutEffect(() => setOrbit(canRunOrbit() ? "true" : "false"), []);
 
   // The hero copy is held for the ring's cue (see HERO_CUE_AT in HeroOrbit).
@@ -160,8 +175,9 @@ function HeroDevices({
       {orbit === "true" && (
         <Suspense fallback={null}>
           <HeroOrbit
-            key={still ? "still" : "live"}
+            key={still ? (lineup ? "row" : "still") : "live"}
             still={still}
+            lineup={lineup}
             onSelect={onSelect}
             onIntent={onIntent}
             look={look}

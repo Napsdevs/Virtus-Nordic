@@ -51,6 +51,17 @@ const DEVICE_H = 149.6 * MM;
  *  phone the same height on screen (they are 2% narrower, at real proportions). */
 const NORMALISE = BODY_W / 0.9518;
 
+/**
+ * The row: the still hero's other arrangement. Five phones side by side, all
+ * showing their screens, each a click away from its demo.
+ *   gap  centre to centre, scene units (a phone is BODY_W wide);
+ *   z    how near the camera the row stands, as the ring measures depth;
+ *   bow  how far each step from the middle sets a phone back;
+ *   fan  how far each step from the middle turns a phone outward, radians;
+ *   dy   the row's height against the ring's centre.
+ */
+const LINEUP = { gap: 9.8, z: 30, bow: 1.6, fan: -0.16, dy: -1.6 };
+
 const FINISHES: Finish[] = ["graphite", "copper", "silver", "green", "navy"];
 
 /** Tuned in the lab (see /lab/orbit) and frozen here. */
@@ -778,7 +789,10 @@ function Device({
   transitRef,
   recedeRef,
   reduced,
+  lineup,
 }: {
+  /** Stand in a row facing the camera instead of on the ring (see LINEUP). */
+  lineup: boolean;
   index: number;
   screenTexture: string;
   /** Total degrees the lap has turned since the ring appeared. */
@@ -845,7 +859,12 @@ function Device({
     // reason.
     const w = reduced ? 1 : ORBIT.speed / speedRef.current;
     const aLin = u * 2 * Math.PI;
-    const a = aLin + (sampleEasing(easing, u) * 2 * Math.PI - aLin) * w;
+    // Lined up, a phone has no place on the lap: it faces the camera, fanned
+    // a few degrees away from the middle so the row reads as objects.
+    const row = index - (n - 1) / 2;
+    const a = lineup
+      ? row * LINEUP.fan
+      : aLin + (sampleEasing(easing, u) * 2 * Math.PI - aLin) * w;
 
     // The scroll lift: this phone's spring, pulled towards its share of the
     // rise. Near phones get the stiffer springs (depth runs from 0 at the back
@@ -899,9 +918,11 @@ function Device({
     // along it. Staging is a blend AWAY from a position that keeps advancing
     // underneath — which is what lets it land back in formation, in the right
     // place, however long it was held out.
-    const ox = Math.sin(a) * radius;
-    const oy = Math.sin(a) * radius * fit.rise + centreY + lift + bob * fit.k;
-    const oz = Math.cos(a) * radius;
+    const ox = lineup ? row * LINEUP.gap * fit.k : Math.sin(a) * radius;
+    const oy = lineup
+      ? centreY + LINEUP.dy * fit.k
+      : Math.sin(a) * radius * fit.rise + centreY + lift + bob * fit.k;
+    const oz = lineup ? LINEUP.z * fit.k - Math.abs(row) * LINEUP.bow * fit.k : Math.cos(a) * radius;
 
     // This device's crossing, 0 -> 1, timed to end at the exact moment its own
     // slot sweeps through the gate. Past its merge time it is 1 by definition —
@@ -1208,7 +1229,9 @@ function Ring({
   transitRef,
   reduced,
   still,
+  lineup,
 }: {
+  lineup: boolean;
   hits: { current: Hit[] };
   stagedRef: { current: number | null };
   transitRef: { current: Transit | null };
@@ -1304,6 +1327,7 @@ function Ring({
           transitRef={transitRef}
           recedeRef={recedeRef}
           reduced={reduced}
+          lineup={lineup}
         />
       ))}
     </>
@@ -1358,7 +1382,11 @@ export function HeroOrbit({
   onIntent,
   look = "aurora",
   still = false,
+  lineup = false,
 }: {
+  /** With `still`: the five phones side by side, every screen to the camera,
+   *  instead of the ring's arrangement. */
+  lineup?: boolean;
   /** Hold the ring still: the site's lowest quality level (lib/quality.ts).
    *  The same 3D phones, drawn once instead of sixty times a second. */
   still?: boolean;
@@ -1570,7 +1598,12 @@ export function HeroOrbit({
   };
 
   return (
-    <div className="vn-orbit" data-active={activeId ? "true" : "false"} ref={wrapRef}>
+    <div
+      className="vn-orbit"
+      data-active={activeId ? "true" : "false"}
+      data-row={still && lineup ? "true" : undefined}
+      ref={wrapRef}
+    >
       <Canvas
         frameloop={frameloop}
         dpr={dpr}
@@ -1606,6 +1639,7 @@ export function HeroOrbit({
             transitRef={transitRef}
             reduced={reduced}
             still={still}
+            lineup={still && lineup}
           />
         </Suspense>
       </Canvas>

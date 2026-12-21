@@ -783,3 +783,27 @@ html[data-quality="min"] .vn-hero-pin > .vn-hero {
 html[data-quality="min"] .vn-hero-pin > .vn-hero-pin-run {
   height: 0 !important;
 }
+/* The still ring is not left dead: the whole picture, buttons and all, rides
+   a slow swell. One transform on one layer, so it costs next to nothing. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-quality="min"] .vn-orbit {
+    animation: stillDrift 9s ease-in-out infinite alternate;
+  }
+}
+@keyframes stillDrift {
+  from { transform: translate3d(0, -7px, 0); }
+  to { transform: translate3d(0, 7px, 0); }
+}
+/* Lined up (`data-row`), every phone carries its category under it all the
+   time, and the line about it comes in when it is pointed at. */
+.vn-orbit[data-row="true"] .vn-orbit-label {
+  opacity: 1;
+  translate: -50% 0;
+}
+.vn-orbit[data-row="true"] .vn-orbit-label i {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.vn-orbit[data-row="true"] .vn-orbit-hit[data-active="true"] .vn-orbit-label i {
+  opacity: 1;
+}
