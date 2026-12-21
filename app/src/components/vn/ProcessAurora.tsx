@@ -92,6 +92,7 @@ export function ProcessAurora({
   const sectionRef = useRef<HTMLElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const ghostRef = useRef<HTMLDivElement | null>(null);
+  const listRef = useRef<HTMLOListElement | null>(null);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -168,7 +169,14 @@ export function ProcessAurora({
       });
       const along = (p: { x: number; y: number }) => (vertical ? p.y : p.x);
       const span = vertical ? H : W;
-      const start = along(pts[0]) - 90;
+      // Across a wide screen the ribbon spans the row of steps, with the same
+      // margin on both sides, so it sits centred on the content instead of
+      // starting at the first step and running off the right edge. On phones
+      // it keeps running down past the last step.
+      const lr = listRef.current?.getBoundingClientRect();
+      const margin = 90;
+      const start = vertical || !lr ? along(pts[0]) - margin : lr.left - cr.left - margin;
+      const stop = vertical || !lr ? span : Math.min(span, lr.right - cr.left + margin);
       const pinned = !vertical && sr.height > vh * 1.5;
 
       // The single source of truth: where the head of the aurora is.
@@ -181,7 +189,7 @@ export function ProcessAurora({
         const p = pinned
           ? -sr.top / Math.max(1, sr.height - vh)
           : (vh * 0.9 - sr.top) / Math.max(1, vh * 0.55 + sr.height * 0.5);
-        target = start + smooth(0.04, 0.9, Math.min(1, Math.max(0, p))) * (span + 140 - start);
+        target = start + smooth(0.04, 0.9, Math.min(1, Math.max(0, p))) * (stop + 140 - start);
       }
       head = reduced || Number.isNaN(head) ? target : head + (target - head) * 0.14;
 
@@ -217,7 +225,7 @@ export function ProcessAurora({
       ctx.globalCompositeOperation = "lighter";
       const base = vertical ? pts[0].x : pts[0].y;
       const reach = vertical ? Math.min(W * 0.8, 330) : Math.min(H, 900);
-      const end = Math.min(span, head);
+      const end = Math.min(stop, head);
       LAYERS.forEach((L, li) => {
         for (let s = Math.max(0, start); s < end; s += STRIP) {
           const wob =
@@ -238,6 +246,7 @@ export function ProcessAurora({
             (0.28 + 0.5 * fold + (vertical ? 0.12 : 0.35) * ray) *
             edge *
             smooth(0, 70, s - start) *
+            smooth(0, 70, stop - s) *
             flare *
             0.62;
           if (a <= 0.01) continue;
@@ -248,7 +257,7 @@ export function ProcessAurora({
       });
 
       // The flare at the head, and a pillar of light over each lit step.
-      if (!reduced && head > start && head < span + 60) {
+      if (!reduced && head > start && head < stop + 60) {
         const hw = Math.sin(head * LAYERS[0].k + t * LAYERS[0].sp) * LAYERS[0].amp;
         if (vertical) glow(base + hw, head, 90, "rgba(190,255,225,.9)", 0.8);
         else glow(head, base + hw, 130, "rgba(190,255,225,.9)", 0.8);
@@ -313,7 +322,7 @@ export function ProcessAurora({
             <span className="aurora-eyebrow">{label}</span>
             <h2 className="aurora-headline">{headline}</h2>
           </div>
-          <ol className="aurora-steps">
+          <ol ref={listRef} className="aurora-steps">
             {steps.map((step, i) => (
               <li key={i} data-step>
                 <span className="aurora-orb">{String(i + 1).padStart(2, "0")}</span>
