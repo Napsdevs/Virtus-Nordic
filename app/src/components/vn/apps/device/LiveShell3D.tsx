@@ -145,15 +145,15 @@ function Body({
     <group ref={group}>
       <group position={[-centre.x, -centre.y, -frontZ]}>
         <primitive object={body} />
-        {/* The hole. Drawn after the body, writing nothing but zero alpha. */}
-        <mesh geometry={hole} position={[centre.x, centre.y, frontZ + 0.0015]} renderOrder={10}>
-          <meshBasicMaterial
-            color="#000"
-            transparent
-            opacity={0}
-            blending={THREE.NoBlending}
-            toneMapped={false}
-          />
+        {/* The hole. It writes depth and no colour, and it is drawn BEFORE the
+            body: the canvas is cleared to transparent, so the hole is simply
+            never painted, and everything of the phone that lies behind the
+            glass fails the depth test before it is shaded. That is most of
+            the phone — the whole front face — so only the frame around the
+            screen is left to light. Drawn after the body, as it was, the
+            front face was shaded in full and then erased. */}
+        <mesh geometry={hole} position={[centre.x, centre.y, frontZ + 0.0015]} renderOrder={-1}>
+          <meshBasicMaterial colorWrite={false} toneMapped={false} />
         </mesh>
       </group>
     </group>
@@ -233,7 +233,10 @@ export function LiveShell3D({
     <div className="ax-shell3d" style={{ width, height }} aria-hidden="true">
       <Canvas
         frameloop="demand"
-        dpr={[1, 2]}
+        // 1.5, not 2: this canvas is redrawn on every frame the pointer is
+        // moving, and at 2x it was nearly twice the pixels for an edge that
+        // MSAA already smooths.
+        dpr={[1, 1.5]}
         gl={{ antialias: true, alpha: true }}
         camera={{ fov: FOV, position: [0, 0, 40] }}
         style={{ background: "transparent", pointerEvents: "none" }}
