@@ -3,6 +3,7 @@ import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { APPLICATIONS, pick } from "../../../lib/applications";
 import { useLang } from "../../../lib/language";
+import { getQuality, stepDown } from "../../../lib/quality";
 import type { HandoffMode, Origin, Rect } from "../../../lib/handoff";
 import { PhoneModel, type Finish } from "./device/PhoneModel";
 import { BLOOM_RIGS, StudioLighting, type StudioVariant } from "./device/Studio";
@@ -1312,6 +1313,8 @@ function startingDpr() {
   if (typeof window === "undefined") return 1;
   const area = Math.max(1, window.innerWidth * window.innerHeight);
   const fit = Math.sqrt(PIXEL_BUDGET / area);
+  // A machine already judged slow (lib/quality.ts) starts at the floor.
+  if (getQuality() !== "full") return DPR_FLOOR;
   return Math.max(1, Math.min(1.5, window.devicePixelRatio || 1, Math.round(fit * 20) / 20));
 }
 
@@ -1411,7 +1414,14 @@ export function HeroOrbit({
    * actual frame rate and steps it down if this machine is not keeping up.
    */
   const [dpr, setDpr] = useState(startingDpr);
-  const easeOff = useCallback(() => setDpr((d) => Math.max(DPR_FLOOR, d - 0.25)), []);
+  const dprRef = useRef(dpr);
+  dprRef.current = dpr;
+  const easeOff = useCallback(() => {
+    // Nothing left to give up here: tell the site, which drops a level — and
+    // at the lowest level the homepage swaps this ring for the CSS phones.
+    if (dprRef.current <= DPR_FLOOR) stepDown();
+    else setDpr((d) => Math.max(DPR_FLOOR, d - 0.25));
+  }, []);
 
   const [frameloop, setFrameloop] = useState<"always" | "demand" | "never">(
     reduced ? "demand" : "always",

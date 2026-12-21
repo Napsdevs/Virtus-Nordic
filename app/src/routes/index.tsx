@@ -28,6 +28,7 @@ import { Anything } from "../components/vn/Anything";
 import { PhoneField } from "../components/vn/apps/PhoneField";
 import { canRunOrbit } from "../components/vn/apps/can-run-orbit";
 import { useBooking } from "../components/vn/BookingModal";
+import { useQuality } from "../lib/quality";
 
 /**
  * The orbit is fetched, not bundled.
@@ -123,7 +124,13 @@ function HeroDevices({
   look: Look;
 }) {
   const [orbit, setOrbit] = useState<"pending" | "true" | "false">("pending");
-  useIsoLayoutEffect(() => setOrbit(canRunOrbit() ? "true" : "false"), []);
+  // At the lowest quality level (lib/quality.ts) there is no WebGL: the ring
+  // gives way to the CSS field, also if the level drops while it is running.
+  const quality = useQuality();
+  useIsoLayoutEffect(
+    () => setOrbit(quality !== "min" && canRunOrbit() ? "true" : "false"),
+    [quality],
+  );
 
   // The hero copy is held for the ring's cue (see HERO_CUE_AT in HeroOrbit).
   // Both escape hatches live here, because this is the component that knows

@@ -759,3 +759,19 @@ html:not(.js) .ink-art { opacity: 1; }
   }
   .js .reveal, .enter { opacity: 1; transform: none; }
 }
+
+/* ---------- quality levels (lib/quality.ts) ----------
+   Below "full" the page stops doing things continuously: nothing drifts,
+   nothing leans with the pointer. What is on screen is the same. */
+html[data-quality="lite"] .ink-flank,
+html[data-quality="min"] .ink-flank {
+  animation: none;
+}
+html[data-quality="lite"] .ax-bg__layer,
+html[data-quality="min"] .ax-bg__layer {
+  transform: none;
+}
+html[data-quality="lite"] .ax-bg__layer img,
+html[data-quality="min"] .ax-bg__layer img {
+  animation: none;
+}

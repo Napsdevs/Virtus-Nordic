@@ -18,6 +18,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useLang } from "../../../lib/language";
 import { pick } from "../../../lib/applications";
 import { DEMOS, DEMO_LOADERS, findDemo } from "../../../lib/app-demos";
+import { getQuality, useQuality } from "../../../lib/quality";
 import { APP_STORIES, STAGE_COPY, demoIdFromSlug, demoSlug } from "../../../lib/app-stories";
 import { CHASSIS_RATIO, claimArrival, livePhoneWidth, type Arrival } from "../../../lib/handoff";
 import { plateUrl } from "./screens/plate";
@@ -63,6 +64,7 @@ const LiveShell3D = lazy(() =>
  * either way for the session, for comparing.
  */
 function wants3dShell() {
+  if (getQuality() === "min") return false;
   const asked = new URLSearchParams(window.location.search).get("phone");
   let choice: string | null = asked === "css" || asked === "3d" ? asked : null;
   try {
@@ -219,6 +221,12 @@ export function Showcase({ appId }: { appId?: string }) {
       window.matchMedia("(prefers-reduced-motion: reduce)").matches,
     [],
   );
+  // The site's quality level (lib/quality.ts): below "full" the phone holds
+  // still, and at "min" it is the CSS phone again.
+  const quality = useQuality();
+  useEffect(() => {
+    if (quality === "min" && shell !== "css") setShell("css");
+  }, [quality, shell]);
   useEffect(() => {
     if (arriving || shell !== "css" || !wants3dShell()) return;
     const t = window.setTimeout(() => setShell("wanted"), 700);
@@ -522,7 +530,7 @@ export function Showcase({ appId }: { appId?: string }) {
                   <LiveShell3D
                     glassW={width}
                     host={host}
-                    still={!!arriving || reduced}
+                    still={!!arriving || reduced || quality !== "full"}
                     onReady={() => setShell("3d")}
                   />
                 </Suspense>
@@ -789,6 +797,9 @@ function BackdropLayer({ meta, on, still }: { meta: DemoMeta; on: boolean; still
   const video = useRef<HTMLVideoElement | null>(null);
   const [moving, setMoving] = useState(false);
   const [wantVideo, setWantVideo] = useState(false);
+  // The loop is for machines with room to spare; the still under it is the
+  // same picture.
+  const quality = useQuality();
 
   // The loop is a nicety: not under reduced motion, not on a metered line.
   useEffect(() => {
@@ -796,8 +807,13 @@ function BackdropLayer({ meta, on, still }: { meta: DemoMeta; on: boolean; still
     const conn = (navigator as { connection?: { saveData?: boolean } }).connection;
     if (conn?.saveData) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (quality !== "full") {
+      setWantVideo(false);
+      setMoving(false);
+      return;
+    }
     if (on && !still) setWantVideo(true);
-  }, [meta.backdrop.video, on, still]);
+  }, [meta.backdrop.video, on, still, quality]);
 
   useEffect(() => {
     const v = video.current;
