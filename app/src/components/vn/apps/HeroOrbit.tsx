@@ -3,6 +3,7 @@ import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { APPLICATIONS, pick } from "../../../lib/applications";
 import { useLang } from "../../../lib/language";
+import { getQuality, stepDown } from "../../../lib/quality";
 import type { HandoffMode, Origin, Rect } from "../../../lib/handoff";
 import { PhoneModel, type Finish } from "./device/PhoneModel";
 import { BLOOM_RIGS, StudioLighting, type StudioVariant } from "./device/Studio";
@@ -49,6 +50,17 @@ const DEVICE_H = 149.6 * MM;
  *  the current models are the same 1.90 units tall, so keeping it keeps every
  *  phone the same height on screen (they are 2% narrower, at real proportions). */
 const NORMALISE = BODY_W / 0.9518;
+
+/**
+ * The row: the still hero's other arrangement. Five phones side by side, all
+ * showing their screens, each a click away from its demo.
+ *   gap  centre to centre, scene units (a phone is BODY_W wide);
+ *   z    how near the camera the row stands, as the ring measures depth;
+ *   bow  how far each step from the middle sets a phone back;
+ *   fan  how far each step from the middle turns a phone outward, radians;
+ *   dy   the row's height against the ring's centre.
+ */
+const LINEUP = { gap: 9.8, z: 30, bow: 1.6, fan: -0.16, dy: -1.6 };
 
 const FINISHES: Finish[] = ["graphite", "copper", "silver", "green", "navy"];
 
@@ -777,7 +789,10 @@ function Device({
   transitRef,
   recedeRef,
   reduced,
+  lineup,
 }: {
+  /** Stand in a row facing the camera instead of on the ring (see LINEUP). */
+  lineup: boolean;
   index: number;
   screenTexture: string;
   /** Total degrees the lap has turned since the ring appeared. */
@@ -844,7 +859,12 @@ function Device({
     // reason.
     const w = reduced ? 1 : ORBIT.speed / speedRef.current;
     const aLin = u * 2 * Math.PI;
-    const a = aLin + (sampleEasing(easing, u) * 2 * Math.PI - aLin) * w;
+    // Lined up, a phone has no place on the lap: it faces the camera, fanned
+    // a few degrees away from the middle so the row reads as objects.
+    const row = index - (n - 1) / 2;
+    const a = lineup
+      ? row * LINEUP.fan
+      : aLin + (sampleEasing(easing, u) * 2 * Math.PI - aLin) * w;
 
     // The scroll lift: this phone's spring, pulled towards its share of the
     // rise. Near phones get the stiffer springs (depth runs from 0 at the back
@@ -898,9 +918,11 @@ function Device({
     // along it. Staging is a blend AWAY from a position that keeps advancing
     // underneath — which is what lets it land back in formation, in the right
     // place, however long it was held out.
-    const ox = Math.sin(a) * radius;
-    const oy = Math.sin(a) * radius * fit.rise + centreY + lift + bob * fit.k;
-    const oz = Math.cos(a) * radius;
+    const ox = lineup ? row * LINEUP.gap * fit.k : Math.sin(a) * radius;
+    const oy = lineup
+      ? centreY + LINEUP.dy * fit.k
+      : Math.sin(a) * radius * fit.rise + centreY + lift + bob * fit.k;
+    const oz = lineup ? LINEUP.z * fit.k - Math.abs(row) * LINEUP.bow * fit.k : Math.cos(a) * radius;
 
     // This device's crossing, 0 -> 1, timed to end at the exact moment its own
     // slot sweeps through the gate. Past its merge time it is 1 by definition —
@@ -1206,18 +1228,25 @@ function Ring({
   progressRef,
   transitRef,
   reduced,
+  still,
+  lineup,
 }: {
+  lineup: boolean;
   hits: { current: Hit[] };
   stagedRef: { current: number | null };
   transitRef: { current: Transit | null };
   progressRef: { current: number };
   reduced: boolean;
+  still: boolean;
 }) {
   const easing = useOrbitEasing();
   /** Total degrees turned. Starts at SPIN_FROM so slot k reaches the gate at
    *  exactly mergeTime(k). Static but composed under reduce: an arrangement
    *  where all five are visible rather than stacking behind one another. */
-  const spinRef = useRef(reduced ? 18 : SPIN_FROM);
+  // Held still by the quality level, the ring is the hero's picture for the
+  // whole visit, so it gets the arrangement that reads best as one: a phone
+  // square to the camera in the middle and two to each side.
+  const spinRef = useRef(still ? 0 : reduced ? 18 : SPIN_FROM);
   /** The lap's speed right now, degrees per second: lapSpeed plus the spin the
    *  scroll has given it. */
   const speedRef = useRef(reduced ? ORBIT.speed : lapSpeed(0));
@@ -1298,6 +1327,7 @@ function Ring({
           transitRef={transitRef}
           recedeRef={recedeRef}
           reduced={reduced}
+          lineup={lineup}
         />
       ))}
     </>
@@ -1312,6 +1342,8 @@ function startingDpr() {
   if (typeof window === "undefined") return 1;
   const area = Math.max(1, window.innerWidth * window.innerHeight);
   const fit = Math.sqrt(PIXEL_BUDGET / area);
+  // A machine already judged slow (lib/quality.ts) starts at the floor.
+  if (getQuality() !== "full") return DPR_FLOOR;
   return Math.max(1, Math.min(1.5, window.devicePixelRatio || 1, Math.round(fit * 20) / 20));
 }
 
@@ -1349,7 +1381,15 @@ export function HeroOrbit({
   onSelect,
   onIntent,
   look = "aurora",
+  still = false,
+  lineup = false,
 }: {
+  /** With `still`: the five phones side by side, every screen to the camera,
+   *  instead of the ring's arrangement. */
+  lineup?: boolean;
+  /** Hold the ring still: the site's lowest quality level (lib/quality.ts).
+   *  The same 3D phones, drawn once instead of sixty times a second. */
+  still?: boolean;
   onSelect: (id: string, origin: Origin, keyboard: boolean) => void;
   /** A phone has the visitor's attention: a good moment to start fetching. */
   onIntent?: (id: string) => void;
@@ -1375,8 +1415,12 @@ export function HeroOrbit({
   const stagedRef = useRef<number | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
 
+  // `still` asks for exactly what reduced motion already gets: the ring as a
+  // composed still, drawn when something changes and otherwise not at all.
   const reduced =
-    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    still ||
+    (typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
   /**
    * Render only while the hero is actually on screen and the tab is in front.
@@ -1411,7 +1455,14 @@ export function HeroOrbit({
    * actual frame rate and steps it down if this machine is not keeping up.
    */
   const [dpr, setDpr] = useState(startingDpr);
-  const easeOff = useCallback(() => setDpr((d) => Math.max(DPR_FLOOR, d - 0.25)), []);
+  const dprRef = useRef(dpr);
+  dprRef.current = dpr;
+  const easeOff = useCallback(() => {
+    // Nothing left to give up here: tell the site, which drops a level — and
+    // at the lowest level the homepage swaps this ring for the CSS phones.
+    if (dprRef.current <= DPR_FLOOR) stepDown();
+    else setDpr((d) => Math.max(DPR_FLOOR, d - 0.25));
+  }, []);
 
   const [frameloop, setFrameloop] = useState<"always" | "demand" | "never">(
     reduced ? "demand" : "always",
@@ -1547,7 +1598,12 @@ export function HeroOrbit({
   };
 
   return (
-    <div className="vn-orbit" data-active={activeId ? "true" : "false"} ref={wrapRef}>
+    <div
+      className="vn-orbit"
+      data-active={activeId ? "true" : "false"}
+      data-row={still && lineup ? "true" : undefined}
+      ref={wrapRef}
+    >
       <Canvas
         frameloop={frameloop}
         dpr={dpr}
@@ -1582,6 +1638,8 @@ export function HeroOrbit({
             progressRef={progressRef}
             transitRef={transitRef}
             reduced={reduced}
+            still={still}
+            lineup={still && lineup}
           />
         </Suspense>
       </Canvas>

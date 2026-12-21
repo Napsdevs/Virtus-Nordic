@@ -9,6 +9,7 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
+import { initQuality, watchFrames } from "../lib/quality";
 
 import appCss from "../styles.css?url";
 import { reportHiggsfieldError } from "../lib/higgsfield-error-reporting";
@@ -301,6 +302,12 @@ function RootComponent() {
   // One row per page view, to the site's own endpoint. Keyed on pathname so
   // client-side navigations count too, not just cold loads.
   // REVERSIBLE: delete this effect, lib/analytics.ts and routes/api/hit.ts.
+  // Settle how much this machine can take, and keep an eye on the frame rate
+  // for as long as the site is open (lib/quality.ts).
+  useEffect(() => {
+    initQuality();
+    return watchFrames();
+  }, []);
   useEffect(() => {
     reportPageview(pathname);
   }, [pathname]);

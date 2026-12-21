@@ -28,6 +28,7 @@ import { Anything } from "../components/vn/Anything";
 import { PhoneField } from "../components/vn/apps/PhoneField";
 import { canRunOrbit } from "../components/vn/apps/can-run-orbit";
 import { useBooking } from "../components/vn/BookingModal";
+import { useQuality } from "../lib/quality";
 
 /**
  * The orbit is fetched, not bundled.
@@ -123,6 +124,27 @@ function HeroDevices({
   look: Look;
 }) {
   const [orbit, setOrbit] = useState<"pending" | "true" | "false">("pending");
+  // At the lowest quality level (lib/quality.ts) the ring is still the ring,
+  // but held still: one frame of the real phones costs nothing to keep on
+  // screen, and looks like the site. `key` below starts it afresh when the
+  // level changes under it, so it never has to stop mid-flight.
+  const quality = useQuality();
+  const still = quality === "min";
+  // The still hero comes two ways, for comparing: the ring's arrangement, or
+  // (`?hero=row`, remembered for the session; `?hero=ring` goes back) the five
+  // phones side by side.
+  const [lineup, setLineup] = useState(false);
+  useEffect(() => {
+    const asked = new URLSearchParams(window.location.search).get("hero");
+    let choice: string | null = asked === "row" || asked === "ring" ? asked : null;
+    try {
+      if (choice) window.sessionStorage.setItem("vn-hero", choice);
+      else choice = window.sessionStorage.getItem("vn-hero");
+    } catch {
+      /* ignore */
+    }
+    setLineup(choice === "row");
+  }, []);
   useIsoLayoutEffect(() => setOrbit(canRunOrbit() ? "true" : "false"), []);
 
   // The hero copy is held for the ring's cue (see HERO_CUE_AT in HeroOrbit).
@@ -136,13 +158,14 @@ function HeroDevices({
     const hero = document.querySelector(".vn-hero");
     if (!hero) return;
     const release = () => hero.setAttribute("data-hero-cue", "go");
-    if (orbit === "false") {
+    // A still ring has no entrance either.
+    if (orbit === "false" || still) {
       release();
       return;
     }
     const backstop = setTimeout(release, 9000);
     return () => clearTimeout(backstop);
-  }, [orbit]);
+  }, [orbit, still]);
 
   return (
     <div className="vn-hero-devices" data-orbit={orbit}>
@@ -151,7 +174,14 @@ function HeroDevices({
       <PhoneField onSelect={onSelect} onIntent={onIntent} />
       {orbit === "true" && (
         <Suspense fallback={null}>
-          <HeroOrbit onSelect={onSelect} onIntent={onIntent} look={look} />
+          <HeroOrbit
+            key={still ? (lineup ? "row" : "still") : "live"}
+            still={still}
+            lineup={lineup}
+            onSelect={onSelect}
+            onIntent={onIntent}
+            look={look}
+          />
         </Suspense>
       )}
     </div>
