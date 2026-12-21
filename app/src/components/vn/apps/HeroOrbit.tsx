@@ -1,11 +1,11 @@
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { APPLICATIONS, pick } from "../../../lib/applications";
 import { useLang } from "../../../lib/language";
 import type { HandoffMode, Origin, Rect } from "../../../lib/handoff";
 import { PhoneModel, type Finish } from "./device/PhoneModel";
-import { StudioLighting, type StudioVariant } from "./device/Studio";
+import { BLOOM_RIGS, StudioLighting, type StudioVariant } from "./device/Studio";
 
 /**
  * The hero carousel: five devices orbiting a shared centre, each facing
@@ -1304,6 +1304,47 @@ function Ring({
   );
 }
 
+/** The most device pixels the hero canvas starts out drawing: 1440x900 at 1.5x. */
+const PIXEL_BUDGET = 1440 * 900 * 1.5 * 1.5;
+const DPR_FLOOR = 1;
+
+function startingDpr() {
+  if (typeof window === "undefined") return 1;
+  const area = Math.max(1, window.innerWidth * window.innerHeight);
+  const fit = Math.sqrt(PIXEL_BUDGET / area);
+  return Math.max(1, Math.min(1.5, window.devicePixelRatio || 1, Math.round(fit * 20) / 20));
+}
+
+/**
+ * Notices when the scene is not holding its frame rate and says so.
+ *
+ * Averages a second and a half of frames at a time. If the average is under
+ * ~45fps the canvas is asked to draw fewer pixels, then the count starts over
+ * so the next step is judged on the new resolution. The first window after
+ * mounting is thrown away: it holds shader compilation and model uploads,
+ * which say nothing about the steady state. Frames longer than a quarter of a
+ * second are the tab coming back from the background, not a slow GPU.
+ */
+function FrameBudget({ onSlow }: { onSlow: () => void }) {
+  const acc = useRef({ time: 0, frames: 0, warm: false });
+  useFrame((_, delta) => {
+    if (delta > 0.25) return;
+    const a = acc.current;
+    a.time += delta;
+    a.frames += 1;
+    if (a.time < 1.5) return;
+    const fps = a.frames / a.time;
+    a.time = 0;
+    a.frames = 0;
+    if (!a.warm) {
+      a.warm = true;
+      return;
+    }
+    if (fps < 45) onSlow();
+  });
+  return null;
+}
+
 export function HeroOrbit({
   onSelect,
   onIntent,
@@ -1359,6 +1400,19 @@ export function HeroOrbit({
    * and draw, and nothing loops.
    */
   const wrapRef = useRef<HTMLDivElement | null>(null);
+
+  /**
+   * How many device pixels the canvas draws per CSS pixel.
+   *
+   * It starts from a pixel budget rather than a fixed ratio: the canvas fills
+   * the hero, so 1.5x on a 13" laptop and 1.5x on a 27" display are very
+   * different amounts of work, and the big display was paying for four times
+   * the pixels to show the same five phones. Then FrameBudget watches the
+   * actual frame rate and steps it down if this machine is not keeping up.
+   */
+  const [dpr, setDpr] = useState(startingDpr);
+  const easeOff = useCallback(() => setDpr((d) => Math.max(DPR_FLOOR, d - 0.25)), []);
+
   const [frameloop, setFrameloop] = useState<"always" | "demand" | "never">(
     reduced ? "demand" : "always",
   );
@@ -1410,6 +1464,11 @@ export function HeroOrbit({
       const length = run.offsetHeight - DEAD;
       progressRef.current =
         length > 0 ? clamp01((-pin.getBoundingClientRect().top - DEAD) / length) : 0;
+      // The canvas only needs its fade-out band while the ring is on its way
+      // up (see `.vn-orbit[data-fade]` in applications.css).
+      const fade = progressRef.current > 0 || transitRef.current ? "true" : "false";
+      const wrap = wrapRef.current;
+      if (wrap && wrap.dataset.fade !== fade) wrap.dataset.fade = fade;
     };
     read();
     window.addEventListener("scroll", read, { passive: true });
@@ -1435,6 +1494,7 @@ export function HeroOrbit({
             run: (mode, rect, ms, follow) =>
               new Promise<void>((resolve) => {
                 const c = canvas.getBoundingClientRect();
+                if (wrapRef.current) wrapRef.current.dataset.fade = "true";
                 stagedRef.current = index;
                 setActiveId(null);
                 transitRef.current = {
@@ -1490,15 +1550,17 @@ export function HeroOrbit({
     <div className="vn-orbit" data-active={activeId ? "true" : "false"} ref={wrapRef}>
       <Canvas
         frameloop={frameloop}
-        dpr={[1, 1.5]}
+        dpr={dpr}
         camera={{ position: [0, 0, ORBIT.cameraZ], fov: ORBIT.fov, near: 1, far: 400 }}
-        // `antialias` is off deliberately. StudioLighting mounts an
-        // EffectComposer, so the scene renders into offscreen targets and only
-        // the final fullscreen quad reaches the default framebuffer — where
-        // there are no geometry edges left to resolve. Leaving it on allocated
-        // an MSAA backbuffer and paid a resolve every frame for no antialiasing
-        // at all (the composer's own targets are `multisampling={0}`).
-        gl={{ antialias: false, alpha: true }}
+        // The scene draws straight to the canvas — there is no post-processing
+        // chain (see `bloom` on StudioLighting) — so the canvas's own MSAA is
+        // what smooths the phones' edges. It only costs where there is an
+        // edge; the bloom chain it replaces touched every pixel, every frame.
+        gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+        // The dark rigs were tuned under the bloom chain, which switches the
+        // renderer's tone mapping off. Keep it off for them so they look as
+        // they did.
+        flat={BLOOM_RIGS.includes(look)}
         // The canvas sits above the headline in the page (see CopyOccluder), so
         // it must let the pointer through to the words. Nothing in the scene
         // is clicked directly; the button list below is the interaction.
@@ -1506,7 +1568,8 @@ export function HeroOrbit({
         // Decorative: the accessible content is the button list below.
         aria-hidden="true"
       >
-        <StudioLighting variant={look} />
+        <FrameBudget onSlow={easeOff} />
+        <StudioLighting variant={look} bloom={false} />
         {/* One boundary for the whole ring, deliberately. PhoneModel suspends
             while its GLB and plate decode, and the entrance is a formation —
             five devices trickling in as their own assets resolve cannot fly in

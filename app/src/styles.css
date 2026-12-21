@@ -384,12 +384,13 @@ html:not(.js) .ink-art { opacity: 1; }
   position: fixed;
   top: 0; left: 0; right: 0;
   z-index: 60;
-  transition: background-color 0.4s ease, box-shadow 0.4s ease, border-color 0.4s ease, backdrop-filter 0.4s ease;
+  transition: background-color 0.4s ease, box-shadow 0.4s ease, border-color 0.4s ease;
   border-bottom: 1px solid transparent;
 }
 .nav-shell.scrolled {
-  background: rgba(237, 232, 223, 0.88);
-  backdrop-filter: blur(10px);
+  /* Nearly opaque instead of frosted: a blur behind a fixed bar is redone on
+     every frame of scrolling, and at 88% it was barely visible anyway. */
+  background: rgba(237, 232, 223, 0.95);
   border-bottom-color: rgba(28, 40, 53, 0.1);
 }
 /* The logo's two tones, stacked; applications.css flips them over the dark

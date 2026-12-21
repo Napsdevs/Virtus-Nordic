@@ -412,20 +412,38 @@ function HeroBloom() {
   );
 }
 
-export function StudioLighting({ variant = "day" }: { variant?: StudioVariant }) {
+/** The rigs the bloom chain was built for. While it is mounted it also turns
+ *  the renderer's tone mapping off, so a canvas that runs one of these rigs
+ *  WITHOUT bloom has to do the same to look the same — see HeroOrbit. */
+export const BLOOM_RIGS: readonly StudioVariant[] = ["aurora", "noir"];
+
+export function StudioLighting({
+  variant = "day",
+  bloom = true,
+}: {
+  variant?: StudioVariant;
+  /**
+   * Whether the dark rigs get their bloom chain. The homepage hero turns it
+   * off: the composer renders the scene into a half-float target and then runs
+   * a full-screen mip chain over every pixel of the canvas, most of which is
+   * transparent, and that — not the five phones — was the bulk of the hero's
+   * GPU time on a Retina display. At intensity 0.16 it was a whisper.
+   */
+  bloom?: boolean;
+}) {
   if (variant === "dusk") return <DuskLighting />;
   if (variant === "noir")
     return (
       <>
         <NoirLighting />
-        <HeroBloom />
+        {bloom && <HeroBloom />}
       </>
     );
   if (variant === "aurora")
     return (
       <>
         <AuroraLighting />
-        <HeroBloom />
+        {bloom && <HeroBloom />}
       </>
     );
   if (variant === "gallery") return <GalleryLighting />;

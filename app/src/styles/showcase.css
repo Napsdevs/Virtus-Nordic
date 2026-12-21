@@ -131,11 +131,52 @@
       );
   }
 }
+/* The picture again, already blurred, showing only through two soft-edged
+   patches where the columns of text stand (Showcase.tsx places them). It does
+   not lean with the pointer: a blur this wide hides a few pixels of travel,
+   and holding still is what lets the browser draw it once and keep it. */
+.ax-frost {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .ax-frost {
+    display: block;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    --ax-frost-l: radial-gradient(
+      ellipse var(--lw, 0px) var(--lh, 0px) at var(--lx, 0px) var(--ly, 0px),
+      #000 60%,
+      transparent 100%
+    );
+    --ax-frost-r: radial-gradient(
+      ellipse var(--rw, 0px) var(--rh, 0px) at var(--rx, 0px) var(--ry, 0px),
+      #000 60%,
+      transparent 100%
+    );
+    -webkit-mask-image: var(--ax-frost-l), var(--ax-frost-r);
+    mask-image: var(--ax-frost-l), var(--ax-frost-r);
+  }
+  .ax-frost img {
+    position: absolute;
+    inset: -2.5%;
+    width: 105%;
+    height: 105%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 1.1s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .ax-frost img[data-on="true"] {
+    opacity: 1;
+  }
+}
+/* Normal blending, not `overlay`: a blend mode over the backdrop made the
+   browser composite the whole stage off-screen for every frame of the video,
+   for seven percent of grain. */
 .ax-grain {
   position: absolute;
   inset: 0;
-  opacity: 0.07;
-  mix-blend-mode: overlay;
+  opacity: 0.05;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
@@ -352,9 +393,10 @@
   padding: 5px;
   border-radius: 999px;
   border: 1px solid color-mix(in srgb, var(--ax-ink) 16%, transparent);
-  background: color-mix(in srgb, var(--ax-base) 58%, transparent);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  backdrop-filter: blur(18px) saturate(150%);
+  /* Solid enough to read without frosting what is behind it: the bar floats
+     over the backdrop video, and a backdrop-filter there is re-run for every
+     frame of it. */
+  background: color-mix(in srgb, var(--ax-base) 86%, transparent);
   box-shadow: 0 14px 30px -18px rgba(0, 0, 0, 0.45);
 }
 .ax-ctl__btn {
@@ -568,9 +610,10 @@
     inset: -120px -84px;
     z-index: -1;
     pointer-events: none;
+    /* The blur under this veil is .ax-frost, in the backdrop — not a
+       backdrop-filter here, which had to be recomputed for every frame of the
+       video behind it. */
     background: color-mix(in srgb, var(--ax-base) var(--ax-veil), transparent);
-    -webkit-backdrop-filter: blur(26px) saturate(115%);
-    backdrop-filter: blur(26px) saturate(115%);
     -webkit-mask-image: radial-gradient(closest-side, #000 60%, transparent 100%);
     mask-image: radial-gradient(closest-side, #000 60%, transparent 100%);
   }
@@ -880,6 +923,7 @@
   height: 100%;
 }
 
+.ax[data-arrive="hold"] .ax-frost,
 .ax[data-arrive="hold"] .ax-left,
 .ax[data-arrive="hold"] .ax-right,
 .ax[data-arrive="hold"] .ax-ctl,
@@ -905,6 +949,18 @@
   .ax[data-arrive="stay"] .ax-blurb {
     animation: axArrive 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
+  /* The frosted ground fades in with the columns it lies under, but stays
+     put: its place is measured, not inherited. */
+  .ax[data-arrive="pull"] .ax-frost,
+  .ax[data-arrive="stay"] .ax-frost {
+    animation: axFrost 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .ax[data-arrive="pull"] .ax-frost {
+    animation-delay: 0.34s;
+  }
+  .ax[data-arrive="stay"] .ax-frost {
+    animation-delay: 0.06s;
+  }
   .ax[data-arrive="pull"] .ax-left,
   .ax[data-arrive="pull"] .ax-blurb {
     animation-delay: 0.34s;
@@ -924,6 +980,11 @@
   }
   .ax[data-arrive="stay"] .ax-ctl {
     animation-delay: 0.22s;
+  }
+}
+@keyframes axFrost {
+  from {
+    opacity: 0;
   }
 }
 @keyframes axArrive {
