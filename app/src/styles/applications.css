@@ -2505,7 +2505,14 @@
      screen behind the nav made its links unreadable. Done by the band above
      the headline (which never starts higher than 120px), so a phone passing
      behind or in front of the words is always at full strength. Nothing in
-     the ring reaches this band at rest. */
+     the ring reaches this band at rest.
+
+     Which is why the mask is only on while the ring is travelling (HeroOrbit
+     sets data-fade): a masked canvas cannot be handed to the screen as it is,
+     the browser has to composite it through the mask for every frame it
+     draws, and at rest that was a full-screen pass that changed nothing. */
+}
+.vn-orbit[data-fade="true"] canvas {
   -webkit-mask-image: linear-gradient(to bottom, transparent 44px, #000 120px);
   mask-image: linear-gradient(to bottom, transparent 44px, #000 120px);
 }

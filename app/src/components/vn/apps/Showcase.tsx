@@ -667,6 +667,14 @@ const Phone = memo(function Phone({
 
 /* ─────────────────────────────── backdrops ──────────────────────────────── */
 
+/** How far past a column its frosted patch reaches, in px (see showcase.css). */
+const FROST_REACH = { x: 84, y: 120 };
+
+/** A backdrop's ready-blurred copy: the same picture at 256px wide, blurred to
+ *  match what blur(26px) did to it at full size. Made with
+ *  `ffmpeg -i backdrop.jpg -vf "scale=256:-2:flags=area,gblur=sigma=4.2,eq=saturation=1.15" backdrop-soft.jpg`. */
+const softBackdrop = (poster: string) => poster.replace(/\.jpg$/, "-soft.jpg");
+
 function Backdrop({
   seen,
   activeId,
@@ -704,11 +712,73 @@ function Backdrop({
     };
   }, [stage]);
 
+  /**
+   * The frosted ground under the two columns of text.
+   *
+   * It used to be a `backdrop-filter: blur(26px)` on each column. Over a still
+   * picture that is blurred once and kept; over a playing video it is blurred
+   * again for every frame of the video, on two patches that together cover
+   * about half the screen — the single most expensive thing on the page, and
+   * the reason it stuttered on Retina displays.
+   *
+   * So the blur is done ahead of time instead: each backdrop has a small,
+   * already-blurred copy (backdrop-soft.jpg), stretched over the stage and cut
+   * down by a mask to the same two soft-edged patches the columns used to
+   * frost. All that is left to do here is tell the mask where the columns are.
+   */
+  const frost = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const el = frost.current;
+    const host = stage.current;
+    if (!el || !host) return;
+    const cols = [
+      ["l", host.querySelector<HTMLElement>(".ax-left")],
+      ["r", host.querySelector<HTMLElement>(".ax-right")],
+    ] as const;
+    const place = () => {
+      const h = host.getBoundingClientRect();
+      for (const [key, col] of cols) {
+        if (!col) continue;
+        // offset*, not the bounding box: a column sliding in on arrival is
+        // transformed, and the patch should be where it is going to stand.
+        let x = 0;
+        let y = 0;
+        for (let n: HTMLElement | null = col; n && n !== host; n = n.offsetParent as HTMLElement | null) {
+          x += n.offsetLeft;
+          y += n.offsetTop;
+        }
+        const w = col.offsetWidth;
+        const ht = col.offsetHeight;
+        if (!h.width || !w) continue;
+        el.style.setProperty(`--${key}x`, `${(x + w / 2).toFixed(1)}px`);
+        el.style.setProperty(`--${key}y`, `${(y + ht / 2).toFixed(1)}px`);
+        el.style.setProperty(`--${key}w`, `${(w / 2 + FROST_REACH.x).toFixed(1)}px`);
+        el.style.setProperty(`--${key}h`, `${(ht / 2 + FROST_REACH.y).toFixed(1)}px`);
+      }
+    };
+    place();
+    const ro = new ResizeObserver(place);
+    ro.observe(host);
+    for (const [, col] of cols) if (col) ro.observe(col);
+    return () => ro.disconnect();
+  }, [stage]);
+
   return (
     <div ref={ref} className="ax-bg" aria-hidden="true">
       {DEMOS.filter((d) => seen.includes(d.id)).map((d) => (
         <BackdropLayer key={d.id} meta={d} on={d.id === activeId} still={still} />
       ))}
+      <div ref={frost} className="ax-frost">
+        {DEMOS.filter((d) => seen.includes(d.id)).map((d) => (
+          <img
+            key={d.id}
+            src={softBackdrop(d.backdrop.poster)}
+            data-on={d.id === activeId}
+            alt=""
+            decoding="async"
+          />
+        ))}
+      </div>
       <span className="ax-scrim" />
       <span className="ax-grain" />
     </div>
