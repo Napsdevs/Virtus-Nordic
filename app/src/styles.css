@@ -53,8 +53,8 @@ body {
 .vn-site, footer { font-size: 1.0625rem; }
 @media (min-width: 768px) { .vn-site, footer { font-size: 1.125rem; } }
 .vn-site .vn-phone { font-size: 1rem; font-weight: 300; }
-/* The process aurora is being reworked separately; it keeps its own type. */
-.vn-site .aurora { font-size: 1rem; font-weight: 300; }
+/* The process aurora sizes its own type in rem, at the site's Jost 400. */
+.vn-site .aurora { font-size: 1rem; }
 
 ::selection { background: color-mix(in srgb, var(--vn-accent) 28%, transparent); }
 
@@ -511,7 +511,7 @@ html:not(.js) .ink-art { opacity: 1; }
 .aurora-steps { display: grid; gap: 3.2rem; margin-top: 3.5rem; }
 .aurora-steps li { position: relative; padding-left: 5rem; min-height: 4rem; }
 .aurora-steps h3 { padding-top: 0.7rem; font-family: var(--font-display); font-weight: 600; font-size: 1.45rem; }
-.aurora-steps p { margin-top: 0.5rem; font-size: 0.92rem; line-height: 1.6; opacity: 0.82; }
+.aurora-steps p { margin-top: 0.5rem; font-size: 1rem; line-height: 1.6; opacity: 0.86; }
 .aurora-orb {
   position: absolute; left: 0; top: 0;
   display: inline-flex; align-items: center; justify-content: center;
@@ -558,7 +558,9 @@ html:not(.js) .ink-art { opacity: 1; }
   }
   .aurora-steps { margin-top: 0; }
   .aurora-ghost {
-    display: block; position: absolute; right: 1.5rem; top: 6vh; z-index: 1;
+    /* Right-aligned with the content column (72rem less its 2rem padding),
+       not with the window, so on wide screens it stays over the steps. */
+    display: block; position: absolute; right: max(1.5rem, calc((100% - 72rem) / 2 + 2rem)); top: 6vh; z-index: 1;
     font-family: var(--font-display); font-weight: 600; font-size: 44vh; line-height: 1; letter-spacing: -0.04em;
     color: rgb(237 232 223 / 0.055); user-select: none;
   }
