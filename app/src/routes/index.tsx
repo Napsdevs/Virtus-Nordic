@@ -124,13 +124,13 @@ function HeroDevices({
   look: Look;
 }) {
   const [orbit, setOrbit] = useState<"pending" | "true" | "false">("pending");
-  // At the lowest quality level (lib/quality.ts) there is no WebGL: the ring
-  // gives way to the CSS field, also if the level drops while it is running.
+  // At the lowest quality level (lib/quality.ts) the ring is still the ring,
+  // but held still: one frame of the real phones costs nothing to keep on
+  // screen, and looks like the site. `key` below starts it afresh when the
+  // level changes under it, so it never has to stop mid-flight.
   const quality = useQuality();
-  useIsoLayoutEffect(
-    () => setOrbit(quality !== "min" && canRunOrbit() ? "true" : "false"),
-    [quality],
-  );
+  const still = quality === "min";
+  useIsoLayoutEffect(() => setOrbit(canRunOrbit() ? "true" : "false"), []);
 
   // The hero copy is held for the ring's cue (see HERO_CUE_AT in HeroOrbit).
   // Both escape hatches live here, because this is the component that knows
@@ -143,13 +143,14 @@ function HeroDevices({
     const hero = document.querySelector(".vn-hero");
     if (!hero) return;
     const release = () => hero.setAttribute("data-hero-cue", "go");
-    if (orbit === "false") {
+    // A still ring has no entrance either.
+    if (orbit === "false" || still) {
       release();
       return;
     }
     const backstop = setTimeout(release, 9000);
     return () => clearTimeout(backstop);
-  }, [orbit]);
+  }, [orbit, still]);
 
   return (
     <div className="vn-hero-devices" data-orbit={orbit}>
@@ -158,7 +159,13 @@ function HeroDevices({
       <PhoneField onSelect={onSelect} onIntent={onIntent} />
       {orbit === "true" && (
         <Suspense fallback={null}>
-          <HeroOrbit onSelect={onSelect} onIntent={onIntent} look={look} />
+          <HeroOrbit
+            key={still ? "still" : "live"}
+            still={still}
+            onSelect={onSelect}
+            onIntent={onIntent}
+            look={look}
+          />
         </Suspense>
       )}
     </div>

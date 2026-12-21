@@ -775,3 +775,11 @@ html[data-quality="lite"] .ax-bg__layer img,
 html[data-quality="min"] .ax-bg__layer img {
   animation: none;
 }
+/* At "min" the ring on the homepage is a still, so there is nothing for the
+   pinned stretch of scroll to show: the hero scrolls away like any section. */
+html[data-quality="min"] .vn-hero-pin > .vn-hero {
+  position: relative !important;
+}
+html[data-quality="min"] .vn-hero-pin > .vn-hero-pin-run {
+  height: 0 !important;
+}

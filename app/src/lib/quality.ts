@@ -6,7 +6,7 @@ import { useSyncExternalStore } from "react";
  *   full  everything: the 3D ring, the backdrop loops, the tilting phone;
  *   lite  the same pages with the continuous extras off — still backdrops, a
  *         phone that does not tilt, the 3D ring at 1x;
- *   min   no WebGL at all: the CSS phones everywhere.
+ *   min   as lite, and the 3D ring is a still: one frame, drawn once.
  *
  * A browser will not say which machine it is on, so the level is found in two
  * steps. A first guess from the few hints there are (cores, memory, the

@@ -1207,18 +1207,23 @@ function Ring({
   progressRef,
   transitRef,
   reduced,
+  still,
 }: {
   hits: { current: Hit[] };
   stagedRef: { current: number | null };
   transitRef: { current: Transit | null };
   progressRef: { current: number };
   reduced: boolean;
+  still: boolean;
 }) {
   const easing = useOrbitEasing();
   /** Total degrees turned. Starts at SPIN_FROM so slot k reaches the gate at
    *  exactly mergeTime(k). Static but composed under reduce: an arrangement
    *  where all five are visible rather than stacking behind one another. */
-  const spinRef = useRef(reduced ? 18 : SPIN_FROM);
+  // Held still by the quality level, the ring is the hero's picture for the
+  // whole visit, so it gets the arrangement that reads best as one: a phone
+  // square to the camera in the middle and two to each side.
+  const spinRef = useRef(still ? 0 : reduced ? 18 : SPIN_FROM);
   /** The lap's speed right now, degrees per second: lapSpeed plus the spin the
    *  scroll has given it. */
   const speedRef = useRef(reduced ? ORBIT.speed : lapSpeed(0));
@@ -1352,7 +1357,11 @@ export function HeroOrbit({
   onSelect,
   onIntent,
   look = "aurora",
+  still = false,
 }: {
+  /** Hold the ring still: the site's lowest quality level (lib/quality.ts).
+   *  The same 3D phones, drawn once instead of sixty times a second. */
+  still?: boolean;
   onSelect: (id: string, origin: Origin, keyboard: boolean) => void;
   /** A phone has the visitor's attention: a good moment to start fetching. */
   onIntent?: (id: string) => void;
@@ -1378,8 +1387,12 @@ export function HeroOrbit({
   const stagedRef = useRef<number | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
 
+  // `still` asks for exactly what reduced motion already gets: the ring as a
+  // composed still, drawn when something changes and otherwise not at all.
   const reduced =
-    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    still ||
+    (typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
   /**
    * Render only while the hero is actually on screen and the tab is in front.
@@ -1592,6 +1605,7 @@ export function HeroOrbit({
             progressRef={progressRef}
             transitRef={transitRef}
             reduced={reduced}
+            still={still}
           />
         </Suspense>
       </Canvas>

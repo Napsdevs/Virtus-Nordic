@@ -18,7 +18,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useLang } from "../../../lib/language";
 import { pick } from "../../../lib/applications";
 import { DEMOS, DEMO_LOADERS, findDemo } from "../../../lib/app-demos";
-import { getQuality, useQuality } from "../../../lib/quality";
+import { useQuality } from "../../../lib/quality";
 import { APP_STORIES, STAGE_COPY, demoIdFromSlug, demoSlug } from "../../../lib/app-stories";
 import { CHASSIS_RATIO, claimArrival, livePhoneWidth, type Arrival } from "../../../lib/handoff";
 import { plateUrl } from "./screens/plate";
@@ -64,7 +64,6 @@ const LiveShell3D = lazy(() =>
  * either way for the session, for comparing.
  */
 function wants3dShell() {
-  if (getQuality() === "min") return false;
   const asked = new URLSearchParams(window.location.search).get("phone");
   let choice: string | null = asked === "css" || asked === "3d" ? asked : null;
   try {
@@ -222,11 +221,8 @@ export function Showcase({ appId }: { appId?: string }) {
     [],
   );
   // The site's quality level (lib/quality.ts): below "full" the phone holds
-  // still, and at "min" it is the CSS phone again.
+  // still. It is drawn on demand, so a still phone is one frame and no more.
   const quality = useQuality();
-  useEffect(() => {
-    if (quality === "min" && shell !== "css") setShell("css");
-  }, [quality, shell]);
   useEffect(() => {
     if (arriving || shell !== "css" || !wants3dShell()) return;
     const t = window.setTimeout(() => setShell("wanted"), 700);
